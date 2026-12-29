@@ -1,0 +1,18 @@
+---
+import '../style.css';
+const {title, description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
+const nav=[['/','首页'],['/projects/','产品'],['/docs/','文档'],['/blog/','博客'],['/about/','关于']];
+---
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width"/>
+<title>{title} · Forsakesoul</title><meta name="description" content={description}/>
+<link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>
+<link rel="icon" href="/mark.svg"/><link rel="alternate" type="application/rss+xml" title="Forsakesoul" href="/rss.xml"/>
+</head><body>
+<a class="skip" href="#main">跳到正文</a>
+<header><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
+<nav>{nav.map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':undefined}>{label}</a>)}</nav></header>
+<main id="main"><slot/></main>
+<footer><span>© 2026 Forsakesoul</span><a href="/rss.xml">RSS</a><a href="https://github.com/forsakesoul">GitHub ↗</a></footer>
+</body></html>

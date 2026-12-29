@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro';
+import {posts} from '../../data.js';
+export function getStaticPaths(){return posts.map(post=>({params:{slug:post.slug},props:{post}}))}
+const {title,date,tag,Content,description}=Astro.props.post;
+---
+<Base title={title} description={description}><article class="prose"><small>{date} · {tag}</small><h1>{title}</h1><Content/><a href="/blog/">← 全部文章</a></article></Base>

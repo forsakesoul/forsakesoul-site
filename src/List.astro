@@ -1,0 +1,4 @@
+---
+import {posts} from './data.js';
+---
+{posts.map(post=><a class="row" href={'/blog/'+post.slug+'/'}><time>{post.date}</time><b>{post.title}</b><span>{post.tag} ↗</span></a>)}

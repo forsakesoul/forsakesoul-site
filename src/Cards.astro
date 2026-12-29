@@ -1,0 +1,17 @@
+---
+import {products} from './data.js';
+const {all=false}=Astro.props;
+---
+<div class:list={['cards',{all}]}>
+{products.slice(0,all?4:3).map((p,i)=><article>
+<a href={p.url}>
+<div class={'art color'+i}><svg viewBox="0 0 300 144" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+{i===0 && <g transform="rotate(-7 150 72)"><rect x="75" y="27" width="127" height="84" rx="9" fill="#ffffff80"/><path d="M75 45H202M86 36h1m7 0h1m7 0h1M95 63l11 9-11 9m20 0h22M62 111h151l-7 7H72Z"/><rect x="174" y="49" width="51" height="83" rx="10" fill="#fcfff6"/><path d="M194 56h11m-15 34 7 7 14-17"/></g>}
+{i===1 && <g><path d="M150 44v23M85 87V67h130v20"/>{[[150,36],[85,100],[150,100],[215,100]].map(([x,y],j)=><g transform={'translate('+x+' '+y+')'}><rect x="-22" y="-18" width="44" height="36" rx="12" fill={j?'#f9f8ff':'currentColor'}/><path d="M-6 -3v6M6 -3v6" stroke={j?'currentColor':'white'} stroke-width="4"/></g>)}</g>}
+{i===2 && <g><path d="M58 42l61-18 62 19 61-17v78l-61 17-62-19-61 18Z" fill="#ffffff60"/><path d="M119 24v78m62-59v78" opacity=".35"/><path d="M83 90Q120 7 156 77T219 54" stroke-dasharray="5 6"/><circle cx="83" cy="90" r="6" fill="white"/><circle cx="156" cy="77" r="6" fill="white"/><path d="M219 62q-28-33 0-36 28 3 0 36Z" fill="currentColor"/><circle cx="219" cy="41" r="4" fill="white"/></g>}
+{i===3 && <path d="M150 15Q154 65 201 72Q154 79 150 129Q146 79 99 72Q146 65 150 15ZM215 19v28m-14-14h28M85 93v24m-12-12h24" fill="white"/>}
+</svg></div>
+<h3>{p.name}<span>↗</span></h3></a>
+<p>{p.summary}</p><small>{p.platform}</small>
+{all && <a class="source" href={p.repo}>GitHub 仓库 ↗</a>}
+</article>)}</div>
