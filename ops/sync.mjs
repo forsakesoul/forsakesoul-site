@@ -9,9 +9,15 @@ for(const repo of ['palmhelm','nakama','RouteCheck','awesome-skills']){
   const topics=[...md.replace(/^```[^]*?^```.*$/gm,'').matchAll(/^## ([^\r\n]+)$/gm)]
     .map(m=>m[1].trim()).filter(s=>/^[\p{L}\p{N} ·、与？（） /-]{1,40}$/u.test(s)).slice(0,12);
   if(!topics.length)throw Error('No document sections in '+repo);
+  // Pull prose from the quick start, keep links pointing to the maintained source.
+  const intro=md.replace(/\r\n/g,'\n').split(/^## 快速上手\s*$/m)[1]?.split(/^#{1,3} /m)[0]??'';
+  const steps=intro.split(/\n\s*\n/).flatMap(p=>p.trim().split(/\n(?=\d+\. )/))
+    .filter(p=>p&&!p.startsWith('```')&&!p.includes('<img'))
+    .map(p=>p.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|`/g,'').replace(/^> /,'').trim());
+  if(!steps.length||intro.length>6000||intro.includes('```'))throw Error('Review quick start for '+repo);
   const release=get('releases?per_page=30').find(r=>!r.draft&&!r.prerelease);
   if(release&&!/^[a-zA-Z0-9_.+-]{1,64}$/.test(release.tag_name))throw Error('Invalid release');
-  catalog[repo]={file,topics,version:release?.tag_name??null};
+  catalog[repo]={file,topics,stepsFromReadme:steps,version:release?.tag_name??null};
   console.log(repo,topics.length,catalog[repo].version);
 }
 writeFileSync('src/catalog.json',JSON.stringify(catalog,null,2)+'\n');

@@ -4,7 +4,7 @@ import {posts} from '../../data.js';
 ---
 <Base title="博客" description="阅读 Mac 工具、网络诊断、AI 协作和独立开发的实践笔记。">
 <h1>博客</h1>
-<section class="find" hidden><input type="search" id="query" aria-label="搜索文章标题、分类和正文" placeholder="搜索文章标题、分类和正文" autocomplete="off" /><span id="matches" role="status"></span></section>
+<section class="find" hidden><input type="search" id="query" aria-label="搜索文章标题、分类和正文" placeholder="搜索文章标题、分类和正文" autocomplete="off" /><span id="matches" role="status">共 {posts.length} 篇</span></section>
 {posts.map(p=><a class="entry" data-search={[p.title,p.tag,p.description,p.text].join(' ')} href={'/blog/'+p.slug+'/'}>
 <small><time datetime={p.date}>{p.date}</time> · {p.tag}</small><h2>{p.title}</h2><p>{p.description}</p>
 </a>)}

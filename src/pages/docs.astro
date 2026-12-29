@@ -8,6 +8,9 @@ import {products} from '../products.js';
   {p.version&&<a class="release" href={p.repo+'/releases/tag/'+p.version}>{p.version} ↗</a>}
   <details class="readme"><summary>README 目录</summary>
   {p.topics.map(topic=><a href={p.repo+'/blob/main/'+p.file+'#'+topic.toLowerCase().replaceAll(' ','-').replace(/[？、（）]/g,'')}>{topic} ↗</a>)}</details></div>
-  <div>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>↗</span></a>)}<a class="row" href={'/blog/'+p.article+'/'}><b>阅读实践笔记</b><span>博客 →</span></a></div>
+  <div><details class="quick"><summary>快速上手</summary>
+  {p.stepsFromReadme.map(text=><p>{text}</p>)}
+  <a href={p.repo+'/blob/main/'+p.file+'#快速上手'}>在 README 中查看完整示例 ↗</a>
+  </details>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>↗</span></a>)}<a class="row" href={'/blog/'+p.article+'/'}><b>阅读实践笔记</b><span>博客 →</span></a></div>
 </section>)}
 </Base>

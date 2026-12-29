@@ -167,7 +167,8 @@ test('Search, heading links, reading progress, release metadata and sharing',()=
     for(const [,id] of page.matchAll(/<h2 id="([^"]+)"/g))assert(page.includes('href="#'+id+'"'));
   }
   for(const item of Object.values(JSON.parse(readFileSync('src/catalog.json')))){
-    assert(item.topics.length>0);
+    assert(item.topics.length>0 && item.stepsFromReadme.length>0);
+    assert(read("docs/index.html").includes(item.stepsFromReadme[0].slice(0,8)));
     if(item.version)assert(read('docs/index.html').includes('/releases/tag/'+item.version));
   }
 });

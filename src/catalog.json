@@ -11,6 +11,15 @@
       "文档与更新记录",
       "许可说明"
     ],
+    "stepsFromReadme": [
+      "1. 在 Mac 上安装 Herdr，在它的窗格里启动 Claude Code、Codex 等 agent。",
+      "2. 下载并安装上面的 Mac App，打开它。",
+      "3. 在「设置 › 连接与设备」打开「https 直连」，勾选局域网或 Tailscale 地址，然后点「立即重启」。",
+      "4. 从主窗口或菜单栏打开「配对新设备」。iPhone 打开 Palmhelm → 设置 → 扫码添加 Mac，扫描二维码，核对两边的证书短指纹一致，再点「配对这台 Mac」。手机要和 Mac 在同一 Wi-Fi，或同一个 Tailscale 网络。",
+      "5. iPhone 的「指挥台」里出现第一个会话。",
+      "6. 要发消息或审批，在「配对新设备」窗口的设备表里把这台手机从「只读」改为「可控」。",
+      "7. 要在手机上审批，还需在「设置 › 引擎 › 审批钩子」打开对应 agent 的开关。Codex 另外要在里面运行 /hooks 信任 Palmhelm 的钩子。"
+    ],
     "version": "v1.0-175"
   },
   "nakama": {
@@ -28,6 +37,12 @@
       "致谢",
       "许可证"
     ],
+    "stepsFromReadme": [
+      "1. 建组。 在 Herdr 的一个 pane 里进入项目目录，按 prefix+u。依次选择各角色的引擎和 Worker、Advisor 的人数。按回车接受默认值，不需要 Advisor 就选 none。",
+      "2. 初始化。 插件会在当前标签页为每个成员打开一个 pane 并启动对应的 Agent。等所有 Agent 启动完成，先处理完授权提示，再按 prefix+i。每个成员都会收到自己的角色说明和协作规则。",
+      "3. 交代任务。 在 Owner 的 pane 里说清需求和验收条件。Owner 把任务分给 Worker，收到结果后验收，需要时请 Advisor 审查。",
+      "pane 标签上会显示成员编号，例如 O1、W1、A1。替换成员时用这个编号指定人选。要查看编组状态，执行 herdr plugin action invoke status --plugin forsakesoul.nakama。"
+    ],
     "version": "v0.2.22"
   },
   "RouteCheck": {
@@ -39,6 +54,12 @@
       "快速上手",
       "文档",
       "致谢"
+    ],
+    "stepsFromReadme": [
+      "1. 打开 RouteCheck，点 允许本次只读导入，选择 Claude。先在地图上对照当前路径和候选路径。",
+      "2. 选一个候选节点，点 预览并检查。核对检测地址后，点 允许本次 Check。",
+      "3. 展开 基础检查 看出口地区和 IP。若只有耗时未通过，先比较实测值和自定义上限。",
+      "全部通过后，可在两分钟内点 应用到副本，确认复查后保存到本机。"
     ],
     "version": "v2026.1229.3"
   },
@@ -53,6 +74,12 @@
       "文档",
       "反馈",
       "许可证"
+    ],
+    "stepsFromReadme": [
+      "1. 运行 npx skills list -g，确认列表里有 review-changes。",
+      "2. 在有未提交改动的 Git 仓库里新开 Codex 会话，输入下面这句话。",
+      "用 $review-changes 审查未提交的改动。每个问题请标明文件、行号和复现步骤，保持文件不变。",
+      "3. 对照 diff 核对结果。如果没有发现能复现的缺陷，助手应说明检查了哪些范围、还有哪些地方没验证。"
     ],
     "version": null
   }
