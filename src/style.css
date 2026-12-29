@@ -223,7 +223,17 @@ h2 {
 .back {
   font-size: 14px;
 }
+.prose .token.function,
+.prose .token.keyword {
+  color: #cbb6ff;
+}
+.prose .token.string,
+.prose .token.parameter {
+  color: #a7e5fd;
+}
 pre {
+  background: #20342e;
+  color: #f4faef;
   overflow: auto;
   padding: 20px;
   border-radius: 12px;

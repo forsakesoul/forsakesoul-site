@@ -5,7 +5,10 @@ const nav=[['/','首页'],['/projects/','产品'],['/docs/','文档'],['/blog/',
 ---
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width"/>
+<meta charset="utf-8"/>
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'"/>}
+<meta name="referrer" content="no-referrer"/>
+<meta name="viewport" content="width=device-width"/>
 <title>{title} · Forsakesoul</title><meta name="description" content={description}/>
 <link rel="canonical" href={canonical ?? new URL(Astro.url.pathname,Astro.site)}/>
 <link rel="icon" href="/mark.svg"/><link rel="alternate" type="application/rss+xml" title="Forsakesoul" href="/rss.xml"/>

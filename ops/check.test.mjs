@@ -65,6 +65,12 @@ test("Product sites keep assets local and send navigation to the main site", asy
     const path = join(output, slug);
     const domain = slug + ".forsakesoul.cc";
     const page = readFileSync(join(path, "index.html"), "utf8");
+    assert.equal(
+      page.split("</head>")[0],
+      read("projects/" + slug + "/index.html")
+        .split("</head>")[0]
+        .replace('href="/rss.xml"', 'href="https://forsakesoul.cc/rss.xml"'),
+    );
     assert.equal(readFileSync(join(path, "CNAME"), "utf8").trim(), domain);
     assert(home.includes('href="https://' + domain + '/"'));
     assert(page.includes('href="' + site + "/blog/" + slug + '/"'));
@@ -76,5 +82,24 @@ test("Product sites keep assets local and send navigation to the main site", asy
       assert(url === "/mark.svg" || url.startsWith("/_astro/"), url);
       assert(existsSync(join(path, url)), url);
     }
+  }
+});
+
+test("Published HTML uses the static resource policy before loading assets", () => {
+  const policy =
+    "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'";
+  for (const file of pages) {
+    const html = read(file);
+    const meta =
+      '<meta http-equiv="Content-Security-Policy" content="' + policy + '">';
+    assert(html.includes(meta), file);
+    assert(html.includes('<meta name="referrer" content="no-referrer">'), file);
+    assert(html.indexOf(meta) < html.indexOf("<link "), file);
+    assert.doesNotMatch(
+      html,
+      /<(?:script|style|iframe|form|base|object|embed)\b|\s(?:style|on\w+)\s*=/i,
+      file,
+    );
+    assert.doesNotMatch(html, /(?:\bsrc|\bsrcset)="(?!\/(?!\/))/i, file);
   }
 });
