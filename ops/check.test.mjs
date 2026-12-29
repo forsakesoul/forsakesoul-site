@@ -17,6 +17,18 @@ test("Public pages and local references", () => {
     const canonical = product
       ? "https://" + product[1] + ".forsakesoul.cc/"
       : site + "/" + file.replace(/index.html$/, "");
+    if (file === "404.html") {
+      assert(html.includes('name="robots" content="noindex"'));
+      continue;
+    }
+    const data = JSON.parse(
+      html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1],
+    );
+    assert.equal(data.url, canonical);
+    assert.equal(data["@context"], "https://schema.org");
+    assert(html.includes('property="og:url" content="' + canonical + '"'));
+    assert(html.includes('property="og:image" content="' + data.image + '"'));
+    assert(existsSync(join("dist", new URL(data.image).pathname)), file);
     assert(html.includes('rel="canonical" href="' + canonical + '"'), file);
     for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
       assert(
@@ -64,6 +76,17 @@ test("Product sites keep assets local and send navigation to the main site", asy
   for (const slug of ["palmhelm", "nakama", "routecheck", "skills"]) {
     const path = join(output, slug);
     const domain = slug + ".forsakesoul.cc";
+    assert(readFileSync(join(path, "404.html"), "utf8").includes("noindex"));
+    assert(
+      readFileSync(join(path, "robots.txt"), "utf8").includes(
+        "https://" + domain + "/sitemap.xml",
+      ),
+    );
+    assert(
+      readFileSync(join(path, "sitemap.xml"), "utf8").includes(
+        "<loc>https://" + domain + "/</loc>",
+      ),
+    );
     const page = readFileSync(join(path, "index.html"), "utf8");
     assert.equal(
       page.split("</head>")[0],
@@ -87,7 +110,7 @@ test("Product sites keep assets local and send navigation to the main site", asy
 
 test("Published HTML uses the static resource policy before loading assets", () => {
   const policy =
-    "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'";
+    "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
     const html = read(file);
     const meta =
@@ -96,10 +119,33 @@ test("Published HTML uses the static resource policy before loading assets", () 
     assert(html.includes('<meta name="referrer" content="no-referrer">'), file);
     assert(html.indexOf(meta) < html.indexOf("<link "), file);
     assert.doesNotMatch(
-      html,
+      html.replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
       /<(?:script|style|iframe|form|base|object|embed)\b|\s(?:style|on\w+)\s*=/i,
       file,
     );
     assert.doesNotMatch(html, /(?:\bsrc|\bsrcset)="(?!\/(?!\/))/i, file);
   }
+});
+
+test("Sitemap matches the canonical main-site pages", () => {
+  assert(read("robots.txt").includes("Sitemap: " + site + "/sitemap.xml"));
+  const urls = JSON.parse(
+    execFileSync(
+      "python3",
+      [
+        "-c",
+        `import json,xml.etree.ElementTree as ET
+print(json.dumps([x.text for x in ET.parse('dist/sitemap.xml').findall('.//{*}loc')]))`,
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  const expected = pages
+    .filter(
+      (f) =>
+        (f !== "404.html" && !f.startsWith("projects/")) ||
+        f === "projects/index.html",
+    )
+    .map((f) => site + "/" + f.replace(/index.html$/, ""));
+  assert.deepEqual(urls.sort(), expected.sort());
 });

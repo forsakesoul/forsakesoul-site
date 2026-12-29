@@ -1,0 +1,15 @@
+import { posts } from "../data.js";
+import { sitemap } from "../../ops/discovery.mjs";
+export function GET({ site }) {
+  const paths = [
+    "/",
+    "/projects/",
+    "/docs/",
+    "/blog/",
+    "/about/",
+    ...posts.map((p) => "/blog/" + p.slug + "/"),
+  ];
+  return new Response(sitemap(site, paths), {
+    headers: { "Content-Type": "application/xml" },
+  });
+}

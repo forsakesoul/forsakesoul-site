@@ -1,3 +1,4 @@
+import { robots, sitemap } from "./discovery.mjs";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -21,6 +22,16 @@ for (const slug of ["palmhelm", "nakama", "routecheck", "skills"]) {
     copyFileSync("dist" + asset, join(dest, asset));
   copyFileSync("dist/mark.svg", join(dest, "mark.svg"));
   writeFileSync(join(dest, "index.html"), html);
+  const origin = "https://" + domain + "/";
+  writeFileSync(join(dest, "robots.txt"), robots(origin));
+  writeFileSync(join(dest, "sitemap.xml"), sitemap(origin, ["/"]));
+  writeFileSync(
+    join(dest, "404.html"),
+    readFileSync("dist/404.html", "utf8").replace(
+      /href="\/(?!_astro\/|mark\.svg)/g,
+      'href="https://forsakesoul.cc/',
+    ),
+  );
   writeFileSync(join(dest, ".nojekyll"), "");
   writeFileSync(join(dest, "CNAME"), domain + "\n");
   writeFileSync(

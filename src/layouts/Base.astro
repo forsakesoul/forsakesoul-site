@@ -1,16 +1,36 @@
 ---
 import '../style.css';
-const {title, canonical, description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
+const {title, canonical, date, missing=false, image="/share.png", description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
+const url = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
+const cover = new URL(image, Astro.site).href;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": date ? "BlogPosting" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
+  url, name: title, description, image: cover, inLanguage: "zh-CN",
+  author: {"@type":"Person",name:"Forsakesoul",url:new URL("/about/",Astro.site).href},
+  ...(date ? {datePublished:date,headline:title} : {})
+};
 const nav=[['/','首页'],['/projects/','产品'],['/docs/','文档'],['/blog/','博客'],['/about/','关于']];
 ---
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"/>
-{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'"/>}
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'"/>}
 <meta name="referrer" content="no-referrer"/>
 <meta name="viewport" content="width=device-width"/>
 <title>{title} · Forsakesoul</title><meta name="description" content={description}/>
-<link rel="canonical" href={canonical ?? new URL(Astro.url.pathname,Astro.site)}/>
+{missing ? <meta name="robots" content="noindex"/> : <>
+<link rel="canonical" href={url}/>
+<meta property="og:title" content={title}/>
+<meta property="og:site_name" content="Forsakesoul"/>
+<meta property="og:description" content={description}/>
+<meta property="og:type" content={date ? "article" : "website"}/>
+<meta property="og:locale" content="zh_CN"/>
+<meta property="og:url" content={url}/>
+<meta property="og:image" content={cover}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<","\\u003c")}></script>
+</>}
 <link rel="icon" href="/mark.svg"/><link rel="alternate" type="application/rss+xml" title="Forsakesoul" href="/rss.xml"/>
 </head><body>
 <a class="skip" href="#main">跳到正文</a>

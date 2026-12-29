@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { products } from '../../products.js';
 import { posts } from '../../data.js';
@@ -7,9 +7,10 @@ export function getStaticPaths(){
   return products.map(product=>({params:{slug:product.slug},props:{product}}));
 }
 const {product:p}=Astro.props;
+const share=await getImage({src:p.image,width:1200,height:630,format:"jpg",fit:"cover"});
 const post=posts.find(item=>item.slug===p.article);
 ---
-<Base canonical={p.domain} title={p.name} description={p.summary}>
+<Base image={new URL(share.src,p.domain).href} canonical={p.domain} title={p.name} description={p.summary}>
   <a class="back" href="/projects/">← 全部产品</a>
   <section class="detail">
     <div><small>{p.platform}</small><h1>{p.name}</h1><p>{p.summary}</p>
