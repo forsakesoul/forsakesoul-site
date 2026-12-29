@@ -327,6 +327,7 @@ blockquote {
   padding-left: 20px;
 }
 footer {
+  flex-wrap: wrap;
   padding: 26px 0;
   border-top: 1px solid #d8ded6;
   gap: 22px;

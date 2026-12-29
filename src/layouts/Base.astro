@@ -37,5 +37,5 @@ const nav=[['/','首页'],['/projects/','产品'],['/docs/','文档'],['/blog/',
 <header><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
 <nav>{nav.map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav></header>
 <main id="main"><slot/></main>
-<footer><span>© 2026 Forsakesoul</span><a href="/rss.xml">RSS</a><a href="https://github.com/forsakesoul">GitHub ↗</a></footer>
+<footer><span>© 2026 Forsakesoul</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">辽ICP备2026026516号-1</a><a href="/rss.xml">RSS</a><a href="https://github.com/forsakesoul">GitHub ↗</a></footer>
 </body></html>
