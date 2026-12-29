@@ -13,7 +13,11 @@ test("Public pages and local references", () => {
     assert(pages.includes(dir + "index.html"));
   for (const file of pages) {
     const html = read(file);
-    assert(html.includes(site + "/" + file.replace(/index.html$/, "")), file);
+    const product = file.match(/^projects\/([a-z]+)\/index.html$/);
+    const canonical = product
+      ? "https://" + product[1] + ".forsakesoul.cc/"
+      : site + "/" + file.replace(/index.html$/, "");
+    assert(html.includes('rel="canonical" href="' + canonical + '"'), file);
     for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
       assert(
         existsSync(join("dist", url, url.endsWith("/") ? "index.html" : "")),
@@ -47,4 +51,30 @@ print(json.dumps([item.findtext("link") for item in ET.parse("dist/rss.xml").fin
       .sort(),
     published,
   );
+});
+
+test("Product sites keep assets local and send navigation to the main site", async (t) => {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "product-check-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, "sites");
+  execFileSync(process.execPath, ["ops/export-products.mjs", output]);
+  const home = read("projects/index.html");
+  for (const slug of ["palmhelm", "nakama", "routecheck", "skills"]) {
+    const path = join(output, slug);
+    const domain = slug + ".forsakesoul.cc";
+    const page = readFileSync(join(path, "index.html"), "utf8");
+    assert.equal(readFileSync(join(path, "CNAME"), "utf8").trim(), domain);
+    assert(home.includes('href="https://' + domain + '/"'));
+    assert(page.includes('href="' + site + "/blog/" + slug + '/"'));
+    assert(page.includes('href="' + site + '/projects/"'));
+    assert(page.includes('href="' + site + '/rss.xml"'));
+    for (const asset of page.match(/\/_astro\/[\w.-]+/g))
+      assert(existsSync(join(path, asset)), asset);
+    for (const [, url] of page.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+      assert(url === "/mark.svg" || url.startsWith("/_astro/"), url);
+      assert(existsSync(join(path, url)), url);
+    }
+  }
 });

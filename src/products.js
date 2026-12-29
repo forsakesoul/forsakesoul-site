@@ -1,0 +1,139 @@
+import palm from "./media/palmhelm.jpg";
+import nakama from "./media/nakama.jpg";
+import route from "./media/routecheck.png";
+import skills from "./media/skills.jpg";
+
+export const products = [
+  {
+    slug: "palmhelm",
+    name: "Palmhelm",
+    platform: "macOS · iPhone",
+    image: palm,
+    alt: "Mac 终端与 iPhone 上的同一条审批请求",
+    summary:
+      "离开电脑后，用 iPhone 查看 Mac 上的编码任务，回复消息、处理审批。",
+    heading: "任务还在跑，人可以离开桌面",
+    steps: [
+      [
+        "连接自己的 Mac",
+        "让 Mac 和 iPhone 接入同一 Wi-Fi 或 Tailscale 网络。在 Mac 上打开配对窗口，扫码后核对两端的证书短指纹。",
+      ],
+      [
+        "先从只读开始",
+        "新设备默认只读。打开一个正在运行的 Herdr 会话，确认手机能读到最新消息，再决定是否开放控制权限。",
+      ],
+      [
+        "按需处理审批",
+        "要在手机上操作，须把设备设为可控，并启用对应引擎的审批钩子。涉及文件删除或发布时，先查看完整操作范围。",
+      ],
+    ],
+    links: [
+      ["安装与配对", "README.zh-CN.md"],
+      ["交接指南", "@handoff.html"],
+      ["隐私政策", "@privacy.html"],
+    ],
+    article: "palmhelm",
+  },
+  {
+    slug: "nakama",
+    name: "Nakama",
+    platform: "AI · CLI",
+    image: nakama,
+    alt: "Nakama 帆船插画",
+    summary: "给多个编码助手分配角色，让实现、审查和结果验收各有负责人。",
+    heading: "一个项目，三个清楚的角色",
+    steps: [
+      [
+        "Owner 确定交付目标",
+        "从一个可以验证的结果开始。比如增加 RSS 订阅，读者需要能从首页找到订阅地址，并从订阅条目回到原文。",
+      ],
+      [
+        "Worker 负责实现",
+        "先用一个 Worker 完成完整的小任务。有独立的工作范围时，再增加成员，提前约定各自负责的文件。",
+      ],
+      [
+        "Advisor 独立审查",
+        "让 Advisor 检查改动和验证结果，指出遗漏。最终由 Owner 汇总风险，决定是否交付。",
+      ],
+    ],
+    links: [
+      ["使用指南", "docs/guide.zh-CN.md"],
+      ["命令与配置参考", "docs/reference.zh-CN.md"],
+    ],
+    article: "nakama",
+  },
+  {
+    slug: "routecheck",
+    repoName: "RouteCheck",
+    name: "RouteCheck",
+    platform: "macOS",
+    image: route,
+    alt: "RouteCheck 界面中的应用列表、线路地图和检查结果",
+    summary: "对照应用的分流规则和实际出口，在地图上看清网络经过的每一跳。",
+    heading: "同一台 Mac，两个应用走哪条路？",
+    steps: [
+      [
+        "选应用和目标域名",
+        "分别选中两个应用，输入同一域名，比较命中的规则、DNS 策略和实际连接进程。",
+      ],
+      [
+        "核对出口",
+        "地图按节点名称标注位置。单独授权 Check 后，在基础检查里查看检测站看到的公网出口和耗时。",
+      ],
+      [
+        "在另一台 Mac 复用",
+        "通过 YAML 手动带走线路条件。订阅和凭据留在本机，导入后需要重新核对同名策略组的实际出口。",
+      ],
+    ],
+    links: [
+      ["使用与迁移指南", "docs/guide.md"],
+      ["配置示例", "docs/example.yaml"],
+    ],
+    article: "routecheck",
+  },
+  {
+    slug: "skills",
+    repoName: "awesome-skills",
+    name: "Awesome Skills",
+    platform: "Codex · Claude Code",
+    image: skills,
+    alt: "航海图上的工具箱、胶卷与放大镜",
+    summary: "从审查代码到压缩视频，按任务挑选可以单独安装的技能。",
+    heading: "从手上的任务挑一项技能",
+    steps: [
+      [
+        "复查修复",
+        "用 review-changes 对照原问题，检查修复本身和新增改动。明确范围是 PR、分支还是当前工作区。",
+      ],
+      [
+        "控制视频体积",
+        "用 video-compress 设置目标体积或画质。保留原片，用 ffprobe 核对成片参数，再检查字幕和画面。",
+      ],
+      [
+        "按需安装",
+        "先读对应技能的说明、依赖和脚本，再按使用的客户端选择安装位置。给一个项目使用时优先考虑项目内安装。",
+      ],
+    ],
+    links: [
+      ["中文技能目录", "README.zh-CN.md"],
+      ["单独安装", "docs/install.zh-CN.md"],
+    ],
+    article: "skills",
+  },
+].map((p) => {
+  const repoName = p.repoName ?? p.slug;
+  const url = "https://forsakesoul.github.io/" + repoName + "/";
+  const repo = "https://github.com/forsakesoul/" + repoName;
+  return {
+    ...p,
+    url,
+    repo,
+    domain: "https://" + p.slug + ".forsakesoul.cc/",
+    guides: p.links.map(([label, file]) => ({
+      label,
+      href: file.startsWith("@")
+        ? url + file.slice(1)
+        : repo + "/blob/main/" + file,
+    })),
+  };
+});

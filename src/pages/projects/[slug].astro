@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { products } from '../../products.js';
+import { posts } from '../../data.js';
+export function getStaticPaths(){
+  return products.map(product=>({params:{slug:product.slug},props:{product}}));
+}
+const {product:p}=Astro.props;
+const post=posts.find(item=>item.slug===p.article);
+---
+<Base canonical={p.domain} title={p.name} description={p.summary}>
+  <a class="back" href="/projects/">← 全部产品</a>
+  <section class="detail">
+    <div><small>{p.platform}</small><h1>{p.name}</h1><p>{p.summary}</p>
+      <a class="btn" href={p.url}>打开原站 ↗</a><a class="git" href={p.repo}>GitHub ↗</a>
+    </div>
+    <Image src={p.image} alt={p.alt} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="eager"/>
+  </section>
+  <section><h2>{p.heading}</h2><div class="steps">{p.steps.map(([label,text],i)=>
+    <div><small>0{i+1}</small><h3>{label}</h3><p>{text}</p></div>)}</div></section>
+  <section><h2>文档与阅读</h2>
+    {p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>文档 ↗</span></a>)}
+    {post && <a class="row" href={'/blog/'+post.slug+'/'}><b>{post.title}</b><span>博客 →</span></a>}
+  </section>
+</Base>

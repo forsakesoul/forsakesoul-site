@@ -1,17 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import {products} from '../data.js';
-const [palm,nakama,route,skills]=products;
-const guides=[
-  [palm,'安装与配对',palm.repo+'/blob/main/README.zh-CN.md'],
-  [palm,'离开电脑前，如何让编码助手写好交接记录',palm.url+'handoff.html'],
-  [palm,'隐私政策',palm.url+'privacy.html'],
-  [nakama,'管理成员、恢复任务和升级',nakama.repo+'/blob/main/docs/guide.zh-CN.md'],
-  [nakama,'命令与配置参考',nakama.repo+'/blob/main/docs/reference.zh-CN.md'],
-  [route,'查看网络路径，在多台 Mac 间迁移方案',route.repo+'/blob/main/docs/guide.md'],
-  [skills,'浏览技能目录',skills.url]
-];
+import {products} from '../products.js';
 ---
 <Base title="文档"><h1>文档</h1>
-{guides.map(([product,label,href])=><a class="row" href={href}><small>{product.name}</small><b>{label}</b><span>↗</span></a>)}
+{products.map(p=><section class="manual">
+  <h2><a href={p.domain}>{p.name} →</a></h2>
+  <div>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>↗</span></a>)}</div>
+</section>)}
 </Base>
