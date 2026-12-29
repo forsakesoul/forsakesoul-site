@@ -3,6 +3,7 @@ import concurrent.futures
 import http.client
 import os
 import ssl
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -47,20 +48,51 @@ def check(prefix):
         conn.close()
 
 
+def fallback(target):
+    if target == 'GitHub Pages':
+        # Pin the public Pages origin while retaining the site's TLS hostname.
+        for last in (153, 154, 155, 156):
+            result = subprocess.run([
+                'curl', '-qfsS', '--max-time', '6', '--max-filesize', '2000000',
+                '--resolve', f'{ROOT}:443:185.199.108.{last}', 'https://' + ROOT + '/'
+            ], capture_output=True)
+            if result.returncode == 0 and b'<h1' in result.stdout and b'Forsakesoul' in result.stdout:
+                return 'origin ready'
+        raise ValueError('Pages origin unavailable')
+
+    conn = http.client.HTTPSConnection(target + '-site.' + ROOT, timeout=12)
+    try:
+        conn.request('GET', '/', headers={'X-Site-Fetch': 'mirror-v1'})
+        response = conn.getresponse()
+        body = response.read(2000000)
+        if (target == 'beijing' and response.status == 503 and not body
+                and response.getheader('Cache-Control') == 'no-store'):
+            print('::warning::Beijing traffic gate closed. Check quota and meter in the local console.')
+            return 'traffic gate closed — use Seoul'
+        if (response.status != 200 or response.getheader('X-Site-Source') != target + '-v1'
+                or b'Forsakesoul' not in body or b'<h1' not in body):
+            raise ValueError(f'invalid mirror response (HTTP {response.status})')
+        return 'mirror ready'
+    finally:
+        conn.close()
+
+
 def probe(prefix):
+    label = prefix + ROOT if prefix in SITES else prefix
     for delay in [0, 10, 30]:
         time.sleep(delay)
         try:
-            return prefix + ROOT, str(check(prefix)) + ' days', True
+            note = str(check(prefix)) + ' days' if prefix in SITES else fallback(prefix)
+            return label, note, True
         except (OSError, ValueError, http.client.HTTPException, ElementTree.ParseError) as error:
             reason = str(error).splitlines()[0] if str(error) else type(error).__name__
-    return prefix + ROOT, reason, False
+    return label, reason, False
 
 
 if __name__ == '__main__':
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(probe, SITES))
-    summary = ['| Host | TLS validity or issue | Result |', '|---|---|---|']
+    with concurrent.futures.ThreadPoolExecutor(max_workers=9) as pool:
+        results = list(pool.map(probe, [*SITES, 'beijing', 'seoul', 'GitHub Pages']))
+    summary = ['| Host or origin | TLS validity or status | Result |', '|---|---|---|']
     for host, note, ok in results:
         summary.append(f'| {host} | {note} | {"OK" if ok else "FAILED"} |')
     report = '\n'.join(summary) + '\n'
