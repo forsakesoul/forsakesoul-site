@@ -1,7 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
 import {posts} from '../../data.js';
+import {products} from '../../products.js';
+import {getImage} from 'astro:assets';
 export function getStaticPaths(){return posts.map(post=>({params:{slug:post.slug},props:{post}}))}
-const {title,date,tag,Content,description}=Astro.props.post;
+const {title,date,tag,Content,description,getHeadings,slug}=Astro.props.post;
+const headings=getHeadings().filter(h=>h.depth===2);
+const product=products.find(p=>p.article===slug);
+const share=product && await getImage({src:product.image,width:1200,height:630,format:"jpg",fit:"cover"});
+const pairs={palmhelm:'routecheck',routecheck:'palmhelm',nakama:'skills',skills:'nakama'};
+const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[slug]||b.tag===tag)-Number(a.slug===pairs[slug]||a.tag===tag)).slice(0,2);
 ---
-<Base date={date} title={title} description={description}><article class="prose"><small>{date} · {tag}</small><h1>{title}</h1><Content/><a href="/blog/">← 全部文章</a></article></Base>
+<Base date={date} title={title} description={description} image={share?.src}>
+<progress hidden id="reading" aria-label="阅读进度" max="1" value="0"></progress>
+<article class="prose">
+<a class="back" href="/blog/">← 全部文章</a>
+<h1>{title}</h1><small><time datetime={date}>{date}</time> · {tag}</small>
+{headings.length>0&&<details open class="contents"><summary>文章目录</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
+<Content/>
+</article>
+<aside class="more">{product&&<p><a href={product.domain}>{product.name} ↗</a> · <a href={'/docs/#'+product.slug}>使用文档 →</a></p>}
+<h2>继续阅读</h2>{related.map(p=><a class="row" href={'/blog/'+p.slug+'/'}><b>{p.title}</b><span>→</span></a>)}<a class="back" href="#main">回到顶部 ↑</a></aside>
+</Base>

@@ -1,5 +1,10 @@
 ---
 import '../style.css';
+import {createHash} from 'node:crypto';
+import reader from '../reader.js?raw';
+const blog=Astro.url.pathname.startsWith('/blog/');
+const integrity=createHash('sha256').update(reader).digest('base64');
+const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src ${blog?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'`;
 const {title, canonical, date, missing=false, image="/share.png", description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const cover = new URL(image, Astro.site).href;
@@ -8,14 +13,14 @@ const schema = {
   "@type": date ? "BlogPosting" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
   url, name: title, description, image: cover, inLanguage: "zh-CN",
   author: {"@type":"Person",name:"Forsakesoul",url:new URL("/about/",Astro.site).href},
-  ...(date ? {datePublished:date,headline:title} : {})
+  ...(date ? {datePublished:date,headline:title,mainEntityOfPage:url} : {})
 };
 const nav=[['/','首页'],['/projects/','产品'],['/docs/','文档'],['/blog/','博客'],['/about/','关于']];
 ---
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"/>
-{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'"/>}
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy}/>}
 <meta name="referrer" content="no-referrer"/>
 <meta name="viewport" content="width=device-width"/>
 <title>{title} · Forsakesoul</title><meta name="description" content={description}/>
@@ -28,6 +33,8 @@ const nav=[['/','首页'],['/projects/','产品'],['/docs/','文档'],['/blog/',
 <meta property="og:locale" content="zh_CN"/>
 <meta property="og:url" content={url}/>
 <meta property="og:image" content={cover}/>
+<meta property="og:image:alt" content={title}/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={cover}/>
+{date&&<meta property="article:published_time" content={date}/>}
 <meta name="twitter:card" content="summary_large_image"/>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<","\\u003c")}></script>
 </>}
@@ -38,4 +45,5 @@ const nav=[['/','首页'],['/projects/','产品'],['/docs/','文档'],['/blog/',
 <nav>{nav.map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav></header>
 <main id="main"><slot/></main>
 <footer><span>© 2026 Forsakesoul</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">辽ICP备2026026516号-1</a><a href="/rss.xml">RSS</a><a href="https://github.com/forsakesoul">GitHub ↗</a></footer>
+{blog&&<script is:inline set:html={reader}></script>}
 </body></html>

@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -32,7 +33,7 @@ test("Public pages and local references", () => {
     assert(html.includes('rel="canonical" href="' + canonical + '"'), file);
     for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
       assert(
-        existsSync(join("dist", url, url.endsWith("/") ? "index.html" : "")),
+        existsSync(join("dist", url.split("#")[0], url.split("#")[0].endsWith("/") ? "index.html" : "")),
         file + " " + url,
       );
     }
@@ -113,13 +114,19 @@ test("Published HTML uses the static resource policy before loading assets", () 
     "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
     const html = read(file);
+    const js=readFileSync('src/reader.js','utf8');
+    const digest=createHash('sha256').update(js).digest('base64');
+    const blog=file.startsWith('blog/');
+    const expected=blog?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy;
+    const reader='<script>'+js+'</script>';
+    if(blog)assert(html.includes(reader),file);
     const meta =
-      '<meta http-equiv="Content-Security-Policy" content="' + policy + '">';
+      '<meta http-equiv="Content-Security-Policy" content="' + expected + '">';
     assert(html.includes(meta), file);
     assert(html.includes('<meta name="referrer" content="no-referrer">'), file);
     assert(html.indexOf(meta) < html.indexOf("<link "), file);
     assert.doesNotMatch(
-      html.replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
+      (blog?html.replace(reader,""):html).replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
       /<(?:script|style|iframe|form|base|object|embed)\b|\s(?:style|on\w+)\s*=/i,
       file,
     );
@@ -148,4 +155,19 @@ print(json.dumps([x.text for x in ET.parse('dist/sitemap.xml').findall('.//{*}lo
     )
     .map((f) => site + "/" + f.replace(/index.html$/, ""));
   assert.deepEqual(urls.sort(), expected.sort());
+});
+test('Search, heading links, reading progress, release metadata and sharing',()=>{
+  const list=read('blog/index.html');
+  const articles=pages.filter(f=>f.startsWith('blog/')&&f!=='blog/index.html');
+  assert.equal((list.match(/data-search=/g)||[]).length,articles.length);
+  assert(list.includes('封装和编码波动'));
+  for(const file of articles){
+    const page=read(file);
+    assert(page.includes('id="reading"')&&page.includes('name="twitter:image"'));
+    for(const [,id] of page.matchAll(/<h2 id="([^"]+)"/g))assert(page.includes('href="#'+id+'"'));
+  }
+  for(const item of Object.values(JSON.parse(readFileSync('src/catalog.json')))){
+    assert(item.topics.length>0);
+    if(item.version)assert(read('docs/index.html').includes('/releases/tag/'+item.version));
+  }
 });

@@ -7,10 +7,11 @@ const { all = false } = Astro.props;
   {products.slice(0,all ? products.length : 3).map(p =>
     <article>
       <a href={p.domain}>
-        <div class="art"><Image src={p.image} alt={p.alt} widths={[420,720,1080]} sizes="(max-width:760px) 88vw, 36vw" format="webp" /></div>
+        <div class="art"><Image src={p.image} alt={p.alt} widths={[420,720,1080]} sizes="(max-width:760px) 88vw, (max-width:1180px) 44vw, 520px" quality={78} loading="lazy" decoding="async" format="webp" /></div>
         <h3>{p.name}<span aria-hidden="true">→</span></h3>
       </a>
       <p>{p.summary}</p><small>{p.platform}</small>
+      {p.version&&<a class="release" href={p.repo+'/releases/tag/'+p.version}>{p.version} ↗</a>}
       {all && <a class="source" href={p.url}>原站 ↗</a>}
     </article>
   )}

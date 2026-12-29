@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node ops/preflight.mjs && astro build",
+    "sync": "node ops/sync.mjs",
     "preview": "astro preview",
     "test": "node --test ops/check.test.mjs"
   },
   "devDependencies": {
-    "astro": "7.5.4"
+    "astro": "7.5.4",
+    "yaml": "2.9.1"
   }
 }

@@ -1,5 +1,8 @@
 name: Publish static site
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 3 * * *'
 permissions:
   contents: read
 concurrency:
@@ -9,6 +12,8 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -17,13 +22,23 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run build && npm test
+      - name: Read published README sections and stable releases
+        run: node ops/sync.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: plan
+        run: node ops/publication.mjs
+      - if: steps.plan.outputs.publish == 'true'
+        run: npm ci
+      - if: steps.plan.outputs.publish == 'true'
+        run: npm run build && npm test && node ops/publication.mjs stamp
       - uses: actions/upload-pages-artifact@v3
+        if: steps.plan.outputs.publish == 'true'
         with:
           path: dist
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -1,3 +1,4 @@
+import catalog from "./catalog.json";
 import palm from "./media/palmhelm.jpg";
 import nakama from "./media/nakama.jpg";
 import route from "./media/routecheck.png";
@@ -126,6 +127,7 @@ export const products = [
   const repo = "https://github.com/forsakesoul/" + repoName;
   return {
     ...p,
+    ...catalog[repoName],
     url,
     repo,
     domain: "https://" + p.slug + ".forsakesoul.cc/",
