@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 
 ROOT = 'forsakesoul.cc'
 SITES = {'': 'Forsakesoul', 'palmhelm.': 'Palmhelm', 'nakama.': 'Nakama',
-         'routecheck.': 'RouteCheck', 'skills.': 'Awesome Skills', 'www.': None}
+         'routecheck.': 'RouteCheck', 'probelet.': 'Probelet', 'skills.': 'Awesome Skills', 'www.': None}
 
 
 def check(prefix):

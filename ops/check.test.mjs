@@ -74,7 +74,7 @@ test("Product sites keep assets local and send navigation to the main site", asy
   const output = join(dir, "sites");
   execFileSync(process.execPath, ["ops/export-products.mjs", output]);
   const home = read("projects/index.html");
-  for (const slug of ["palmhelm", "nakama", "routecheck", "skills"]) {
+  for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
     const path = join(output, slug);
     const domain = slug + ".forsakesoul.cc";
     assert(readFileSync(join(path, "404.html"), "utf8").includes("noindex"));
@@ -97,7 +97,14 @@ test("Product sites keep assets local and send navigation to the main site", asy
     );
     assert.equal(readFileSync(join(path, "CNAME"), "utf8").trim(), domain);
     assert(home.includes('href="https://' + domain + '/"'));
-    assert(page.includes('href="' + site + "/blog/" + slug + '/"'));
+    if (slug === "probelet") {
+      assert(page.includes('href="https://github.com/forsakesoul/leek-desktop/releases/latest"'));
+      assert(read("index.html").includes('href="https://' + domain + '/"'));
+      assert(read("docs/index.html").includes('leek-desktop/blob/main/README.md#第一次使用'));
+      assert(!read("docs/index.html").includes('/blog/undefined/'));
+    } else {
+      assert(page.includes('href="' + site + "/blog/" + slug + '/"'));
+    }
     assert(page.includes('href="' + site + '/projects/"'));
     assert(page.includes('href="' + site + '/rss.xml"'));
     for (const asset of page.match(/\/_astro\/[\w.-]+/g))

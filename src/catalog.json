@@ -1,6 +1,7 @@
 {
   "palmhelm": {
     "file": "README.zh-CN.md",
+    "quickStart": "快速上手",
     "topics": [
       "能做什么",
       "支持范围与限制",
@@ -24,6 +25,7 @@
   },
   "nakama": {
     "file": "README.zh-CN.md",
+    "quickStart": "快速上手",
     "topics": [
       "特性",
       "一张图看懂 Nakama",
@@ -43,10 +45,11 @@
       "3. 交代任务。 在 Owner 的 pane 里说清需求和验收条件。Owner 把任务分给 Worker，收到结果后验收，需要时请 Advisor 审查。",
       "pane 标签上会显示成员编号，例如 O1、W1、A1。替换成员时用这个编号指定人选。要查看编组状态，执行 herdr plugin action invoke status --plugin forsakesoul.nakama。"
     ],
-    "version": "v0.2.22"
+    "version": "v0.2.23"
   },
   "RouteCheck": {
     "file": "README.md",
+    "quickStart": "快速上手",
     "topics": [
       "能查什么",
       "支持范围",
@@ -65,6 +68,7 @@
   },
   "awesome-skills": {
     "file": "README.zh-CN.md",
+    "quickStart": "快速上手",
     "topics": [
       "什么是 skill？",
       "技能目录",
@@ -82,5 +86,27 @@
       "3. 对照 diff 核对结果。如果没有发现能复现的缺陷，助手应说明检查了哪些范围、还有哪些地方没验证。"
     ],
     "version": null
+  },
+  "leek-desktop": {
+    "file": "README.md",
+    "quickStart": "第一次使用",
+    "topics": [
+      "特性",
+      "加密货币",
+      "主题",
+      "支持范围与限制",
+      "安装",
+      "第一次使用",
+      "文档",
+      "反馈",
+      "许可证"
+    ],
+    "stepsFromReadme": [
+      "1. 打开应用，会显示主窗口，是看盘外观，顶部提示怎么切换。之后每次自己点应用图标也会打开主窗口。",
+      "2. 在搜索框里输代码或名称，添加自选。",
+      "3. 关掉主窗口，之后从菜单栏（Windows 是托盘）图标进入。",
+      "第一次提醒触发时，系统会询问是否允许通知。"
+    ],
+    "version": "v0.0.7"
   }
 }

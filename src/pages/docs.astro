@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import {products} from '../products.js';
 ---
-<Base title="文档" description="查阅设备配对、编码助手协作、网络线路诊断和技能安装指南。"><h1>文档</h1>
+<Base title="文档" description="查阅设备配对、编码助手协作、网络线路诊断、Probelet 看盘和技能安装指南。"><h1>文档</h1>
 {products.map(p=><section class="manual" id={p.slug}>
   <div><h2><a href={p.domain}>{p.name} →</a></h2>
   {p.version&&<a class="release" href={p.repo+'/releases/tag/'+p.version}>{p.version} ↗</a>}
@@ -10,7 +10,8 @@ import {products} from '../products.js';
   {p.topics.map(topic=><a href={p.repo+'/blob/main/'+p.file+'#'+topic.toLowerCase().replaceAll(' ','-').replace(/[？、（）]/g,'')}>{topic} ↗</a>)}</details></div>
   <div><details class="quick"><summary>快速上手</summary>
   {p.stepsFromReadme.map(text=><p>{text}</p>)}
-  <a href={p.repo+'/blob/main/'+p.file+'#快速上手'}>在 README 中查看完整示例 ↗</a>
-  </details>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>↗</span></a>)}<a class="row" href={'/blog/'+p.article+'/'}><b>阅读实践笔记</b><span>博客 →</span></a></div>
+  <a href={p.repo+'/blob/main/'+p.file+'#'+p.quickStart}>在 README 中查看完整示例 ↗</a>
+  </details>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>↗</span></a>)}
+  {p.article && <a class="row" href={'/blog/'+p.article+'/'}><b>阅读实践笔记</b><span>博客 →</span></a>}</div>
 </section>)}
 </Base>

@@ -5,7 +5,7 @@ import { join } from "node:path";
 const root = process.argv[2];
 if (!root) throw new Error("Supply a fresh output directory");
 mkdirSync(root);
-for (const slug of ["palmhelm", "nakama", "routecheck", "skills"]) {
+for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
   const domain = slug + ".forsakesoul.cc";
   const dest = join(root, slug);
   mkdirSync(dest);

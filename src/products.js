@@ -1,3 +1,5 @@
+import probelet from "./media/probelet.png";
+import disguise from "./media/probelet-disguise.png";
 import catalog from "./catalog.json";
 import palm from "./media/palmhelm.jpg";
 import nakama from "./media/nakama.jpg";
@@ -93,6 +95,33 @@ export const products = [
     article: "routecheck",
   },
   {
+    slug: "probelet",
+    repoName: "leek-desktop",
+    name: "Probelet",
+    platform: "macOS · Windows",
+    image: probelet,
+    alt: "Probelet 自选列表、带提醒线的分时走势和持仓盈亏",
+    summary: "从 Mac 菜单栏或 Windows 系统托盘查看自选行情和持仓盈亏，一键切换到服务监控外观。",
+    heading: "从自选列表到行情提醒",
+    steps: [
+      ["添加自选", "搜索代码或名称，点开一只查看分时走势、日线和周线。填入持仓数量和成本价，就能看到今日和累计盈亏。"],
+      ["把关注的几只留在桌面", "点击菜单栏或托盘图标打开小面板。点右上角的图钉，切换成可调透明度的置顶浮窗。"],
+      ["设置行情提醒", "按价格或涨跌幅设置条件，触发时收到系统通知。伪装时，通知里会隐藏名称、代码和数字。"],
+    ],
+    preview: {
+      image: disguise,
+      alt: "同一份自选列表，上方为行情，下方为服务监控外观",
+      heading: "一键伪装成服务监控",
+      text: "按 ⌃⌥M（Windows 用 Ctrl+Alt+M），名称换成别名，价格显示为毫秒，持仓随之隐藏。在 Mac 上按住 ⌥ 可以临时查看真实行情。",
+    },
+    download: true,
+    links: [
+      ["安装说明", "README.md#安装"],
+      ["第一次使用", "README.md#第一次使用"],
+      ["使用指南", "docs/guide.md"],
+    ],
+  },
+  {
     slug: "skills",
     repoName: "awesome-skills",
     name: "Awesome Skills",
@@ -128,7 +157,7 @@ export const products = [
   return {
     ...p,
     ...catalog[repoName],
-    url,
+    url: p.download ? repo + "/releases/latest" : url,
     repo,
     domain: "https://" + p.slug + ".forsakesoul.cc/",
     guides: p.links.map(([label, file]) => ({
