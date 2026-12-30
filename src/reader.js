@@ -47,3 +47,40 @@
     update();
   }
 })();
+
+(() => {
+  const panel = document.querySelector('#discussion dialog');
+  if (!panel?.showModal) return;
+  panel.closest('.conversation').classList.add('enhanced');
+  const links = document.querySelectorAll('a[href="#discussion"]');
+  const sync = () => {
+    if (location.hash === '#discussion') {
+      if (!panel.open) panel.showModal();
+    } else if (panel.open) panel.close();
+  };
+  for (const link of links) {
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // Avoid fragment navigation scrolling the article under the dialog.
+      history.pushState({discussion:true},'','#discussion');
+      sync();
+    });
+  }
+  panel.querySelector('button').addEventListener('click',()=>panel.close());
+  panel.addEventListener('click',event=>{
+    if (event.target!==panel) return;
+    const rect=panel.getBoundingClientRect();
+    if (event.clientX<rect.left || event.clientY<rect.top) panel.close();
+  });
+  panel.addEventListener('close',()=>{
+    if (location.hash!=='#discussion') return;
+    if (history.state?.discussion) history.back();
+    else history.replaceState(history.state,'',location.pathname+location.search);
+  });
+  addEventListener('popstate',sync);
+  addEventListener('hashchange',sync);
+  addEventListener('pageshow',sync);
+  sync();
+})();
