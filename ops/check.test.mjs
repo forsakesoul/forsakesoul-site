@@ -19,7 +19,7 @@ test("Public pages and local references", () => {
     const canonical = product
       ? "https://" + product[1] + ".forsakesoul.cc/"
       : site + "/" + file.replace(/index.html$/, "");
-    if (file === "404.html") {
+    if (file === "404.html" || file === "auth/callback/index.html") {
       assert(html.includes('name="robots" content="noindex"'));
       continue;
     }
@@ -140,7 +140,12 @@ test("Published HTML uses the static resource policy before loading assets", () 
     const digest=createHash('sha256').update(js).digest('base64');
     const scripted=downloads||file.startsWith('blog/');
     assert(html.includes('<script>'+common+'</script>'));
-    const expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' ");
+    let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' ");
+    const discussion=file==='auth/callback/index.html'||/^blog\/[^/]+\/index\.html$/.test(file);
+    const comments=readFileSync('src/comments.js','utf8');
+    const inline='<script>'+comments+'</script>';
+    assert.equal(html.includes(inline),discussion,file);
+    if(discussion)expected=expected.replace('script-src ',"script-src 'sha256-"+createHash('sha256').update(comments).digest('base64')+"' ")+" https://wrtjirryskfyunscsjsh.supabase.co";
     const reader='<script>'+js+'</script>';
     if(scripted)assert(html.includes(reader),file);
     const meta =
@@ -149,7 +154,7 @@ test("Published HTML uses the static resource policy before loading assets", () 
     assert(html.includes('<meta name="referrer" content="no-referrer">'), file);
     assert(html.indexOf(meta) < html.indexOf("<link "), file);
     assert.doesNotMatch(
-      (scripted?html.replace(reader,""):html).replace('<script>'+common+'</script>', '').replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
+      (scripted?html.replace(reader,""):html).replace(inline,"").replace('<script>'+common+'</script>', '').replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
       /<(?:script|style|iframe|form|base|object|embed)\b|\s(?:style|on\w+)\s*=/i,
       file,
     );
@@ -173,7 +178,7 @@ print(json.dumps([x.text for x in ET.parse('dist/sitemap.xml').findall('.//{*}lo
   const expected = pages
     .filter(
       (f) =>
-        (f !== "404.html" && !f.startsWith("projects/")) ||
+        (f !== "404.html" && f !== "auth/callback/index.html" && !f.startsWith("projects/")) ||
         f === "projects/index.html",
     )
     .map((f) => site + "/" + f.replace(/index.html$/, ""));
@@ -240,5 +245,20 @@ test('Installer bookmarks survive a new stable release', () => {
     const next = installers(repo, {tag_name:'v99.0.1',assets});
     assert.deepEqual(next.map(f=>f.path),files.map(f=>f.path));
     assert.deepEqual(next.map(f=>f.id),assets.map(a=>a.id));
+  }
+});
+
+test("Published articles link to their own comment section before related posts", () => {
+  const articles=pages.filter(file=>/^blog\/[^/]+\/index\.html$/.test(file));
+  assert(articles.length>0);
+  for(const file of articles){
+    const html=read(file);
+    const slug=file.split('/')[1];
+    const link=html.indexOf('href="#discussion"');
+    const section=html.indexOf('id="discussion"');
+    assert(link>0 && link<section && section<html.indexOf('继续阅读'),file);
+    assert.equal(html.split('id="discussion"').length,2,file);
+    assert(html.includes('data-article="'+slug+'"'),file);
+    assert.doesNotMatch(html,/交互预览 · 示例数据|退出体验|这里只模拟登录/);
   }
 });

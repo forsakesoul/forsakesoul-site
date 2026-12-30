@@ -1,4 +1,5 @@
 ---
+import Discussion from '../../Discussion.astro';
 import Base from '../../layouts/Base.astro';
 import {posts} from '../../data.js';
 import {products} from '../../products.js';
@@ -15,10 +16,11 @@ const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[s
 <progress hidden id="reading" aria-label="阅读进度" max="1" value="0"></progress>
 <article class="prose">
 <a class="back" href="/blog/">← 全部文章</a>
-<h1>{title}</h1><small><time datetime={date}>{date}</time> · {tag}</small>
+<h1>{title}</h1><small><time datetime={date}>{date}</time> · {tag} · <a class="join" href="#discussion">参与评论 ↓</a></small>
 {headings.length>0&&<details open class="contents"><summary>文章目录</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
 <Content/>
 </article>
+<Discussion slug={slug}/>
 <aside class="more">{product&&<p><a href={product.domain}>{product.name} ↗</a> · <a href={'/docs/#'+product.slug}>使用文档 →</a></p>}
 <h2>继续阅读</h2>{related.map(p=><a class="row" href={'/blog/'+p.slug+'/'}><b>{p.title}</b><span>→</span></a>)}<a class="back" href="#main">回到顶部 ↑</a></aside>
 </Base>

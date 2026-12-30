@@ -8,6 +8,7 @@ export function GET({ site }) {
     "/downloads/",
     "/blog/",
     "/about/",
+    "/privacy/",
     ...posts.map((p) => "/blog/" + p.slug + "/"),
   ];
   return new Response(sitemap(site, paths), {
