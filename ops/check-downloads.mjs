@@ -24,15 +24,21 @@ async function inspect() {
     }
   }
   for(const file of checks){
-    const response=await get(file.path,full?{}:{Range:'bytes=0-0'});
-    if(response.status!==(full?200:206)||(!full&&response.headers.get('content-range')!=='bytes 0-0/'+file.size)||
-       Number(response.headers.get('content-length'))!==(full?file.size:1)){
+    const response=await get(file.path,{'Accept-Encoding':'identity',...(!full&&{Range:'bytes=0-0'})});
+    if(response.status!==(full?200:206)||(!full&&response.headers.get('content-range')!=='bytes 0-0/'+file.size)){
       await response.body?.cancel();
-      throw Error(file.path+' unexpected size or HTTP '+response.status);
+      throw Error(file.path+' unexpected range or HTTP '+response.status);
     }
-    const bytes=Buffer.from(await response.arrayBuffer());
+    // A proxy may stream a valid response without a Content-Length header.
+    const bytes=Buffer.alloc(full?file.size:1);
+    let received=0;
+    for await(const chunk of response.body){
+      if(received+chunk.length>bytes.length)throw Error('Oversized response '+file.path);
+      bytes.set(chunk,received);
+      received+=chunk.length;
+    }
+    if(received!==bytes.length)throw Error('Truncated response '+file.path);
     if(full)verify({...file,name:file.path},bytes);
-    else if(bytes.length!==1)throw Error('Empty range '+file.path);
     console.log(file.path,full?'SHA-256 OK':'Range OK');
   }
   return checks.length;
