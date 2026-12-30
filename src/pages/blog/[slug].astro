@@ -6,7 +6,7 @@ import {posts} from '../../data.js';
 import {products} from '../../products.js';
 import {getImage} from 'astro:assets';
 export function getStaticPaths(){return posts.map(post=>({params:{slug:post.slug},props:{post}}))}
-const {title,date,tag,Content,description,getHeadings,slug}=Astro.props.post;
+const {title,date,tag,Content,description,getHeadings,slug,minutes,updated,cover}=Astro.props.post;
 const headings=getHeadings().filter(h=>h.depth===2);
 const product=products.find(p=>p.article===slug);
 const share=product && await getImage({src:product.image,width:1200,height:630,format:"jpg",fit:"cover"});
@@ -17,11 +17,12 @@ const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[s
 <progress hidden id="reading" aria-label="阅读进度" max="1" value="0"></progress>
 <article class="prose">
 <ReadingSize><a class="back" href="/blog/">← 全部文章</a></ReadingSize>
-<h1>{title}</h1><small><time datetime={date}>{date}</time> · {tag} · <a class="join" href="#discussion">参与评论</a></small>
-{headings.length>0&&<details open class="contents"><summary>文章目录</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
+<h1>{title}</h1><small class="meta"><time datetime={date}>{date}</time> · {tag} · {minutes} 分钟阅读 {updated&&updated!==date&&<time datetime={updated}> · 更新于 {updated}</time>} · <a class="join" href="#discussion">参与评论</a> · <button class="copy-url" data-copy-url>复制链接</button></small>
+{headings.length>0&&<details class:list={["contents",{extended:headings.length>=5}]}><summary>文章目录</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
+{cover&&<img class="lead" src={cover} alt={title} />}
 <Content/>
 </article>
 <Discussion slug={slug}/>
 <aside class="more">{product&&<p><a href={product.domain}>{product.name} ↗</a> · <a href={'/docs/#'+product.slug}>使用文档 →</a></p>}
-<h2>继续阅读</h2>{related.map(p=><a class="row" href={'/blog/'+p.slug+'/'}><b>{p.title}</b><span>→</span></a>)}<a class="back" href="#main">回到顶部 ↑</a></aside>
+<h2>继续阅读</h2>{related.map(p=><a class="row" href={'/blog/'+p.slug+'/'}><div><b>{p.title}</b><small class="excerpt">{p.description}</small></div><span>→</span></a>)}<a class="back" href="#main">回到顶部 ↑</a></aside>
 </Base>
