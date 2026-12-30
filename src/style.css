@@ -439,3 +439,44 @@ footer{gap:12px 16px}footer span{width:100%}.entry{padding:20px 0}
   .installers .row { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
   .installers strong { grid-area: 1 / 2 / 3 / 3; }
 }
+
+#theme,.copy-hash {
+  min-height:44px; font:inherit; border:1px solid #819889; border-radius:9px;
+  background:transparent; color:inherit; padding:0 10px; cursor:pointer;
+}
+.copy-hash:not([hidden]) {display:block;margin-top:10px}
+.installers details {margin:0}
+.installers summary,.quick summary,.readme summary {padding:12px 0;min-height:44px;cursor:pointer}
+.installers code {display:block;user-select:all}
+.installers .backup-link {font-size:13px;margin-bottom:10px}
+.download .source,.release,.git,footer a,.bar a,.back,nav a {
+  display:inline-flex;align-items:center;min-height:44px;
+}
+.download .source {float:none;margin-right:16px;text-decoration:underline;text-underline-offset:4px}
+.download [role=status]:not(:empty){padding:12px;border-left:3px solid #85bd65}
+.download {scroll-margin-top:18px}
+footer {gap:6px 16px}
+footer a {overflow-wrap:anywhere}
+@media(max-width:760px){
+  .hero .btn,.hero .git {margin:14px 12px 0 0}
+  .installers .row b {grid-column:1;grid-row:1}
+  .installers .row span {grid-column:1;grid-row:2}
+  .installers .row small:not(:empty) {display:inline-block}
+  .installers .row strong {grid-column:2;grid-row:1/3}
+  .cards .release {margin-left:0;margin-right:12px}
+  nav {width:100%;gap:4px}
+  .manual>div,.detail>div {min-width:0}
+}
+html[data-theme=dark] {color-scheme:dark;background:#101c19;color:#ebf3e9}
+[data-theme=dark] :is(p,small,time,footer,.find span,.row span,.installers details) {color:#b3c9bf}
+[data-theme=dark] :is(a:hover,.prose a,.release,.quick summary,.installers strong,.readme,.more a,.cards a:hover h3) {color:#b3e99c}
+[data-theme=dark] :is(.hero,.find input,.contents,.skip:focus,.installers small:not(:empty)) {background:#1d322b;color:#e4f5db}
+[data-theme=dark] :is(header,footer,.hero,.entry,.quick,.row,.steps>div) {border-color:#395147}
+[data-theme=dark] .hero img {mix-blend-mode:normal}
+[data-theme=dark] em {background:linear-gradient(transparent 72%,#355d38 72%)}
+[data-theme=dark] .btn {background:#c7f49e;color:#162d20}
+[data-theme=dark] :focus-visible {outline:3px solid #b5d8ff;outline-offset:3px}
+@media(max-width:480px){
+  .hero .btn {display:flex;justify-content:center;margin-right:0}
+  .hero .git {margin:4px 18px 0 0}
+}

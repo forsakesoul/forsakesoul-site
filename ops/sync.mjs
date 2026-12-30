@@ -21,7 +21,10 @@ for(const [repo,file='README.zh-CN.md',quickStart='快速上手'] of [
   const release=hasInstallers(repo)?get('releases/latest'):get('releases?per_page=30').find(r=>!r.draft&&!r.prerelease);
   if(release&&!/^[a-zA-Z0-9_.+-]{1,64}$/.test(release.tag_name))throw Error('Invalid release');
   catalog[repo]={file,quickStart,topics,stepsFromReadme:steps,version:release?.tag_name??null};
-  if(hasInstallers(repo))catalog[repo].files=installers(repo,release);
+  if(hasInstallers(repo)){
+    catalog[repo].files=installers(repo,release);
+    catalog[repo].published= new Date(release.published_at).toISOString().slice(0,10);
+  }
   console.log(repo,topics.length,catalog[repo].version);
 }
 writeFileSync('src/catalog.json',JSON.stringify(catalog,null,2)+'\n');

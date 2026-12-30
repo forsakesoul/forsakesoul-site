@@ -14,10 +14,10 @@ const post=posts.find(item=>item.slug===p.article);
   <a class="back" href="/projects/">← 全部产品</a>
   <section class="detail">
     <div><small>{p.platform}</small><h1>{p.name}</h1><p>{p.summary}</p>
-      <a class="btn" href={p.download ?? p.url}>{p.download ? '下载最新版 ↓' : '打开原站 ↗'}</a>
+      <a class="btn" href={p.download ?? p.url}>{p.download ? '选择版本下载 ↓' : '打开原站 ↗'}</a>
       {p.download && p.url && <a class="git" href={p.url}>原站 ↗</a>}<a class="git" href={p.repo}>GitHub ↗</a>
     </div>
-    <Image src={p.image} alt={p.alt} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="eager"/>
+    <Image src={p.image} alt={p.alt} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="eager" fetchpriority="high"/>
   </section>
   <section><h2>{p.heading}</h2><div class="steps">{p.steps.map(([label,text],i)=>
     <div><small>0{i+1}</small><h3>{label}</h3><p>{text}</p></div>)}</div></section>

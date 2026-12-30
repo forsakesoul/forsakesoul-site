@@ -123,6 +123,8 @@ test("Product sites keep assets local and send navigation to the main site", asy
 });
 
 test("Published HTML uses the static resource policy before loading assets", () => {
+  const common=readFileSync('src/preferences.js','utf8');
+  const hash=createHash('sha256').update(common).digest('base64');
   const policy =
     "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
@@ -131,7 +133,8 @@ test("Published HTML uses the static resource policy before loading assets", () 
     const js=readFileSync(downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
     const scripted=downloads||file.startsWith('blog/');
-    const expected=scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy;
+    assert(html.includes('<script>'+common+'</script>'));
+    const expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' ");
     const reader='<script>'+js+'</script>';
     if(scripted)assert(html.includes(reader),file);
     const meta =
@@ -140,7 +143,7 @@ test("Published HTML uses the static resource policy before loading assets", () 
     assert(html.includes('<meta name="referrer" content="no-referrer">'), file);
     assert(html.indexOf(meta) < html.indexOf("<link "), file);
     assert.doesNotMatch(
-      (scripted?html.replace(reader,""):html).replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
+      (scripted?html.replace(reader,""):html).replace('<script>'+common+'</script>', '').replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
       /<(?:script|style|iframe|form|base|object|embed)\b|\s(?:style|on\w+)\s*=/i,
       file,
     );
@@ -201,6 +204,7 @@ test('Only the current verified installers are published on the main site', () =
       assert(html.includes('download="' + file.name + '"'));
       assert(html.includes('href="' + file.path + '"'));
       assert(html.includes(file.sha256));
+      assert(html.includes('href="https://github.com/forsakesoul/'+repo+'/releases/download/'+version+'/'+file.name+'"'));
       verify(file, readFileSync(join('dist', file.path)));
       paths.push(file.path);
     }
@@ -209,7 +213,7 @@ test('Only the current verified installers are published on the main site', () =
     .filter(d=>d.isFile()).map(d=>join(d.parentPath,d.name).slice(4));
   assert.deepEqual(served.sort(),paths.sort());
   assert.equal((html.match(/ download="/g)||[]).length,8);
-  assert(!html.includes('/releases/'));
+  assert.equal((html.match(/class="copy-hash"/g)||[]).length,8);
 });
 
 test('Reject missing, prerelease or corrupted installers', () => {

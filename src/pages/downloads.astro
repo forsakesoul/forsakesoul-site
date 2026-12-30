@@ -1,7 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { products } from '../products.js';
-const labels = { mac: 'macOS', arm: 'Mac · 苹果芯片', intel: 'Mac · Intel', windows: 'Windows · x64' };
+const labels = { mac: 'Mac · 苹果芯片', arm: 'Mac · 苹果芯片', intel: 'Mac · Intel', windows: 'Windows · x64' };
+const requirements = {
+  palmhelm: 'macOS 15 及以上 · 苹果芯片',
+  routecheck: 'macOS 13 及以上',
+  probelet: 'macOS 13 及以上或 Windows 10 / 11 x64',
+  nakama: 'macOS · Herdr 0.9.3 及以上',
+};
 const notes = {
   palmhelm: '打开 DMG，将应用拖进“应用程序”。iPhone 版目前仅在美区 App Store 提供。',
   routecheck: '按 Mac 芯片选择 DMG，打开后将应用拖进“应用程序”。',
@@ -16,21 +22,25 @@ const notes = {
     <section class="manual download" id={p.slug}>
       <div>
         <h2><a href={p.domain}>{p.name} →</a></h2>
-        <small>{p.version}</small>
+        <small>{p.version} · <time datetime={p.published}>{p.published}</time></small>
         <p>{p.summary}</p>
+        <p>{requirements[p.slug]}</p>
+        <a class="source" href={p.repo+'/releases/tag/'+p.version}>更新说明 ↗</a>
+        <a class="source" href={p.repo+'/releases'}>历史版本 ↗</a>
       </div>
       <div>
         <div class="installers">
-          {p.files.map(f=><div data-platform={f.platform}>
+          {p.files.map(f=><div data-platform={f.platform==='mac'?'arm':f.platform}>
             <a class="row" href={f.path} download={f.name}>
               <b>{labels[f.platform]} <small></small></b>
               <span>{(f.size / 1048576).toFixed(1)} MiB</span>
               <strong>下载 ↓</strong>
             </a>
-            <details><summary>SHA-256 校验值</summary><code>{f.sha256}</code></details>
+            <details><summary>SHA-256 校验值</summary><code>{f.sha256}</code><button type="button" class="copy-hash" hidden aria-live="polite">复制校验值</button></details>
+            <a class="source backup-link" href={p.repo+'/releases/download/'+p.version+'/'+f.name}>GitHub 备用下载 ↗</a>
           </div>)}
         </div>
-        <p>{notes[p.slug]}</p>
+        <div role="status"></div><p>{notes[p.slug]}</p>
         {p.slug==='palmhelm' && <a class="source" href="https://apps.apple.com/us/app/palmhelm/id6833474015">前往美区 App Store ↗</a>}
       </div>
     </section>)}

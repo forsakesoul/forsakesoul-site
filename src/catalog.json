@@ -31,7 +31,8 @@
         "size": 20222572,
         "sha256": "2217a0161d2b46b1d4fe6c76f714b307ecfb825a0ee36ae575ae1552d9f78179"
       }
-    ]
+    ],
+    "published": "2026-12-17"
   },
   "nakama": {
     "file": "README.zh-CN.md",
@@ -73,7 +74,8 @@
         "size": 4483762,
         "sha256": "22af8702562783191e4d27c4432f12166fe6cbf92762df2f6d6b79b89705e2bf"
       }
-    ]
+    ],
+    "published": "2026-12-29"
   },
   "RouteCheck": {
     "file": "README.md",
@@ -92,25 +94,26 @@
       "3. 展开 基础检查 看出口地区和 IP。若只有耗时未通过，先比较实测值和自定义上限。",
       "全部通过后，可在两分钟内点 应用到副本，确认复查后保存到本机。"
     ],
-    "version": "v2026.1229.3",
+    "version": "v2026.1230.1",
     "files": [
       {
         "platform": "arm",
         "name": "RouteCheck-arm64.dmg",
         "path": "/downloads/files/RouteCheck-arm64.dmg",
-        "id": 963742711,
-        "size": 7454642,
-        "sha256": "7d2e88b208028b34fbc520914b82493d3d419f733853e3acf7440ff40e83164a"
+        "id": 968828459,
+        "size": 7456795,
+        "sha256": "bacb268658972bc86656573a4558426f1e496952c377304fd06018b7fb247d8e"
       },
       {
         "platform": "intel",
         "name": "RouteCheck-amd64.dmg",
         "path": "/downloads/files/RouteCheck-amd64.dmg",
-        "id": 963742703,
-        "size": 8112296,
-        "sha256": "f8549b3678f21e325dbddc980c60c3812d14ebcc8b70c27cbf9291e66905fb4f"
+        "id": 968828429,
+        "size": 8115773,
+        "sha256": "f40f31b02bd8ea8e943c77bbe876a4838afd5d79eb22f8acd55c40c97fb39bd1"
       }
-    ]
+    ],
+    "published": "2026-12-30"
   },
   "awesome-skills": {
     "file": "README.zh-CN.md",
@@ -179,6 +182,7 @@
         "size": 7249759,
         "sha256": "644913ce82e86b5cb9210e4241cf27ba84ef4d909b0f483739fa79b4a0a494ec"
       }
-    ]
+    ],
+    "published": "2026-12-27"
   }
 }
