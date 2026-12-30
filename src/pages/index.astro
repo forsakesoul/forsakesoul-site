@@ -12,6 +12,6 @@ import List from '../List.astro';
 <a class="btn" href="/projects/">浏览产品　→</a><a class="git" href="/downloads/">下载应用 ↓</a><a class="git" href="/blog/">阅读博客</a></div>
 <img src="/stack.svg" alt="" width="490" height="310"/></section>
 <section class="shelf"><div class="bar"><h2>精选产品</h2>
-<div class="filters" role="group" hidden aria-label="筛选产品">{['全部','开发工具','网络','看盘'].map((name,i)=><button aria-pressed={i===0?'true':'false'}>{name}</button>)}</div><a href="/projects/">全部产品 →</a></div><Cards/></section>
+<div class="filters" role="radiogroup" aria-label="筛选产品">{['全部','开发工具','网络','看盘'].map((name,i)=><label><input type="radio" name="category" value={name} checked={i===0}/>{name}</label>)}</div><a href="/projects/">全部产品 →</a></div><Cards/></section>
 <section class="latest"><div class="bar"><h2>最近文章</h2><a href="/blog/">全部文章 →</a></div><List/></section>
 </Base>
