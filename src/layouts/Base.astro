@@ -3,6 +3,7 @@ import '../style.css';
 import {createHash} from 'node:crypto';
 import reader from '../reader.js?raw';
 import downloads from '../downloads.js?raw';
+const contactEmail = 'lfc060725@gmail.com';
 const script=Astro.url.pathname.startsWith('/blog/') ? reader : Astro.url.pathname==='/downloads/' ? downloads : '';
 const integrity=createHash('sha256').update(script).digest('base64');
 const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src ${script?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'`;
@@ -45,6 +46,12 @@ const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/do
 <header><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
 <nav>{nav.map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav></header>
 <main id="main"><slot/></main>
-<footer><span>© 2026 Forsakesoul</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">辽ICP备2026026516号-1</a><a href="/rss.xml">RSS</a><a href="https://github.com/forsakesoul">GitHub ↗</a></footer>
+<footer>
+  <span>© 2026 Forsakesoul</span>
+  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">辽ICP备2026026516号-1</a>
+  <!--email_off--><a href={`mailto:${contactEmail}`}>联系邮箱 · {contactEmail}</a><!--/email_off-->
+  <a href="/rss.xml">RSS</a>
+  <a href="https://github.com/forsakesoul">GitHub ↗</a>
+</footer>
 {script&&<script is:inline set:html={script}></script>}
 </body></html>
