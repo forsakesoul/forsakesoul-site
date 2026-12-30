@@ -34,7 +34,7 @@ const notes = {
             <a class="row" href={f.path} download={f.name}>
               <b>{labels[f.platform]} <small></small></b>
               <span>{(f.size / 1048576).toFixed(1)} MiB</span>
-              <strong>下载 ↓</strong>
+              <strong>下载 <i aria-hidden="true">↓</i></strong>
             </a>
             <details><summary>SHA-256 校验值</summary><code>{f.sha256}</code><button type="button" class="copy-hash" hidden aria-live="polite">复制校验值</button></details>
             <a class="source backup-link" href={p.repo+'/releases/download/'+p.version+'/'+f.name}>GitHub 备用下载 ↗</a>

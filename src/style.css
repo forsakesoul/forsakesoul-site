@@ -21,7 +21,7 @@ a {
   color: inherit;
   text-decoration: none;
 }
-a:hover,
+a:hover:where(:not(.btn,.card-main,.row,.entry,.spot,nav a)),
 .prose a {
   color: #346847;
   text-decoration: underline;
@@ -67,7 +67,6 @@ nav {
 }
 nav [aria-current] {
   font-weight: bold;
-  border-bottom: 2px solid;
 }
 main {
   flex: 1;
@@ -134,11 +133,9 @@ p {
 .btn {
   padding: 11px 20px;
   border-radius: 9px;
-  background: #20342e;
+  background: #b44939;
   color: white;
-}
-.btn:hover {
-  color: #c7fc80;
+  box-shadow: 0 3px 6px #a0443823;
 }
 .bar {
   margin-bottom: 20px;
@@ -172,11 +169,13 @@ h2 {
   object-fit: cover;
   object-position: top;
 }
+.art.poster img {
+  object-fit: contain;
+  object-position: center;
+  background: var(--sand);
+}
 .cards article {
   min-width: 0;
-}
-.cards a:hover h3 {
-  color: #346847;
 }
 .cards h3 span {
   font-size: 18px;
@@ -335,14 +334,6 @@ footer {
 footer span {
   margin-right: auto;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .art img {
-    transition: transform 0.25s;
-  }
-  .cards a:hover img {
-    transform: scale(1.05);
-  }
-}
 @media (max-width: 760px) {
   body {
     padding: 0 6%;
@@ -405,7 +396,6 @@ footer span {
 .find span{font-size:14px;color:#50655b}
 .entry{display:block;padding:24px 0;border-top:1px solid #d8ded6}
 .entry h2{font-size:clamp(20px,3vw,25px);line-height:1.5;margin:6px 0}
-.entry:hover{text-decoration:none}.entry:hover h2{text-decoration:underline}
 .contents{background:#edf4e9;border-radius:14px;padding:14px 22px;margin:24px 0;font-size:16px}
 .contents summary{font-weight:650;cursor:pointer}.contents ol{padding-left:22px;margin:10px 0 0}
 .contents a{display:inline-block;padding:3px 0;text-underline-offset:3px}
@@ -469,12 +459,10 @@ footer a {overflow-wrap:anywhere}
 }
 html[data-theme=dark] {color-scheme:dark;background:#101c19;color:#ebf3e9}
 [data-theme=dark] :is(p,small,time,footer,.find span,.row span,.installers details) {color:#b3c9bf}
-[data-theme=dark] :is(a:hover,.prose a,.release,.quick summary,.installers strong,.readme,.more a,.cards a:hover h3) {color:#b3e99c}
 [data-theme=dark] :is(.find input,.contents,.skip:focus,.installers small:not(:empty)) {background:#1d322b;color:#e4f5db}
 [data-theme=dark] :is(header,footer,.hero,.entry,.quick,.row,.steps>div) {border-color:#395147}
 [data-theme=dark] .hero img {mix-blend-mode:normal}
 [data-theme=dark] em {background:linear-gradient(transparent 72%,#355d38 72%)}
-[data-theme=dark] .btn {background:#c7f49e;color:#162d20}
 [data-theme=dark] :focus-visible {outline:3px solid #b5d8ff;outline-offset:3px}
 @media(max-width:480px){
   .hero .btn {display:flex;justify-content:center;margin-right:0}
@@ -493,10 +481,11 @@ header{border-top:0;height:78px}
 footer{border-bottom:0}
 .brand{font:italic 700 25px "Permanent Marker","Chalkboard SE",Georgia,serif;letter-spacing:-1px}
 .brand img{width:37px;height:37px}
-nav{gap:14px}nav a{padding:6px 13px;font-weight:550}
-nav [aria-current]{border:none;background:var(--marker);color:#1d2a44;border-radius:18px;box-shadow:1.5px 2px #1d2a44;min-height:34px}
+nav{gap:14px}nav a{padding:6px 13px;font-weight:550;border-radius:24px}
 html:root :is(p,small,time,footer,.find span,.row span,.installers details){color:var(--muted)}
-html:root :is(a:hover,.prose a,.release,.quick summary,.installers strong,.readme,.more a,.cards a:hover h3){color:var(--compass)}
+html:root :is(.prose a,.release,.quick summary,.installers strong,.readme,.more a){color:var(--compass)}
+a:not(.btn):is(:hover,:focus-visible) {color:var(--compass)}
+:root {--tint:color-mix(in srgb, var(--compass) 8%, var(--sheet))}
 html:root :is(.find input,.contents,.skip:focus,.installers small:not(:empty),select){background:var(--sand);color:var(--ink);border-color:var(--rule)}
 html:root :focus-visible{outline:3px solid var(--compass);outline-offset:4px}
 h1,h2{font-family:var(--display);letter-spacing:0}
@@ -511,13 +500,21 @@ html:root .hero{position:relative;margin:12px 0 38px;padding:clamp(28px,4vw,58px
 html:root em,.bar h2{background:linear-gradient(transparent 68%,#f2c2309c 68% 92%,transparent 92%)}
 html:root .hero img{width:42%;height:auto;mix-blend-mode:normal}
 [data-theme=dark] .hero img{background:#f6eedb;border-radius:50% 46% 42% 55%}
-html:root .btn{background:#b83229;border:1px solid #1d2a44;box-shadow:2px 3px #1d2a44;color:white;border-radius:10px}
-html:root .btn:hover{background:#98281e;color:white}
 .bar{margin-bottom:28px}
 .bar a,.git{font-weight:600;font-size:15px}
 .cards,.cards.all{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
 .cards article{position:relative;padding:0 16px 14px;display:flex;flex-direction:column;align-items:start}
-.cards article>a:first-of-type{width:100%}
+.card-main {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-self:stretch;
+  margin-inline:-16px;
+  padding-inline:16px;
+  border-radius:15px 15px 0 0;
+  -webkit-user-drag:none;
+  user-select:text;
+}
 .label-strip{width:calc(100% + 32px);margin:0 -16px 15px;background:#d5e7d9;color:#264a41;text-align:center;padding:11px 3px 6px;border-radius:15px 15px 0 0;font-size:12px;font-weight:600;letter-spacing:2px}
 .cards article:nth-child(2) .label-strip{background:#d5dfef;color:#314e72}
 .cards article:nth-child(3) .label-strip{background:#f5dfbc;color:#77481b}
@@ -527,9 +524,14 @@ html:root .btn:hover{background:#98281e;color:white}
 .art{border-radius:10px;border:1px solid var(--rule)}
 .cards h3{font:700 21px/1.4 system-ui,sans-serif;letter-spacing:-.55px}
 .cards h3 span{color:var(--compass)}
-.cards p{font-size:14px;flex:1}
+.cards p{font-size:14px}
+.card-main p{flex:1}
+.card-actions {display:flex;flex-direction:column;align-items:start}
+@supports (grid-template-rows:subgrid) {
+  .cards.all article {display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+}
 .cards small{display:block;width:100%;padding-top:11px;border-top:1px dashed var(--rule);font-size:12px}
-.cards .release{margin:0;min-height:34px}
+.cards .release{margin:0;min-height:44px}
 section.latest{margin-top:38px!important;padding:26px 34px 12px}
 .latest .bar{margin-bottom:10px}
 .row,.entry,.quick{border-top-style:dashed}
@@ -572,7 +574,7 @@ html{overflow-x:clip}
 .brand{color:var(--compass);font:750 23px/1.3 system-ui,sans-serif;letter-spacing:-1px}
 .brand img{width:31px;height:31px}
 .brand:after{content:"DEV LOG";font:600 10px var(--mono);letter-spacing:1.8px;color:var(--muted)}
-nav [aria-current]{box-shadow:none;color:var(--compass);background:var(--sand)}
+nav [aria-current]{color:var(--compass);background:var(--sand)}
 html:root .hero{padding:clamp(24px,3.5vw,48px) clamp(24px,5vw,64px);margin:26px 0 38px}
 .hero:before,.hero:after{width:3px;height:38px;top:-38px;background:linear-gradient(90deg,#929fa9,#d6dcdf);transform:none;left:19%;z-index:1}
 .hero:after{left:auto;right:19%}
@@ -582,7 +584,6 @@ html:root .hero{padding:clamp(24px,3.5vw,48px) clamp(24px,5vw,64px);margin:26px 
 .hero em{font:750 1em system-ui,sans-serif}
 html:root em{background:linear-gradient(transparent 82%,#f2c23070 82% 95%,transparent 95%)}
 html:root .hero img{width:38%}
-html:root .btn{background:#b44939;border:none;box-shadow:0 3px 6px #a0443823}
 .hero p{line-height:1.85}
 .shelf .bar{background:var(--sheet);box-shadow:0 3px 12px var(--shade);padding:10px 20px;border:1px solid var(--rule);border-radius:14px;gap:20px;margin-bottom:36px}
 .bar h2{font-size:21px;letter-spacing:-.5px;background:none}
@@ -598,7 +599,6 @@ html:root .btn{background:#b44939;border:none;box-shadow:0 3px 6px #a0443823}
 .filters{display:flex;gap:7px;margin-right:auto}
 .filters label{font:inherit;cursor:pointer;font-size:14px;padding:6px 16px;color:var(--muted);background:var(--sheet);border-radius:30px;border:1px solid var(--rule)}
 .filters label:has(:checked){background:#b44939;color:white;border-color:#b44939}
-.filters label:hover{border-color:var(--compass)}
 }
 .cards article{box-shadow:0 5px 15px var(--shade),0 2px 4px var(--shade)}
 .cards h3{font-size:20px}
@@ -696,3 +696,37 @@ main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
 .share{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:18px;margin-top:30px;font-size:14px}
 .share summary{color:var(--compass);cursor:pointer}
 .share svg{display:block;margin-top:10px;max-width:100%}
+
+
+.installers strong i {display:inline-block;font-style:normal}
+:is(.manual,.detail ~ section,.latest) .row,
+:is(.quick,.readme,.installers) summary {border-radius:8px}
+.manual details[open] > summary {background:var(--sand)}
+@media (hover:hover) {
+  .btn:hover {background:#98281e;box-shadow:0 5px 10px #70241938}
+  nav a:hover, .filters label:has(input:not(:checked)):hover,
+  :is(.manual,.detail ~ section,.latest) .row:hover,
+  :is(.quick,.readme,.installers) summary:hover, .copy-hash:hover {
+    background:var(--tint);
+    color:var(--compass);
+  }
+  .filters label:has(input:not(:checked)):hover {border-color:var(--compass)}
+  .cards article:has(.card-main:hover) {box-shadow:0 8px 20px var(--shade),0 3px 6px var(--shade)}
+  :is(.entry,.spot):hover :is(h2,h3), :is(.copy-url,.copy-section,.copy-code):hover {
+    text-decoration:underline;
+    text-underline-offset:4px;
+  }
+}
+.btn:active {background:#87251d;box-shadow:none}
+@media (prefers-reduced-motion:no-preference) {
+  .btn, nav a, .cards article, .card-main h3 span, .filters label, #topics button,
+  .row, .installers strong i, summary {
+    transition:background-color .16s, color .16s, border-color .16s, box-shadow .16s, transform .16s;
+  }
+  @media (hover:hover) {
+    .btn:hover:not(:active) {transform:translateY(-1px)}
+    .cards article:has(.card-main:hover) {transform:translateY(-2px)}
+    .card-main:hover h3 span {transform:translateX(3px)}
+    .installers .row:hover strong i {transform:translateY(2px)}
+  }
+}

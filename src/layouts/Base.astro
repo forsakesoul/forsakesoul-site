@@ -3,10 +3,14 @@ import '../style.css';
 import {createHash} from 'node:crypto';
 import preferences from '../preferences.js?raw';
 const commonHash=createHash('sha256').update(preferences).digest('base64');
+import cards from '../cards.js?raw';
 import reader from '../reader.js?raw';
 import downloads from '../downloads.js?raw';
 const contactEmail = 'lfc060725@gmail.com';
-const script=Astro.url.pathname.startsWith('/blog/') || Astro.url.pathname==='/docs/' ? reader : Astro.url.pathname==='/downloads/' ? downloads : '';
+const path=Astro.url.pathname;
+const script=path.startsWith('/blog/') || path==='/docs/' ? reader
+  : path==='/downloads/' ? downloads
+  : path==='/' || path==='/projects/' ? cards : '';
 const integrity=createHash('sha256').update(script).digest('base64');
 const discussion=/^\/blog\/[a-z0-9-]+\/$/.test(Astro.url.pathname);
 const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' ${script?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;

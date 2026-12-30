@@ -15,7 +15,7 @@
 
 ## 写作和同步
 
-在 src/posts 新建 Markdown 后运行 `npm run build && npm test`。构建会检查文章路径是否重复、日期和必填字段，测试检查站内链接、RSS、站点地图、分享图片和脚本策略。Markdown 中的本地图片建议放在 src/media 下，用相对路径引用，Astro 会在构建时处理。搜索只读取已发布文章。更改 src/reader.js 时须先更新 Cloudflare 响应头策略中的 SHA-256，切换期间保留旧摘要直到边缘缓存过期。不要启用任意内联脚本。
+在 src/posts 新建 Markdown 后运行 `npm run build && npm test`。构建会检查文章路径是否重复、日期和必填字段，测试检查站内链接、RSS、站点地图、分享图片和脚本策略。Markdown 中的本地图片建议放在 src/media 下，用相对路径引用，Astro 会在构建时处理。搜索只读取已发布文章。更改 src/reader.js 或 src/cards.js 时须先更新对应的 Cloudflare 响应头策略中的 SHA-256（卡片脚本仅用于主站首页和产品列表），切换期间保留旧摘要直到边缘缓存过期。不要启用任意内联脚本。
 
 `npm run sync` 通过已登录的 gh 读取五个公开产品仓库的 README 二级标题、快速上手正文和最新非预发布版本，更新 src/catalog.json。文档页以纯文本展示快速上手段落，并链接到原文对应章节。版本信息展示在个人站产品卡片和文档页。没有正式版本的产品不显示版本号。同步不复制外部 HTML 或执行这些仓库的代码。
 

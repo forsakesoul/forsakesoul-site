@@ -11,16 +11,16 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 <Base title="博客" description="阅读 Mac 工具、网络诊断、AI 协作和独立开发的实践笔记。">
 <section class="journal">
 <div class="intro"><div><h1>开发手记</h1><p>我是 Forsakesoul。在这里分享做 Mac 和 iPhone 应用时遇到的问题，以及我怎样解决它们。</p></div><a href="/rss.xml">订阅 RSS ↗</a></div>
-{featured&&<a class="spot" href={'/blog/'+featured.slug+'/'}>
- <div><small>✦ 精选　·　{featured.tag}　·　{featured.minutes} 分钟</small><h2>{featured.title}</h2><p>{featured.description}</p><b>阅读文章 →</b></div>
- {featured.cover?<img src={featured.cover} alt="" />:image&&<Image src={image} alt="" width={620} loading="eager"/>}
-</a>}
 <section class="find" hidden>
 <input type="search" id="query" aria-label="搜索文章标题、分类和正文" placeholder="搜索标题、分类或正文" autocomplete="off" />
 <select id="year" aria-label="按年份归档"><option value="">全部年份</option>{years.map(y=><option value={y}>{y} 年</option>)}</select>
 <span id="matches" role="status">共 {posts.length} 篇</span>
 <div id="topics" aria-label="文章分类">{['',...tags].map(t=><button type="button" data-topic={t} aria-pressed={String(!t)}>{t||'全部'}</button>)}</div>
 </section>
+{featured&&<a class="spot" href={'/blog/'+featured.slug+'/'}>
+ <div><small>✦ 精选　·　{featured.tag}　·　{featured.minutes} 分钟</small><h2>{featured.title}</h2><p>{featured.description}</p><b>阅读文章 →</b></div>
+ {featured.cover?<img src={featured.cover} alt="" />:image&&<Image src={image} alt="" width={620} loading="eager"/>}
+</a>}
 {years.map(year=><section class="archive"><h2>{year}</h2>
 {posts.filter(p=>p.date.startsWith(year)).map(p=><a class="entry" data-year={year} data-category={p.tag} data-search={[p.title,p.tag,p.description,p.text].join(' ')} href={'/blog/'+p.slug+'/'}>
 <div><small><time datetime={p.date}>{p.date.slice(5)}</time> · {p.tag} · {p.minutes} 分钟阅读</small><h3>{p.title}</h3><p>{p.description}</p></div>
@@ -39,9 +39,13 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 .spot img,.entry img{width:40%;height:auto;max-height:235px;object-fit:contain;border-radius:12px}
 .entry img{width:22%;max-height:105px}.entry h3{font-size:19px;line-height:1.5;margin:6px 0}.entry[hidden],.archive:not(:has(.entry:not([hidden]))){display:none}
 .archive h2{font-size:17px;color:var(--muted);margin:0 0 12px}.archive .entry:last-child{padding-bottom:0}
+.find:has(#query:not(:placeholder-shown), #year option:checked:not([value=""]), [data-topic]:not([data-topic=""])[aria-pressed=true]) + .spot {display:none}
 .find{flex-wrap:wrap;gap:12px}.find input{min-width:0;flex:1 1 240px}
 #topics{display:flex;gap:8px;flex-wrap:wrap;width:100%}
 #topics button,select{border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:24px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
 #topics button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+@media (hover:hover) {
+  #topics button[aria-pressed=false]:hover {background:var(--tint);border-color:var(--compass);color:var(--compass)}
+}
 @media(max-width:640px){.intro,.spot{align-items:flex-start;flex-direction:column;gap:8px}.spot img{width:100%;max-height:165px}.entry{gap:10px}.entry h3{font-size:17px}.spot small{white-space:normal}}
 </style>

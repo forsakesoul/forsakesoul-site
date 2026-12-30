@@ -25,7 +25,7 @@ def check_scripts(html,policy):
             raise ValueError('reader script missing from CSP: '+tag)
 
 def release_policy():
-    for path in ['/blog/','/blog/palmhelm/','/docs/']:
+    for path in ['/','/projects/','/blog/','/blog/palmhelm/','/docs/']:
         conn=http.client.HTTPSConnection(ROOT,timeout=15)
         try:
             conn.request('GET',path)

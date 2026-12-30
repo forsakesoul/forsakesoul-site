@@ -142,9 +142,10 @@ test("Published HTML uses the static resource policy before loading assets", () 
       html=html.replace(frame,'');
     }
     const downloads=file==='downloads/index.html';
-    const js=readFileSync(downloads?'src/downloads.js':'src/reader.js','utf8');
+    const cards=file==='index.html'||file==='projects/index.html';
+    const js=readFileSync(cards?'src/cards.js':downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
-    const scripted=downloads||file.startsWith('blog/')||file==='docs/index.html';
+    const scripted=cards||downloads||file.startsWith('blog/')||file==='docs/index.html';
     if(article||file==='docs/index.html'){
       assert.equal((html.match(/<input type="radio" name="reading-size"/g)||[]).length,3,file);
       assert.match(html,/value="medium" checked/);
