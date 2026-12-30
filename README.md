@@ -25,7 +25,7 @@
 
 构建需要可读取公开 Release 的 gh 登录态，CI 使用只读 GH_TOKEN。npm run sync 从四款应用的最新正式版选取 ops/downloads.mjs 列出的安装包，记录资产 ID、大小及 SHA-256。npm run build 在 Astro 清空并生成 dist 后下载到 dist/downloads/files/，每个平台使用不带版本号的固定路径，只保留当前版本。浏览器下载时沿用上游文件名。文件缺失、超出 50 MiB 或校验失败时停止发布，不替换线上版本。安装包不提交到 Git。产品站始终链接主站 /downloads/#产品标识，新版本无需重发产品站。
 
-Cloudflare 在主站 /downloads/files/ 上限制每 IP 每 10 秒 8 次请求，超限阻止 10 秒。仅允许 GET 和 HEAD，拒绝查询参数和带外站 Referer 的请求。允许无 Referer 的直链。安装包路径使用源站缓存有效期，浏览器绕过缓存，重新验证时不提供过期内容。下载页的响应头策略只匹配 /downloads/ 和 /downloads/index.html。修改 src/downloads.js 时同步维护该规则的 SHA-256，保留旧摘要至缓存过期。浏览器无法识别芯片时，用户仍可手动选择全部安装包。
+Cloudflare 在主站 /downloads/files/ 上限制每 IP 每 10 秒 8 次请求，超限阻止 10 秒。仅允许 GET 和 HEAD，拒绝查询参数和带外站 Referer 的请求。允许无 Referer 的直链。安装包由 R2 Worker 以 no-store 响应，避免升级后下载到旧文件。下载页的响应头策略只匹配 /downloads/ 和 /downloads/index.html。修改 src/downloads.js 时同步维护该规则的 SHA-256，保留旧摘要至缓存过期。浏览器无法识别芯片时，用户仍可手动选择全部安装包。
 
 下载中心的版本、构建时间、大小和 SHA-256 随发布写入 /build.json。健康巡检核对下载页链接、校验值和首字节响应的总大小。每天北京时间 03:37 的计划及手动巡检完整下载核对 SHA-256。GitHub 可能延迟执行。
 
@@ -36,3 +36,11 @@ Cloudflare 在主站 /downloads/files/ 上限制每 IP 每 10 秒 8 次请求，
 ops/screenshots.mjs 按明确的仓库和路径匹配图片，比较 Git blob 并校验新图片格式。主站同步时更新图片，独立站的图片、视频和手写内容需复核后重新导出。新图或连续三个正式版本未覆盖仓库快照时，检查 Actions 警告。更新快照前请核对功能、安装条件和视频。
 
 public/films 来自 Palmhelm 与 Nakama 的 docs/media 和 RouteCheck 的 gh-pages 分支。地球底图来自 RouteCheck 原站的 Natural Earth 线路图。产品 CSP 仅允许同源视频、指定哈希脚本和主站数据地址。修改 src/showcase.js 后先为五个子域名首页和主站五个详情页更新边缘响应头哈希，保留旧摘要覆盖缓存期，再运行构建、测试及 ops.monitor.release_policy()。
+
+## 私有媒体与安装包
+
+公开地址不变。ops/wrangler.json 只接管六站列出的静态资源路径，保留主站其余路径的地理分流。CSS 由 Pages 提供。源文件和 Pages 构建保留作回退，正常请求通过 forsakesoul-media Worker 访问同名 Standard 桶，禁止开启 r2.dev、公开桶域名或 workers.dev。不要将令牌写入仓库。
+
+主站 Actions 使用仅授权该桶对象读写的 R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY。ops/media.py stage 核对安装包 SHA-256，按内容摘要存储版本，跳过已有的相同内容，用 Content-MD5 与单次上传 ETag 检查传输。Pages 成功后一次切换 active.json。线上检查确认八个固定 URL 的来源和大小后才清除旧安装包。失败时检查具体阶段，切换前保留原指针，切换后检查失败保留旧包供恢复。新旧内容哈希图片可同时存在，以兼容缓存及独立站。
+
+更新 Worker 前执行 npm test 和 wrangler deploy --dry-run --config ops/wrangler.json。经授权部署后检查 X-Site-Storage、Range、缓存和 Referer。Cloudflare WAF 先拦截盗链和异常请求，Worker 在访问 R2 前按 IP 分开限流，安装包每 10 秒 8 次，媒体每 10 秒 80 次。限流按边缘位置近似执行，无法封顶全局账单。匿名直链允许无 Referer。媒体全量 GET 可缓存，安装包不缓存。Workers 免费请求额度由账号共享，分布式流量仍可能耗尽额度。

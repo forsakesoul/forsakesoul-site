@@ -1,0 +1,113 @@
+{
+  "name": "forsakesoul-media",
+  "main": "media-worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "forsakesoul-media"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "MEDIA_LIMIT",
+      "namespace_id": "38412",
+      "simple": {
+        "limit": 80,
+        "period": 10
+      }
+    },
+    {
+      "name": "DOWNLOAD_LIMIT",
+      "namespace_id": "38413",
+      "simple": {
+        "limit": 8,
+        "period": 10
+      }
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "forsakesoul.cc/downloads/files/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "forsakesoul.cc/social/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "forsakesoul.cc/share.png",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "forsakesoul.cc/stack.svg",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "forsakesoul.cc/mark.svg",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "forsakesoul.cc/films/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "forsakesoul.cc/_astro/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "palmhelm.forsakesoul.cc/mark.svg",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "palmhelm.forsakesoul.cc/_astro/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "palmhelm.forsakesoul.cc/films/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "nakama.forsakesoul.cc/mark.svg",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "nakama.forsakesoul.cc/_astro/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "nakama.forsakesoul.cc/films/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "skills.forsakesoul.cc/mark.svg",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "skills.forsakesoul.cc/_astro/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "probelet.forsakesoul.cc/mark.svg",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "probelet.forsakesoul.cc/_astro/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "routecheck.forsakesoul.cc/mark.svg",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "routecheck.forsakesoul.cc/_astro/*",
+      "zone_name": "forsakesoul.cc"
+    },
+    {
+      "pattern": "routecheck.forsakesoul.cc/films/*",
+      "zone_name": "forsakesoul.cc"
+    }
+  ]
+}

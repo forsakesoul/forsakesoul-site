@@ -25,6 +25,10 @@ async function inspect() {
   }
   for(const file of checks){
     const response=await get(file.path,{'Accept-Encoding':'identity',...(!full&&{Range:'bytes=0-0'})});
+    if(response.headers.get('x-site-storage')!=='R2'){
+      await response.body?.cancel();
+      throw Error(file.path+' not served by R2: HTTP '+response.status);
+    }
     const complete=response.status===200;
     if(!complete&&(full||response.status!==206||response.headers.get('content-range')!=='bytes 0-0/'+file.size)){
       await response.body?.cancel();

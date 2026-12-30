@@ -7,7 +7,7 @@
     "build": "node ops/preflight.mjs && astro build && node ops/downloads.mjs",
     "sync": "node ops/sync.mjs",
     "preview": "astro preview",
-    "test": "node --test ops/check.test.mjs"
+    "test": "node --test ops/check.test.mjs ops/media.test.mjs"
   },
   "devDependencies": {
     "astro": "7.5.4",
