@@ -12,6 +12,34 @@
   apply();
   system.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', () => {
+    const header = document.querySelector('body > header');
+    if (header) {
+      let height = header.offsetHeight;
+      let edge = Math.max(0, scrollY);
+      const setHidden = hidden => header.classList.toggle('nav-hidden', hidden);
+      const measure = () => {
+        height = header.offsetHeight;
+        document.documentElement.style.setProperty('--nav-height', height + 'px');
+      };
+      measure();
+      new ResizeObserver(measure).observe(header);
+      header.addEventListener('focusin', () => setHidden(false));
+      addEventListener('scroll', () => {
+        // Clamp elastic scrolling on touch devices and ignore small direction changes.
+        const bottom = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        const y = Math.min(bottom, Math.max(0, scrollY));
+        if (y <= height || header.querySelector(':focus-visible')) {
+          setHidden(false);
+          edge = y;
+        } else if (header.classList.contains('nav-hidden')) {
+          edge = Math.max(edge, y);
+          if (edge - y >= 8) { setHidden(false); edge = y; }
+        } else {
+          edge = Math.min(edge, y);
+          if (y - edge >= 18) { setHidden(true); edge = y; }
+        }
+      }, {passive:true});
+    }
     const select = document.querySelector('#theme');
     select.value = mode;
     select.parentElement.hidden = false;

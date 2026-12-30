@@ -614,3 +614,12 @@ html:root .prose h1{font-family:var(--display);font-size:clamp(27px,3vw,40px)}
  .hero>div:before,.hero>div:after{top:-30px}
  html:root .hero{margin-top:22px}
 }
+
+html{scroll-padding-top:calc(var(--nav-height, 72px) + 6px)}
+body > header{position:sticky;top:0;z-index:4;flex-shrink:0}
+body > header.nav-hidden:not(:focus-within){transform:translateY(calc(-100% - 12px))}
+.skip:focus{position:fixed;z-index:6;color:#202936}
+@media (prefers-reduced-motion:no-preference){
+  body > header{transition:transform .2s ease-out}
+  body > header:focus-within{transition:none}
+}
