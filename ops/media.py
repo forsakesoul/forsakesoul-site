@@ -4,7 +4,9 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import sys
+from xml.etree import ElementTree
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -38,6 +40,15 @@ def plan():
     return files
 
 
+def mirror_assets():
+    # Regional mirrors refresh atomically from Pages, bypassing the media Worker.
+    required = {'mark.svg', 'stack.svg', 'share.png'}
+    for loc in ElementTree.parse(ROOT/'sitemap.xml').findall('{*}url/{*}loc'):
+        page = ROOT/loc.text.removeprefix('https://forsakesoul.cc/')/'index.html'
+        required.update(re.findall(r'/_astro/[a-zA-Z0-9_.-]+', page.read_text()))
+    return {name.lstrip('/') for name in required}
+
+
 def publish(s3, mode, *, pages=False):
     files = plan() if mode == 'stage' else json.loads(os.environ['R2_PACKAGES'])
     if mode != 'stage' and (len(files) != 8 or any(
@@ -69,7 +80,7 @@ def publish(s3, mode, *, pages=False):
             list(pool.map(upload, files))
         if pages:
             routes = json.loads(Path('ops/wrangler.json').read_text())['routes']
-            for name in files:
+            for name in files.keys() - mirror_assets():
                 url = 'forsakesoul.cc/' + name
                 if any(url == r['pattern'] or (r['pattern'].endswith('*') and
                        url.startswith(r['pattern'][:-1])) for r in routes):

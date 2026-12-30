@@ -313,3 +313,15 @@ test('Theme migrates between domains and restores after history navigation', asy
   cookie='forsakesoul-theme=invalid';
   assert.equal(page('nakama.forsakesoul.cc','light').theme(),'light');
 });
+
+test('Pages retains the direct-origin dependencies of regional mirrors', () => {
+  const required = new Set(JSON.parse(execFileSync('python3', ['-c',
+    'import json, ops.media as m; print(json.dumps(sorted(m.mirror_assets())))'
+  ], {encoding:'utf8'})));
+  for(const name of ['mark.svg','stack.svg','share.png']) assert(required.has(name));
+  for(const [,route] of read('sitemap.xml').matchAll(/<loc>https:\/\/forsakesoul\.cc(\/[^<]*)<\/loc>/g)){
+    for(const asset of read(route+'index.html').match(/\/_astro\/[\w.-]+/g)||[])
+      assert(required.has(asset.slice(1)),asset);
+  }
+  for(const name of required)assert(existsSync(join('dist',name)),name);
+});
