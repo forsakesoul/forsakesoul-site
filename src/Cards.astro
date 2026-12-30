@@ -5,7 +5,7 @@ const { all = false } = Astro.props;
 ---
 <div class:list={['cards',{all}]}>
   {products.slice(0,all ? products.length : 4).map(p =>
-    <article>
+    <article data-category={({palmhelm:'开发工具',nakama:'开发工具',routecheck:'网络',probelet:'看盘',skills:'开发工具'})[p.slug]}><div class="label-strip"><span>{({palmhelm:'远程审批',nakama:'智能协作',routecheck:'网络诊断',probelet:'桌面看盘',skills:'工具集'})[p.slug]}</span></div>
       <a href={p.domain}>
         <div class="art"><Image src={p.image} alt={p.alt} widths={[420,720,1080]} sizes="(max-width:760px) 88vw, (max-width:1180px) 44vw, 520px" quality={78} loading="lazy" decoding="async" format="webp" /></div>
         <h3>{p.name}<span aria-hidden="true">→</span></h3>

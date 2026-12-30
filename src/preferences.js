@@ -12,6 +12,17 @@
   apply();
   system.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', () => {
+    const filters = document.querySelector('.shelf .filters');
+    if (filters) {
+      const buttons = filters.querySelectorAll('button');
+      buttons.forEach((button,index) => button.onclick = () => {
+        buttons.forEach(b => b.setAttribute('aria-pressed',String(b === button)));
+        for (const card of document.querySelectorAll('.shelf article')) {
+          card.hidden = index !== 0 && card.dataset.category !== button.textContent;
+        }
+      });
+      filters.hidden = false;
+    }
     const select = document.querySelector('#theme');
     select.value = mode;
     select.parentElement.hidden = false;
