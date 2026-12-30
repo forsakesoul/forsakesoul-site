@@ -9,7 +9,7 @@ const contactEmail = 'lfc060725@gmail.com';
 const script=Astro.url.pathname.startsWith('/blog/') ? reader : Astro.url.pathname==='/downloads/' ? downloads : '';
 const integrity=createHash('sha256').update(script).digest('base64');
 const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' ${script?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'`;
-const {title, canonical, date, missing=false, image="/share.png", description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
+const {product, title, canonical, date, missing=false, image="/share.png", description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const cover = new URL(image, Astro.site).href;
 const schema = {
@@ -17,6 +17,14 @@ const schema = {
   "@type": date ? "BlogPosting" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
   url, name: title, description, image: cover, inLanguage: "zh-CN",
   author: {"@type":"Person",name:"Forsakesoul",url:new URL("/about/",Astro.site).href},
+  ...(product ? product.download ? {
+    "@type":"SoftwareApplication",
+    applicationCategory:product.slug==='probelet'?'FinanceApplication':'DeveloperApplication',
+    operatingSystem:product.slug==='probelet'?['macOS','Windows']:product.slug==='palmhelm'?['macOS','iOS']:'macOS',
+    downloadUrl:new URL(product.download,Astro.site).href,
+    softwareHelp:new URL('/docs/#'+product.slug,Astro.site).href,
+    sameAs:product.repo
+  } : {"@type":"CollectionPage",sameAs:product.repo} : {}),
   ...(date ? {datePublished:date,headline:title,mainEntityOfPage:url} : {})
 };
 const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/docs/','文档'],['/blog/','博客'],['/about/','关于']];

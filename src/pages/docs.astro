@@ -1,6 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import {products} from '../products.js';
+const help = {
+  palmhelm: ['Mac 端需要苹果芯片和 macOS 15 或更高版本。打开 DMG，把应用拖进“应用程序”。在 Mac 上打开配对窗口，再用 iPhone 扫码，两端核对短指纹。','找不到 Mac 时，检查两端是否连上同一 Wi-Fi 或 Tailscale，确认本地网络访问权限。能看到消息但无法审批时，先看设备是否处于只读模式，再检查审批钩子。'],
+  nakama: ['先安装 Herdr 0.9.3 或更高版本。按芯片选择压缩包并解压，在终端输入 herdr plugin link 和一个空格，拖入解压后的插件目录，再输入空格和 --enabled，按回车。','提示找不到 herdr 时，在终端用 command -v herdr 检查命令是否可用。插件没有出现时，检查拖入的是解压后的目录，并确认已启用插件。'],
+  routecheck: ['需要 macOS 13 或更高版本。在“关于本机”中看芯片型号，打开对应 DMG，把应用拖进“应用程序”。','应用和终端出口不一致时，先分别记录两者访问的域名、代理设置和时间。使用 Clash Verge Rev 时，检查应用是否在“应用程序”中且没有改名。'],
+  probelet: ['Mac 需要 macOS 13 或更高版本，打开 DMG 并将 Pulse.app 拖进“应用程序”。Windows 10 或 11 请选 x64 版，完整解压后运行 Pulse.exe。','没看到窗口时，查看 Mac 菜单栏或 Windows 托盘的隐藏图标。看到服务监控界面时，检查是否切换了外观，再返回行情视图。'],
+  skills: ['先打开中文技能目录，按客户端选择单独安装方式。安装前检查技能说明、脚本、依赖和权限。','客户端找不到技能时，核对安装目录层级和 SKILL.md 文件名，按客户端说明重新加载。缺少依赖时只补当前技能用到的工具。'],
+};
 ---
 <Base title="文档" description="查阅设备配对、编码助手协作、网络线路诊断、Probelet 看盘和技能安装指南。"><h1>文档</h1>
 {products.map(p=><section class="manual" id={p.slug}>
@@ -11,7 +18,17 @@ import {products} from '../products.js';
   <div><details class="quick"><summary>快速上手</summary>
   {p.stepsFromReadme.map(text=><p>{text}</p>)}
   <a href={p.repo+'/blob/main/'+p.file+'#'+p.quickStart}>在 README 中查看完整示例 ↗</a>
+  </details>
+  <details class="quick"><summary>安装与常见问题</summary>
+    {help[p.slug].map(step=><p>{step}</p>)}
+    {p.download && <a href="/docs/#verify">如何检查安装包完整性？</a>}
   </details>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>↗</span></a>)}
   {p.article && <a class="row" href={'/blog/'+p.article+'/'}><b>阅读实践笔记</b><span>博客 →</span></a>}</div>
 </section>)}
+<section class="prose" id="verify">
+  <h2>如何检查安装包完整性？</h2>
+  <p>在<a href="/downloads/">下载中心</a>找到对应版本和芯片，展开 SHA-256 校验值。打开终端或 PowerShell，输入下方对应命令，留一个空格，将刚下载的原文件拖入窗口，按回车。</p>
+  <p>Mac 终端用 <code>shasum -a 256</code>，Windows PowerShell 用 <code>Get-FileHash -Algorithm SHA256 -LiteralPath</code>。</p>
+  <p>对比输出中的 64 位校验值，忽略字母大小写。如果不一致，先不要打开文件。刷新下载页核对版本，改用同一版本的 GitHub 备用链接重新下载。仍有异常时，请通过页脚邮箱提供系统版本、芯片型号、文件名和错误提示，隐去账号、令牌和配对码。</p>
+</section>
 </Base>

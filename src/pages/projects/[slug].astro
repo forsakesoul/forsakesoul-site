@@ -10,7 +10,7 @@ const {product:p}=Astro.props;
 const share=await getImage({src:p.image,width:1200,height:630,format:"jpg",fit:"cover"});
 const post=posts.find(item=>item.slug===p.article);
 ---
-<Base image={new URL(share.src,p.domain).href} canonical={p.domain} title={p.name} description={p.summary}>
+<Base product={p} image={new URL(share.src,p.domain).href} canonical={p.domain} title={p.name} description={p.summary}>
   <a class="back" href="/projects/">← 全部产品</a>
   <section class="detail">
     <div><small>{p.platform}</small><h1>{p.name}</h1><p>{p.summary}</p>
@@ -26,6 +26,7 @@ const post=posts.find(item=>item.slug===p.article);
     <Image src={p.preview.image} alt={p.preview.alt} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="lazy"/>
   </section>}
   <section><h2>文档与阅读</h2>
+    <a class="row" href={'/docs/#'+p.slug}><b>安装与常见问题</b><span>查看 →</span></a>
     {p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>文档 ↗</span></a>)}
     {post && <a class="row" href={'/blog/'+post.slug+'/'}><b>{post.title}</b><span>博客 →</span></a>}
   </section>

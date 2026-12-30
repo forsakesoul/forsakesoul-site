@@ -27,6 +27,12 @@ test("Public pages and local references", () => {
       html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1],
     );
     assert.equal(data.url, canonical);
+    if(product){
+      const slug=product[1];
+      assert.equal(data['@type'],slug==='skills'?'CollectionPage':'SoftwareApplication');
+      if(slug!=='skills')assert.equal(data.downloadUrl,site+'/downloads/#'+slug);
+      assert(read('docs/index.html').includes('id="'+slug+'"'));
+    }
     assert.equal(data["@context"], "https://schema.org");
     assert(html.includes('property="og:url" content="' + canonical + '"'));
     assert(html.includes('property="og:image" content="' + data.image + '"'));

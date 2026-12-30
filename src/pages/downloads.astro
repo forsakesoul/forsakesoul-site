@@ -41,6 +41,8 @@ const notes = {
           </div>)}
         </div>
         <div role="status"></div><p>{notes[p.slug]}</p>
+        <a class="source" href={'/docs/#'+p.slug}>安装与常见问题 →</a>
+        <a class="source" href="/docs/#verify">验证文件完整性 →</a>
         {p.slug==='palmhelm' && <a class="source" href="https://apps.apple.com/us/app/palmhelm/id6833474015">前往美区 App Store ↗</a>}
       </div>
     </section>)}
