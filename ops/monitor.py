@@ -2,6 +2,7 @@
 import concurrent.futures
 import http.client
 import os
+import re, base64, hashlib
 import ssl
 import subprocess
 import sys
@@ -14,6 +15,26 @@ SITES = {'': 'Forsakesoul', 'palmhelm.': 'Palmhelm', 'nakama.': 'Nakama',
          'routecheck.': 'RouteCheck', 'probelet.': 'Probelet', 'skills.': 'Awesome Skills', 'www.': None}
 
 
+def check_scripts(html,policy):
+    scripts=re.findall(r'<script>(.*?)</script>',html,re.S)
+    if not scripts:
+        raise ValueError('missing reader scripts')
+    for script in scripts:
+        tag="'sha256-"+base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()+"'"
+        if tag not in policy or tag not in html:
+            raise ValueError('reader script missing from CSP: '+tag)
+
+def release_policy():
+    for path in ['/blog/','/blog/palmhelm/','/docs/']:
+        conn=http.client.HTTPSConnection(ROOT,timeout=15)
+        try:
+            conn.request('GET',path)
+            r=conn.getresponse()
+            if r.status!=200:raise ValueError('cannot read edge CSP')
+            policy=r.getheader('Content-Security-Policy','')
+            check_scripts(Path('dist'+path+'index.html').read_text(),policy)
+        finally:conn.close()
+
 def check(prefix):
     host = prefix + ROOT
     conn = http.client.HTTPSConnection(host, timeout=12)
@@ -23,7 +44,8 @@ def check(prefix):
         seconds = ssl.cert_time_to_seconds(cert['notAfter']) - time.time()
         if seconds < 14 * 86400:
             raise ValueError('TLS certificate expires within 14 days')
-        paths = ['/'] if prefix else ['/', '/rss.xml', '/sitemap.xml']
+        paths = ['/'] if prefix else ['/', '/rss.xml', '/sitemap.xml','/blog/','/blog/palmhelm/','/docs/']
+        if prefix=='comments.': paths=['/health','/thread/palmhelm']
         for path in paths:
             conn.request('GET', path, headers={'User-Agent': 'Forsakesoul-Health/1.0'})
             response = conn.getresponse()
@@ -33,6 +55,15 @@ def check(prefix):
                     raise ValueError('unexpected www redirect')
             elif response.status != 200:
                 raise ValueError(f'{path} HTTP {response.status}')
+            elif prefix=='comments.':
+                if path=='/health' and body!='ready': raise ValueError('notification heartbeat')
+                if path!='/health' and not all('/login/'+x+'/palmhelm' in body for x in ['github','google','apple']):
+                    raise ValueError('missing sign-in links')
+            elif path in ('/blog/','/blog/palmhelm/','/docs/'):
+                policy=response.getheader('Content-Security-Policy','')
+                check_scripts(body,policy)
+                if path=='/blog/palmhelm/' and ('frame-src https://comments.forsakesoul.cc' not in policy or 'id="discussion"' not in body):
+                    raise ValueError('missing comment panel')
             elif path == '/':
                 if SITES[prefix] not in body or '<h1' not in body:
                     raise ValueError('unexpected home page')
@@ -76,6 +107,8 @@ def fallback(target):
     finally:
         conn.close()
 
+
+SITES['comments.']='Comments'
 
 def probe(prefix):
     label = prefix + ROOT if prefix in SITES else prefix

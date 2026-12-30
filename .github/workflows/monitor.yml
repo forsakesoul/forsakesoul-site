@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    # Scheduled product checks often skip deployment. Only follow a successful manual release.
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.conclusion == 'success')
+    # A separate GitHub schedule gives the monitor another opportunity when its own cron is delayed.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:

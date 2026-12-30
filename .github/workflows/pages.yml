@@ -33,7 +33,7 @@ jobs:
       - if: steps.plan.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: npm run build && npm test && node ops/publication.mjs stamp
+        run: npm run build && npm test && python3 -c 'import ops.monitor as m; m.release_policy()' && node ops/publication.mjs stamp
       - uses: actions/upload-pages-artifact@v3
         if: steps.plan.outputs.publish == 'true'
         with:
