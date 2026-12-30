@@ -42,7 +42,7 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python3 ops/media.py stage
+        run: python3 ops/media.py stage --pages
       - uses: actions/upload-pages-artifact@v3
         if: steps.plan.outputs.publish == 'true'
         with:

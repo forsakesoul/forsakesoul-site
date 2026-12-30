@@ -73,7 +73,7 @@ print(json.dumps([item.findtext("link") for item in ET.parse("dist/rss.xml").fin
   );
 });
 
-test("Product sites keep assets local and send navigation to the main site", async (t) => {
+test("Product sites package only referenced CSS and send navigation to the main site", async (t) => {
   const { mkdtempSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const dir = mkdtempSync(join(tmpdir(), "product-check-"));
@@ -122,11 +122,15 @@ test("Product sites keep assets local and send navigation to the main site", asy
     }
     assert(page.includes('href="' + site + '/projects/"'));
     assert(page.includes('href="' + site + '/rss.xml"'));
-    for (const asset of page.match(/\/_astro\/[\w.-]+/g))
-      assert(existsSync(join(path, asset)), asset);
+    const both = page + readFileSync(join(path, "404.html"), "utf8");
+    for (const asset of both.match(/\/_astro\/[\w.-]+/g)) {
+      assert(existsSync(join("dist", asset)), asset);
+      assert.equal(existsSync(join(path, asset)), asset.endsWith(".css"), asset);
+    }
     for (const [, url] of page.matchAll(/(?:href|src|poster)="(\/[^"]*)"/g)) {
       assert(url.startsWith("/films/") || url === "/mark.svg" || url.startsWith("/_astro/"), url);
-      assert(existsSync(join(path, url)), url);
+      assert(existsSync(join("dist", url)), url);
+      assert.equal(existsSync(join(path, url)), url.endsWith(".css"), url);
     }
   }
 });
@@ -273,4 +277,39 @@ test("Published articles link to their own comment section before related posts"
     assert(html.includes('data-article="'+slug+'"'),file);
     assert.doesNotMatch(html,/交互预览 · 示例数据|退出体验|这里只模拟登录/);
   }
+});
+
+test('Theme migrates between domains and restores after history navigation', async () => {
+  const {runInNewContext} = await import('node:vm');
+  const source = readFileSync('src/preferences.js', 'utf8');
+  let cookie = '';
+  function page(hostname, saved, blocked = false) {
+    const events = {}, select = {parentElement:{}};
+    const document = {
+      get cookie(){return cookie}, set cookie(value){cookie=value.split(';')[0]},
+      documentElement:{dataset:{}}, querySelector:q=>q==='#theme'?select:null,
+      querySelectorAll:()=>[], addEventListener:(key,fn)=>events[key]=fn
+    };
+    const localStorage = {
+      getItem(){if(blocked)throw Error();return saved},
+      setItem(key,value){if(blocked)throw Error(); saved=value}
+    };
+    runInNewContext(source,{document,localStorage,location:{hostname},
+      matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener:document.addEventListener});
+    events.DOMContentLoaded();
+    return {events, select, saved:()=>saved, theme:()=>document.documentElement.dataset.theme};
+  }
+  const main=page('forsakesoul.cc','light');
+  const product=page('probelet.forsakesoul.cc','dark');
+  assert.equal(product.saved(),'light');
+  product.select.value='auto';
+  product.select.onchange();
+  main.events.pageshow();
+  assert.equal(main.select.value,'auto');
+  assert.equal(main.theme(),'dark');
+  assert.equal(main.saved(),'auto');
+  const blocked=page('skills.forsakesoul.cc',null,true);
+  assert.equal(blocked.theme(),'dark');
+  cookie='forsakesoul-theme=invalid';
+  assert.equal(page('nakama.forsakesoul.cc','light').theme(),'light');
 });

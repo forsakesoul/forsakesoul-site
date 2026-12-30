@@ -39,8 +39,10 @@ public/films 来自 Palmhelm 与 Nakama 的 docs/media 和 RouteCheck 的 gh-pag
 
 ## 私有媒体与安装包
 
-公开地址不变。ops/wrangler.json 只接管六站列出的静态资源路径，保留主站其余路径的地理分流。CSS 由 Pages 提供。源文件和 Pages 构建保留作回退，正常请求通过 forsakesoul-media Worker 访问同名 Standard 桶，禁止开启 r2.dev、公开桶域名或 workers.dev。不要将令牌写入仓库。
+公开地址不变。ops/wrangler.json 只接管六站列出的静态资源路径，保留主站其余路径的地理分流。CSS 由 Pages 提供。保留源素材和完整本地构建。CI 在 stage --pages 全部上传校验成功后，从临时 dist 移除已接管的资源，再打包 Pages。先发布主站并确认新资源返回 X-Site-Storage: R2，再用完整构建导出独立站并替换旧产物，保留 Git 元数据。独立站只打包首页和 404 引用的 CSS 及页面文件。恢复时从完整构建补传桶中资源，或恢复清理前的发布流程和五站版本后再撤销相应路由。资源请求通过 forsakesoul-media Worker 访问同名 Standard 桶，禁止开启 r2.dev、公开桶域名或 workers.dev。不要将令牌写入仓库。
 
 主站 Actions 使用仅授权该桶对象读写的 R2_ACCESS_KEY_ID、R2_SECRET_ACCESS_KEY。ops/media.py stage 核对安装包 SHA-256，按内容摘要存储版本，跳过已有的相同内容，用 Content-MD5 与单次上传 ETag 检查传输。Pages 成功后一次切换 active.json。线上检查确认八个固定 URL 的来源和大小后才清除旧安装包。失败时检查具体阶段，切换前保留原指针，切换后检查失败保留旧包供恢复。新旧内容哈希图片可同时存在，以兼容缓存及独立站。
 
 更新 Worker 前执行 npm test 和 wrangler deploy --dry-run --config ops/wrangler.json。经授权部署后检查 X-Site-Storage、Range、缓存和 Referer。Cloudflare WAF 先拦截盗链和异常请求，Worker 在访问 R2 前按 IP 分开限流，安装包每 10 秒 8 次，媒体每 10 秒 80 次。限流按边缘位置近似执行，无法封顶全局账单。匿名直链允许无 Referer。媒体全量 GET 可缓存，安装包不缓存。Workers 免费请求额度由账号共享，分布式流量仍可能耗尽额度。
+
+外观偏好使用各站 localStorage，并通过 Secure、SameSite=Lax 的父域 Cookie 同步 auto、light、dark。首次访问迁移已保存的选择，未选择时跟随系统。修改 preferences.js 时同步五条响应头规则的脚本摘要，修改 reader.js 时同步通用和文章规则，保留旧摘要直到所有站点缓存过期。

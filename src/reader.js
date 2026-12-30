@@ -11,6 +11,7 @@
     };
     restore();
     addEventListener('pageshow', restore);
+    addEventListener('storage', event => { if (event.key === key) restore(); });
     for (const input of sizes) input.addEventListener('change', () => {
       if (!input.checked) return;
       try { localStorage.setItem(key, input.value); } catch {}

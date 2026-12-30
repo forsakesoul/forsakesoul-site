@@ -38,7 +38,7 @@ def plan():
     return files
 
 
-def publish(s3, mode):
+def publish(s3, mode, *, pages=False):
     files = plan() if mode == 'stage' else json.loads(os.environ['R2_PACKAGES'])
     if mode != 'stage' and (len(files) != 8 or any(
         not k.startswith('downloads/files/') or not v.startswith('packages/') or
@@ -67,6 +67,13 @@ def publish(s3, mode):
     if mode == 'stage':
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(upload, files))
+        if pages:
+            routes = json.loads(Path('ops/wrangler.json').read_text())['routes']
+            for name in files:
+                url = 'forsakesoul.cc/' + name
+                if any(url == r['pattern'] or (r['pattern'].endswith('*') and
+                       url.startswith(r['pattern'][:-1])) for r in routes):
+                    (ROOT/name).unlink()
         packages = {k:v for k,v in files.items() if k.startswith('downloads/files/')}
         if os.getenv('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
@@ -93,4 +100,4 @@ if __name__ == '__main__':
     from botocore.config import Config
     client = boto3.client('s3', endpoint_url=ENDPOINT, region_name='auto',
                           config=Config(retries={'max_attempts':5},request_checksum_calculation='when_required'))
-    publish(client, sys.argv[1])
+    publish(client, sys.argv[1], pages=sys.argv[2:] == ['--pages'])

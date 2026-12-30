@@ -1,9 +1,10 @@
 import { robots, sitemap } from "./discovery.mjs";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.argv[2];
 if (!root) throw new Error("Supply a fresh output directory");
+const { routes } = JSON.parse(readFileSync("ops/wrangler.json", "utf8"));
 mkdirSync(root);
 for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
   const domain = slug + ".forsakesoul.cc";
@@ -18,24 +19,27 @@ for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
     );
   if (!html.includes('rel="canonical" href="https://' + domain + '/"'))
     throw Error(domain);
-  for (const asset of new Set(html.match(/\/_astro\/[\w.-]+/g)))
-    copyFileSync("dist" + asset, join(dest, asset));
-  for (const [,asset] of html.matchAll(/(?:src|poster)="(\/films\/[a-zA-Z0-9-]+\.(?:mp4|jpg|png))"/g)) {
-    mkdirSync(join(dest,"films"),{recursive:true});
-    copyFileSync("dist"+asset, join(dest,asset));
-  }
-  copyFileSync("dist/mark.svg", join(dest, "mark.svg"));
   writeFileSync(join(dest, "index.html"), html);
   const origin = "https://" + domain + "/";
   writeFileSync(join(dest, "robots.txt"), robots(origin));
   writeFileSync(join(dest, "sitemap.xml"), sitemap(origin, ["/"]));
-  writeFileSync(
-    join(dest, "404.html"),
-    readFileSync("dist/404.html", "utf8").replace(
-      /href="\/(?!_astro\/|mark\.svg)/g,
-      'href="https://forsakesoul.cc/',
-    ),
+  const missing = readFileSync("dist/404.html", "utf8").replace(
+    /href="\/(?!_astro\/|mark\.svg)/g,
+    'href="https://forsakesoul.cc/',
   );
+  writeFileSync(join(dest, "404.html"), missing);
+  const assets = (html + missing).match(/\/(?:(?:_astro|films)\/[\w.-]+|mark\.svg)/g);
+  for (const asset of new Set(assets)) {
+    if (asset.endsWith(".css")) {
+      copyFileSync("dist" + asset, join(dest, asset));
+      continue;
+    }
+    const routed = routes.some(({ pattern }) => pattern.endsWith("*")
+      ? (domain + asset).startsWith(pattern.slice(0, -1))
+      : domain + asset === pattern);
+    if (!routed || !existsSync("dist" + asset) || !/\.(webp|png|jpg|mp4|svg)$/.test(asset))
+      throw Error("Missing R2 asset or route: " + domain + asset);
+  }
   writeFileSync(join(dest, ".nojekyll"), "");
   writeFileSync(join(dest, "CNAME"), domain + "\n");
   writeFileSync(
