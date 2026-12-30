@@ -6,7 +6,7 @@ const commonHash=createHash('sha256').update(preferences).digest('base64');
 import reader from '../reader.js?raw';
 import downloads from '../downloads.js?raw';
 const contactEmail = 'lfc060725@gmail.com';
-const script=Astro.url.pathname.startsWith('/blog/') ? reader : Astro.url.pathname==='/downloads/' ? downloads : '';
+const script=Astro.url.pathname.startsWith('/blog/') || Astro.url.pathname==='/docs/' ? reader : Astro.url.pathname==='/downloads/' ? downloads : '';
 const integrity=createHash('sha256').update(script).digest('base64');
 const discussion=/^\/blog\/[a-z0-9-]+\/$/.test(Astro.url.pathname);
 const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' ${script?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;

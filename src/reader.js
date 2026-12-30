@@ -1,4 +1,21 @@
 (() => {
+  const sizes = [...document.querySelectorAll('.reading-size input[name="reading-size"]')];
+  if (sizes.length) {
+    const key = 'forsakesoul-reading-size';
+    const restore = () => {
+      try {
+        const value = localStorage.getItem(key);
+        const selected = sizes.find(input => input.value === value);
+        if (selected) selected.checked = true;
+      } catch {}
+    };
+    restore();
+    addEventListener('pageshow', restore);
+    for (const input of sizes) input.addEventListener('change', () => {
+      if (!input.checked) return;
+      try { localStorage.setItem(key, input.value); } catch {}
+    });
+  }
   const field = document.querySelector('#query');
   if (field) {
     const rows = [...document.querySelectorAll('[data-search]')];
@@ -24,6 +41,7 @@
       bar.value = Math.min(1,Math.max(0,(innerHeight-box.top)/box.height));
     };
     bar.hidden = false;
+    new ResizeObserver(update).observe(article);
     addEventListener('scroll',update,{passive:true});
     addEventListener('resize',update);
     update();

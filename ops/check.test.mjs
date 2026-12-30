@@ -144,7 +144,11 @@ test("Published HTML uses the static resource policy before loading assets", () 
     const downloads=file==='downloads/index.html';
     const js=readFileSync(downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
-    const scripted=downloads||file.startsWith('blog/');
+    const scripted=downloads||file.startsWith('blog/')||file==='docs/index.html';
+    if(article||file==='docs/index.html'){
+      assert.equal((html.match(/<input type="radio" name="reading-size"/g)||[]).length,3,file);
+      assert.match(html,/value="medium" checked/);
+    }
     assert(html.includes('<script>'+common+'</script>'));
     let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' ");
     if(article)expected+='; frame-src https://comments.forsakesoul.cc';
