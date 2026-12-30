@@ -1,5 +1,6 @@
 ---
 published: true
+featured: true
 title: "Palmhelm 能看消息却不能审批？先检查这三处"
 date: "2026-12-29"
 slug: palmhelm

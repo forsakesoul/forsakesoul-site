@@ -1,11 +1,47 @@
 ---
 import Base from '../../layouts/Base.astro';
 import {posts} from '../../data.js';
+import {products} from '../../products.js';
+import {Image} from 'astro:assets';
+const tags=[...new Set(posts.map(p=>p.tag))];
+const years=[...new Set(posts.map(p=>p.date.slice(0,4)))];
+const featured=posts.find(p=>p.featured)??posts[0];
+const image=products.find(p=>p.article===featured?.slug)?.image;
 ---
 <Base title="博客" description="阅读 Mac 工具、网络诊断、AI 协作和独立开发的实践笔记。">
-<h1>博客</h1>
-<section class="find" hidden><input type="search" id="query" aria-label="搜索文章标题、分类和正文" placeholder="搜索文章标题、分类和正文" autocomplete="off" /><span id="matches" role="status">共 {posts.length} 篇</span></section>
-{posts.map(p=><a class="entry" data-search={[p.title,p.tag,p.description,p.text].join(' ')} href={'/blog/'+p.slug+'/'}>
-<small><time datetime={p.date}>{p.date}</time> · {p.tag}</small><h2>{p.title}</h2><p>{p.description}</p>
-</a>)}
+<section class="journal">
+<div class="intro"><div><h1>开发手记</h1><p>我是 Forsakesoul。在这里分享做 Mac 和 iPhone 应用时遇到的问题，以及我怎样解决它们。</p></div><a href="/rss.xml">订阅 RSS ↗</a></div>
+{featured&&<a class="spot" href={'/blog/'+featured.slug+'/'}>
+ <div><small>✦ 精选　·　{featured.tag}　·　{featured.minutes} 分钟</small><h2>{featured.title}</h2><p>{featured.description}</p><b>阅读文章 →</b></div>
+ {featured.cover?<img src={featured.cover} alt="" />:image&&<Image src={image} alt="" width={620} loading="eager"/>}
+</a>}
+<section class="find" hidden>
+<input type="search" id="query" aria-label="搜索文章标题、分类和正文" placeholder="搜索标题、分类或正文" autocomplete="off" />
+<select id="year" aria-label="按年份归档"><option value="">全部年份</option>{years.map(y=><option value={y}>{y} 年</option>)}</select>
+<span id="matches" role="status">共 {posts.length} 篇</span>
+<div id="topics" aria-label="文章分类">{['',...tags].map(t=><button type="button" data-topic={t} aria-pressed={String(!t)}>{t||'全部'}</button>)}</div>
+</section>
+{years.map(year=><section class="archive"><h2>{year}</h2>
+{posts.filter(p=>p.date.startsWith(year)).map(p=><a class="entry" data-year={year} data-category={p.tag} data-search={[p.title,p.tag,p.description,p.text].join(' ')} href={'/blog/'+p.slug+'/'}>
+<div><small><time datetime={p.date}>{p.date.slice(5)}</time> · {p.tag} · {p.minutes} 分钟阅读</small><h3>{p.title}</h3><p>{p.description}</p></div>
+{p.cover&&<img src={p.cover} alt="" loading="lazy" />}</a>)}</section>)}
+</section>
 </Base>
+<style>
+.journal{max-width:960px;margin:auto}
+.intro,.spot,.entry{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.intro h1{margin:0;font-size:clamp(28px,4vw,38px)}
+.intro p,.entry p,.spot p{color:var(--muted);margin:6px 0;line-height:1.75}
+.intro a,.spot b,.spot small{color:var(--compass);white-space:nowrap}
+.spot,.archive,.intro{padding:clamp(18px,3vw,32px);border:1px solid var(--rule);background:var(--sheet);border-radius:20px;margin-bottom:18px}
+.spot{color:var(--ink);text-decoration:none}.spot h2{font-size:clamp(21px,3vw,28px);line-height:1.45;margin:10px 0}
+.spot b{display:block;margin-top:18px;font-size:14px}
+.spot img,.entry img{width:40%;height:auto;max-height:235px;object-fit:contain;border-radius:12px}
+.entry img{width:22%;max-height:105px}.entry h3{font-size:19px;line-height:1.5;margin:6px 0}.entry[hidden],.archive:not(:has(.entry:not([hidden]))){display:none}
+.archive h2{font-size:17px;color:var(--muted);margin:0 0 12px}.archive .entry:last-child{padding-bottom:0}
+.find{flex-wrap:wrap;gap:12px}.find input{min-width:0;flex:1 1 240px}
+#topics{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+#topics button,select{border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:24px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
+#topics button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+@media(max-width:640px){.intro,.spot{align-items:flex-start;flex-direction:column;gap:8px}.spot img{width:100%;max-height:165px}.entry{gap:10px}.entry h3{font-size:17px}.spot small{white-space:normal}}
+</style>
