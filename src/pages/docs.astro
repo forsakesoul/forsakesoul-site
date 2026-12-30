@@ -1,4 +1,5 @@
 ---
+import ReadingSize from '../ReadingSize.astro';
 import Base from '../layouts/Base.astro';
 import {products} from '../products.js';
 const help = {
@@ -9,7 +10,8 @@ const help = {
   skills: ['先打开中文技能目录，按客户端选择单独安装方式。安装前检查技能说明、脚本、依赖和权限。','客户端找不到技能时，核对安装目录层级和 SKILL.md 文件名，按客户端说明重新加载。缺少依赖时只补当前技能用到的工具。'],
 };
 ---
-<Base title="文档" description="查阅设备配对、编码助手协作、网络线路诊断、Probelet 看盘和技能安装指南。"><h1>文档</h1>
+<Base title="文档" description="查阅设备配对、编码助手协作、网络线路诊断、Probelet 看盘和技能安装指南。">
+<ReadingSize><h1>文档</h1></ReadingSize>
 {products.map(p=><section class="manual" id={p.slug}>
   <div><h2><a href={p.domain}>{p.name} →</a></h2>
   {p.version&&<a class="release" href={p.download ?? p.repo+'/releases/tag/'+p.version}>{p.version}{p.download ? ' 下载 ↓' : ' ↗'}</a>}

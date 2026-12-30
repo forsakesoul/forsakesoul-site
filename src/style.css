@@ -623,3 +623,44 @@ body > header.nav-hidden:not(:focus-within){transform:translateY(calc(-100% - 12
   body > header{transition:transform .2s ease-out}
   body > header:focus-within{transition:none}
 }
+
+/* Native radios work before scripts load and keep the setting inside the reading area. */
+.reading-tools {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 16px;
+}
+main > .reading-tools {margin-bottom:24px}
+.reading-tools h1 {margin:0;font-size:clamp(1.625rem,3vw,2.125rem)}
+.reading-size {
+  display:inline-flex;
+  align-items:center;
+  color:var(--muted);
+  font:500 .875rem/1.4 system-ui,sans-serif;
+}
+.reading-size > span {margin-right:8px}
+.reading-size label {position:relative;cursor:pointer}
+.reading-size input {position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.reading-size label span {
+  display:grid;
+  place-items:center;
+  min-width:2.5rem;
+  min-height:2.5rem;
+  border-radius:10px;
+}
+.reading-size label:hover span {background:var(--sand)}
+.reading-size input:checked + span {background:var(--marker);color:#1d2a44;font-weight:700}
+.reading-size input:focus-visible + span {outline:2px solid var(--compass);outline-offset:2px}
+main:has(.reading-size) {--reading-size:1rem}
+main:has([name=reading-size][value=small]:checked) {--reading-size:.875rem}
+main:has([name=reading-size][value=large]:checked) {--reading-size:1.125rem}
+main:has(.reading-size) :is(.prose,.manual) {font-size:var(--reading-size);line-height:1.8;overflow-wrap:anywhere}
+html:root article.prose:has(.reading-tools) h1 {font-size:clamp(1.5em,3vw,2em);line-height:1.38;margin:.65em 0 .45em}
+main:has(.reading-size) :is(.prose,.manual) h2 {font-size:1.32em;line-height:1.5}
+main:has(.reading-size) .prose :is(p,ul,ol) {margin-block:1em}
+main:has(.reading-size) .contents {font-size:max(.875rem,.94em)}
+main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
+@media(forced-colors:active){.reading-size input:checked + span{outline:2px solid Highlight;outline-offset:-4px}}
+@media print{.reading-size{display:none}}

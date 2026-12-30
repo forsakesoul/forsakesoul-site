@@ -1,4 +1,5 @@
 ---
+import ReadingSize from '../../ReadingSize.astro';
 import Discussion from '../../Discussion.astro';
 import Base from '../../layouts/Base.astro';
 import {posts} from '../../data.js';
@@ -15,7 +16,7 @@ const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[s
 <Base date={date} title={title} description={description} image={share?.src}>
 <progress hidden id="reading" aria-label="阅读进度" max="1" value="0"></progress>
 <article class="prose">
-<a class="back" href="/blog/">← 全部文章</a>
+<ReadingSize><a class="back" href="/blog/">← 全部文章</a></ReadingSize>
 <h1>{title}</h1><small><time datetime={date}>{date}</time> · {tag} · <a class="join" href="#discussion">参与评论 ↓</a></small>
 {headings.length>0&&<details open class="contents"><summary>文章目录</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
 <Content/>

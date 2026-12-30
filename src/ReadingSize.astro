@@ -1,0 +1,12 @@
+<div class="reading-tools">
+  <slot />
+  <div class="reading-size" role="radiogroup" aria-label="正文字号">
+    <span aria-hidden="true">字号</span>
+    {['小', '中', '大'].map((label, i) => (
+      <label>
+        <input type="radio" name="reading-size" value={['small', 'medium', 'large'][i]} checked={i === 1} />
+        <span>{label}</span>
+      </label>
+    ))}
+  </div>
+</div>
