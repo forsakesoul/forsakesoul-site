@@ -6,26 +6,31 @@
       {
         "version": "v1.0-176",
         "day": "2026-12-30",
+        "notes": "Palmhelm for Mac 1.0 (176), notarized by Apple. Requires macOS 15+ on an Apple silicon Mac, and Herdr or Rex.\n\nBuilt-in Palmhelm Bridge 0.3.28.\n\n Added\n- Claude Code and Codex sessions you start in the Rex terminal multiplexer now show up in Palmhelm, marked \"Rex\". You can handle their approvals, send messages, add to a running turn and view the terminal; Claude Code sessions also support Send now. Turn on your agent's switch in Settings → Engine → Approval hook, and for Codex also trust the hook under /hooks. Sessions that were already running before that, or before you upgraded, appear after",
         "title": "Palmhelm for Mac 1.0 (176)"
       },
       {
         "version": "bridge-0.3.28",
         "day": "2026-12-30",
+        "notes": "Palmhelm Bridge 0.3.28 — release notes\n\nMost people should download Palmhelm.dmg instead. Palmhelm for Mac bundles this Bridge, starts it for you, and handles pairing from its window. It remains the recommended way to use Palmhelm.\n\nThis release is the proprietary Palmhelm Bridge binary on its own, for people who prefer the command line: it lets your iPhone connect to the agents in your Herdr panes, and to Claude Code and Codex running in Rex, without the Mac app. Builds are provided for Apple silicon (darwin-arm64) and Intel (darwin-amd64) Macs. Both are signed with Developer ID and notarized",
         "title": "Palmhelm Bridge 0.3.28"
       },
       {
         "version": "v1.0-175",
         "day": "2026-12-17",
+        "notes": "Palmhelm for Mac 1.0 (175), notarized by Apple. Requires macOS 15+ on an Apple silicon Mac and Herdr.\n\nBuilt-in Palmhelm Bridge 0.3.27.\n\n Fixed\n- When you start a new session from your iPhone and the agent exits right away, the failure is reported within seconds instead of leaving the app on \"Starting\" for about a minute.\n- New sessions no longer show their launch command as the topic before the agent sets its own title.\n\n- If you are on 1.0 (159) or later, this version arrives through in-app updates.\n- What's new in detail: see [CHANGELOG](\n- Command-line users can also run Palmhelm Bridge on",
         "title": "Palmhelm for Mac 1.0 (175)"
       },
       {
         "version": "v1.0-174",
         "day": "2026-12-16",
+        "notes": "Palmhelm for Mac 1.0 (174), notarized by Apple. Requires macOS 15+ on an Apple silicon Mac and Herdr.\n\nBuilt-in Palmhelm Bridge 0.3.26 (unchanged).\n\n Improved\n- On launch, the sidebar and the conversation you open show what was there last time, marked \"Updating\", and are replaced in place once synced, with no blank list or placeholder blocks.\n- Switching conversations is instant: the highlight moves right away and the newest lines appear first, with cached content shown while it refreshes.\n- When an update skips several versions, the update window lists the notes for each version in between (u",
         "title": "Palmhelm for Mac 1.0 (174)"
       },
       {
         "version": "bridge-0.3.27",
         "day": "2026-12-17",
+        "notes": "Palmhelm Bridge 0.3.27 — release notes\n\nMost people should download Palmhelm.dmg instead. Palmhelm for Mac bundles this Bridge, starts it for you, and handles pairing from its window. It remains the recommended way to use Palmhelm.\n\nThis release is the proprietary Palmhelm Bridge binary on its own, for people who prefer the command line: it lets your iPhone connect to the agents in your Herdr panes without the Mac app. Builds are provided for Apple silicon (darwin-arm64) and Intel (darwin-amd64) Macs. Both are signed with Developer ID and notarized by Apple. They are built from palmhelm-bridge",
         "title": "Palmhelm Bridge 0.3.27"
       }
     ]
@@ -37,26 +42,31 @@
       {
         "version": "v0.2.26",
         "day": "2026-12-30",
+        "notes": "Codex 会话号误报不再卡住回报、down 只列未关的 pane、reviews 填错提醒（0.2.26）",
         "title": "Nakama v0.2.26"
       },
       {
         "version": "v0.2.25",
         "day": "2026-12-29",
+        "notes": "收件箱坏行提示、返工后追加需求的状态行、对照样例离线检查（0.2.25）",
         "title": "Nakama v0.2.25"
       },
       {
         "version": "v0.2.24",
         "day": "2026-12-29",
+        "notes": "status --repo 显示同仓各编组的任务进度，写明 accept --strict 由 Owner 运行（0.2.24）",
         "title": "Nakama v0.2.24"
       },
       {
         "version": "v0.2.23",
         "day": "2026-12-29",
+        "notes": "Rex 重启后一次接回全部编组，建组时提醒关闭 session 命名，版本 0.2.23",
         "title": "Nakama v0.2.23"
       },
       {
         "version": "v0.2.22",
         "day": "2026-12-29",
+        "notes": "fix: 任务重叠时用量不重复计算，请求号不复用，版本 0.2.22",
         "title": "Nakama v0.2.22"
       }
     ]
@@ -68,26 +78,31 @@
       {
         "version": "v2026.1230.2",
         "day": "2026-12-30",
+        "notes": "- Claude Code 预检将 npm 的两项代理查询合并为一次，仍逐项核对。30 秒出口缓存、IPv6 降级条件与拦截规则保持不变。\n- 「预检与连接」显示本地检查、等待锁、出口探测和分流复核耗时，便于区分慢在本机还是网络。\n- 新增最近 24 个小时段的本机汇总，保留最近 50 次详情。新统计从新版 Hook 启用时开始，旧记录仍可查看。升级应用不会覆盖个人 Hook，手动更新模板时请保留节点、出口地址和时区。",
         "title": "RouteCheck v2026.1230.2"
       },
       {
         "version": "v2026.1230.1",
         "day": "2026-12-30",
+        "notes": "- Claude Code 提交预检在 IPv6 连接失败且多次确认无公网 IPv6 路由时，允许 IPv4 和其余检查均通过的提交继续。面板以黄色警告标注。降级结果不缓存，下次提交重新检查。\n- IPv6 超时、域名解析失败、出口不符或故障原因不明仍会拦截。Hook 报错会指出地址族和检测失败原因。\n- 应用升级不会覆盖个人 Hook。旧脚本用户需从「预检与连接」复制新模板并保留自己的节点、地址和时区。",
         "title": "RouteCheck v2026.1230.1"
       },
       {
         "version": "v2026.1229.3",
         "day": "2026-12-29",
+        "notes": "- Claude Code 预检模板会合并并发出口探测，成功结果最多复用 30 秒。每次提交仍检查本机环境与分流，可检测到的网络、规则或节点变化会触发重新探测。上游出口静默变化最多可能延迟 30 秒发现。\n- 「预检与连接」显示实时探测、并发复用和缓存年龄。升级不会覆盖已有 Hook，使用旧脚本的用户需手动更新模板并保留个人配置。\n- 从本版开始，下载后续更新时可查看进度、速度和预计剩余时间，支持取消和重试。下载完成后会显示校验与安装阶段。",
         "title": "RouteCheck v2026.1229.3"
       },
       {
         "version": "v2026.1229.2",
         "day": "2026-12-29",
+        "notes": "- 新增「设置」页面。点击右上角的「设置」、标题栏版本号或按 ⌘,，即可切换主题、查看更新记录和上次检查时间。\n- 自动检查沿用原来的启动检查偏好，默认关闭。开启后立即检查，之后每次启动及运行期间每 6 小时检查一次。休眠期间错过的检查会在恢复时补查一次。\n- 发现新版本时，标题栏会显示「有新版」。下载和安装仍需手动确认。关闭自动检查后，仍可以在设置中点「立即检查」。",
         "title": "RouteCheck v2026.1229.2"
       },
       {
         "version": "v2026.1229.1",
         "day": "2026-12-29",
+        "notes": "- 在「Claude → 预检与连接」中新增可选的系统防护。启用后，macOS PF 限制整台 Mac 对 160.79.104.0/23 和 2607:6bc0::/32 的新连接，只允许经指定 TUN 接口发出。该限制也适用于可能跳过提交预检的自动续写和重试。\n- 防护默认关闭，需管理员确认。Clash 离线时可以从初始授权页核对或移除规则。重启 Mac 或重载 PF 后请重新核对。其他地址和已有连接不在保障范围内。\n- 内置 Claude Code 预检模板改用纯 TUN，拒绝显式代理和 API 入口覆盖。改进内核离线提示和 Hook 识别。升级不会覆盖已安装的 Hook。",
         "title": "RouteCheck v2026.1229.1"
       }
     ]
@@ -104,26 +119,31 @@
       {
         "version": "v0.0.9",
         "day": "2026-12-30",
+        "notes": "按涨幅排序时也能拖动了\n\n- 以前要先切到手动顺序才能拖。现在在主窗口直接拖，以你看到的顺序为准，松手后自动换成手动顺序，列表停在原处\n- 换成手动后，列表上方会出现“撤回”，点一下就回到拖动前的排序；连着拖了几次，也是一次退回。点表头的“涨跌幅”也能回到自动排序，但之后就不能撤回了\n- 置顶的几只之间可以互相拖，其余的在其余的之间拖\n- 在“全部”里拖不动基金，请到各自的分组里拖；换成手动顺序后，股票排在基金前面，置顶的仍在最前\n\n小面板和浮窗不能拖，会跟着主窗口的顺序走。\n\n从 0.0.7 或更早的版本升级：列表默认改成按涨幅从高到低排。原来的手动顺序还在，在列表上点右键选“恢复手动顺序”就能切回去；如果先拖动了，它会被新顺序替换，点“撤回”可以找回。\n\n从 0.0.2 及以后的版本升级：在“设置 → 通用”点“检查更新”，再点“更新”，装好后点“重启”。从 0.0.4 或更早的版本升级，第一次看日线、周线要联网。从 0.0.6 或更早的版本升级，重启后若没有自动打开，请手动打开一次。\n\n从 0.0.1 升级，或第一次安装：M 系列芯片下载 Probelet-0.0.9-macos-apple-silicon.dmg，Intel 下载 Probelet-0.0.9-macos-intel.dmg。需要 macOS 13 以上，已签名并通过苹果公证。打开后把应用拖进“应用程序”，",
         "title": "0.0.9"
       },
       {
         "version": "v0.0.8",
         "day": "2026-12-30",
+        "notes": "新功能\n\n- 自动按涨幅排序：主窗口、小面板和浮窗默认从涨得最多的排到跌得最多的。点表头的“涨跌幅”可以换成从低到高或手动顺序，重启后保留你的选择\n- 置顶：在列表上点右键，或在详情底部点“置顶”，它会一直排在最前面，手动顺序时也一样。置顶会随备份一起导出和恢复\n\n升级后顺序会变：以前默认是手动顺序，现在默认按涨幅排。原来的手动顺序还在，在列表上点右键选“恢复手动顺序”就能切回去。\n\n鼠标停在列表上时顺序不会动，移开后才重排，最多每 10 秒一次；刚拿到第一个价格的会马上归位。按涨跌幅排序时不能拖动。“上一只 / 下一只”快捷键现在跟着小面板和浮窗的顺序走。\n\n从 0.0.2 及以后的版本升级：在“设置 → 通用”点“检查更新”，再点“更新”，装好后点“重启”。从 0.0.4 或更早的版本升级，第一次看日线、周线要联网。从 0.0.6 或更早的版本升级，重启后若没有自动打开，请手动打开一次。\n\n从 0.0.1 升级，或第一次安装：M 系列芯片下载 Probelet-0.0.8-macos-apple-silicon.dmg，Intel 下载 Probelet-0.0.8-macos-intel.dmg。需要 macOS 13 以上，已签名并通过苹果公证。打开后把应用拖进“应用程序”，提示已有旧版时选“替换”；放在别处不能更新。tar.gz 和 json 是应用内更新用的，不用下载。",
         "title": "0.0.8"
       },
       {
         "version": "v0.0.7",
         "day": "2026-12-27",
+        "notes": "修复\n\n- 点“重启”更新后，应用偶尔没有自己打开。现在会检查一次，没起来就再打开一次\n\n这次升级还用不上这个修复：这次重启走的是旧版本的流程，从 0.0.7 往后的更新才有。所以这次更新后若没有自动打开，请手动打开一次，更新本身已经装好。\n\n其余功能和 0.0.6 一样，底层框架 MyGo 升到了 v1.0.0-beta.17。\n\n从 0.0.2 及以后的版本升级：在“设置 → 通用”点“检查更新”，再点“更新”，装好后点“重启”。从 0.0.4 或更早的版本升级，第一次看日线、周线要联网。\n\n从 0.0.1 升级，或第一次安装：M 系列芯片下载 Probelet-0.0.7-macos-apple-silicon.dmg，Intel 下载 Probelet-0.0.7-macos-intel.dmg。需要 macOS 13 以上，已签名并通过苹果公证。打开后把应用拖进“应用程序”，提示已有旧版时选“替换”；放在别处不能更新。tar.gz 和 json 是应用内更新用的，不用下载。\n\nWindows（测试版）：下载 Probelet-0.0.7-windows-x64.zip，解压到固定位置后双击 Pulse.exe，支持 Windows 10 / 11 64 位。没有签名，首次打开若被拦，点“更多信息 → 仍要运行”。托盘、浮窗、通知、快捷键和更新都还没在真机上试过。\n\n已知限",
         "title": "0.0.7"
       },
       {
         "version": "v0.0.6",
         "day": "2026-12-26",
+        "notes": "这一版新增\n\n- 大盘指数：看盘时列表上方多一行，跟着左边的分类换。A 股看上证、深证、创业板，港股看恒生、恒生科技，美股看标普、纳指，“全部”看上证、恒生、纳指。不想要就在“设置 → 外观”里关掉\n- A 股公告：详情最下面列出近 30 天里最新的三条，点标题用浏览器打开原文\n\n伪装时两样都不显示，也不请求。\n\n修复\n\n- 标普 500 和道琼斯加进自选后没有价格\n- 列表较窄时，合计折行后离得太散\n\n多了一个数据来源：看盘时打开 A 股详情，会向东方财富请求这只股票的公告，不发送持仓、成本和自选列表。\n\n从 0.0.2 及以后的版本升级：在“设置 → 通用”点“检查更新”，再点“更新”，装好后点“重启”。几秒后没出现的话，再打开一次就好。从 0.0.4 或更早的版本升级，第一次看日线、周线要联网。\n\n从 0.0.1 升级，或第一次安装：M 系列芯片下载 Probelet-0.0.6-macos-apple-silicon.dmg，Intel 下载 Probelet-0.0.6-macos-intel.dmg。需要 macOS 13 以上，已签名并通过苹果公证。打开后把应用拖进“应用程序”，提示已有旧版时选“替换”；放在别处不能更新。tar.gz 和 json 是应用内更新用的，不用下载。\n\nWindows（测试版）：下载 Probelet-0.0.6-windows-x64.z",
         "title": "0.0.6"
       },
       {
         "version": "v0.0.5",
         "day": "2026-12-26",
+        "notes": "这一版新增\n\n- 备份与恢复：“设置 → 数据”里把自选、分组、持仓、别名和提醒导出成一个文件，换电脑时恢复。恢复前先列出会变什么，恢复后能撤回。文件没有加密，里面有持仓，别发给别人\n- 成本线和提醒线：分时、日线、周线上画出成本价和最近的提醒价，超出图的在下面标箭头\n- 日线、周线带成交量\n- 详情多了四项：成交额、换手率、市盈率、总市值\n- 加仓自动算均价：编辑持仓里切到“加仓”，填数量和买入价\n- 按涨跌幅排序：点表头切换，重启后回到手动顺序\n\n修复\n\n- 偶尔点了没反应\n- 伪装时列表标题写当前分类的数量\n\n新增的数字、线和加仓在伪装时都不显示。\n\n从 0.0.2 及以后的版本升级：在“设置 → 通用”点“检查更新”，再点“更新”，装好后点“重启”。几秒后没出现的话，再打开一次就好。升级后第一次看日线、周线要联网。\n\n从 0.0.1 升级，或第一次安装：M 系列芯片下载 Probelet-0.0.5-macos-apple-silicon.dmg，Intel 下载 Probelet-0.0.5-macos-intel.dmg。需要 macOS 13 以上，已签名并通过苹果公证。打开后把应用拖进“应用程序”，提示已有旧版时选“替换”；放在别处不能更新。tar.gz 和 json 是应用内更新用的，不用下载。\n\nWindows（测试版）：下载 Probelet-0.0.5-wi",
         "title": "0.0.5"
       }
     ]

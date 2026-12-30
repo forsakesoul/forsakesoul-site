@@ -38,7 +38,7 @@ test("Public pages and local references", () => {
     assert(html.includes('property="og:image" content="' + data.image + '"'));
     assert(existsSync(join("dist", new URL(data.image).pathname)), file);
     assert(html.includes('rel="canonical" href="' + canonical + '"'), file);
-    for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+    for (const [, url] of html.matchAll(/(?:href|src|poster)="(\/[^"]*)"/g)) {
       assert(
         existsSync(join("dist", url.split("#")[0], url.split("#")[0].endsWith("/") ? "index.html" : "")),
         file + " " + url,
@@ -102,6 +102,9 @@ test("Product sites keep assets local and send navigation to the main site", asy
         .split("</head>")[0]
         .replace('href="/rss.xml"', 'href="https://forsakesoul.cc/rss.xml"'),
     );
+    assert(!page.includes("原站"));
+    if(slug==="skills")assert.equal((page.match(/data-skill=/g)||[]).length,JSON.parse(read("product-data.json")).skills.skills.length);
+    if(["nakama","palmhelm","routecheck"].includes(slug))assert(page.includes('<video controls'));
     assert.equal(readFileSync(join(path, "CNAME"), "utf8").trim(), domain);
     assert(home.includes('href="https://' + domain + '/"'));
     if (slug !== "skills") {
@@ -121,8 +124,8 @@ test("Product sites keep assets local and send navigation to the main site", asy
     assert(page.includes('href="' + site + '/rss.xml"'));
     for (const asset of page.match(/\/_astro\/[\w.-]+/g))
       assert(existsSync(join(path, asset)), asset);
-    for (const [, url] of page.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
-      assert(url === "/mark.svg" || url.startsWith("/_astro/"), url);
+    for (const [, url] of page.matchAll(/(?:href|src|poster)="(\/[^"]*)"/g)) {
+      assert(url.startsWith("/films/") || url === "/mark.svg" || url.startsWith("/_astro/"), url);
       assert(existsSync(join(path, url)), url);
     }
   }
@@ -143,15 +146,17 @@ test("Published HTML uses the static resource policy before loading assets", () 
     }
     const downloads=file==='downloads/index.html';
     const cards=file==='index.html'||file==='projects/index.html';
-    const js=readFileSync(cards?'src/cards.js':downloads?'src/downloads.js':'src/reader.js','utf8');
+    const product=/^projects\/[a-z]+\/index.html$/.test(file);
+    const js=readFileSync(product?'src/showcase.js':cards?'src/cards.js':downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
-    const scripted=cards||downloads||file.startsWith('blog/')||file==='docs/index.html';
+    const scripted=product||cards||downloads||file.startsWith('blog/')||file==='docs/index.html';
     if(article||file==='docs/index.html'){
       assert.equal((html.match(/<input type="radio" name="reading-size"/g)||[]).length,3,file);
       assert.match(html,/value="medium" checked/);
     }
     assert(html.includes('<script>'+common+'</script>'));
     let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' ");
+    if(product)expected+=" https://forsakesoul.cc/product-data.json; media-src 'self'";
     if(article)expected+='; frame-src https://comments.forsakesoul.cc';
     const reader='<script>'+js+'</script>';
     if(scripted)assert(html.includes(reader),file);

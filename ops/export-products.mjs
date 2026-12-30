@@ -20,6 +20,10 @@ for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
     throw Error(domain);
   for (const asset of new Set(html.match(/\/_astro\/[\w.-]+/g)))
     copyFileSync("dist" + asset, join(dest, asset));
+  for (const [,asset] of html.matchAll(/(?:src|poster)="(\/films\/[a-zA-Z0-9-]+\.(?:mp4|jpg|png))"/g)) {
+    mkdirSync(join(dest,"films"),{recursive:true});
+    copyFileSync("dist"+asset, join(dest,asset));
+  }
   copyFileSync("dist/mark.svg", join(dest, "mark.svg"));
   writeFileSync(join(dest, "index.html"), html);
   const origin = "https://" + domain + "/";

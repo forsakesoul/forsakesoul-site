@@ -1,3 +1,5 @@
+import {screenshots} from './screenshots.mjs';
+import {skills} from './skills.mjs';
 import {hasInstallers,installers} from './downloads.mjs';
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
@@ -22,6 +24,12 @@ for(const [repo,file='README.zh-CN.md',quickStart='快速上手'] of [
   const release=hasInstallers(repo)?get('releases/latest'):get('releases?per_page=30').find(r=>!r.draft&&!r.prerelease);
   if(release&&!/^[a-zA-Z0-9_.+-]{1,64}$/.test(release.tag_name))throw Error('Invalid release');
   catalog[repo]={file,quickStart,topics,stepsFromReadme:steps,version:release?.tag_name??null};
+  catalog[repo].images=screenshots(repo,get);
+  if(repo==='awesome-skills'){
+    const en=get('contents/README.md?ref=main');
+    catalog[repo].skills=skills(md,Buffer.from(en.content,'base64').toString('utf8'));
+    catalog[repo].updated=get('commits?path=README.zh-CN.md&per_page=1')[0].commit.committer.date.slice(0,10);
+  }
   if(hasInstallers(repo)){
     catalog[repo].files=installers(repo,release);
     catalog[repo].published= new Date(release.published_at).toISOString().slice(0,10);

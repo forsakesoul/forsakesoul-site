@@ -1,0 +1,98 @@
+---
+import {Image} from 'astro:assets';
+import globe from './media/globe.svg?url';
+import read from './media/readme-read-zh.jpg';
+import queue from './media/readme-queue-zh.jpg';
+import approve from './media/readme-approve-zh.jpg';
+import handoff from './media/feature-handoff.jpg';
+import restore from './media/feature-restore.jpg';
+import team from './media/nakama-usage-zh.png';
+import panel from './media/panel.png';
+import floating from './media/float.png';
+import holdings from './media/holdings.png';
+import kline from './media/kline.png';
+import alert from './media/alert.png';
+const {product:p}=Astro.props;
+const gallery={
+  palmhelm:[
+    [read,'路上读进度','在 Herdr 中打开会话，或在 Rex 中运行 Claude Code、Codex。用 iPhone 查看正文，长按复制关键片段。'],
+    [queue,'决定什么时候发送','等当前任务完成后再发，或立即插入补充要求。Mac 的消息账本会记录排队与送达情况。'],
+    [approve,'在锁屏看到审批','点进请求核对操作范围。审批在别处完成后状态会更新。可选飞书通道经飞书传输，iPhone 推送经 Apple 送达。']
+  ],
+  nakama:[
+    [team,'创建团队','Herdr 0.9.3+ 和 Rex 支持完整流程。Orca 预览版支持 Codex 与 Claude Code，暂不支持重启恢复。'],
+    [handoff,'交给 Owner','把 RSS 需求写进 task.md，配置好各角色引擎后运行 nakama up --roles oaw --handoff ./task.md。Worker 生成订阅，Advisor 独立检查链接。'],
+    [restore,'重启后接着做','先做只读预检，核对项目和会话，再重新绑定。Rex 可用 nakama rebind --all 逐组恢复。Owner 最后核对文章数量、日期和链接。']
+  ],
+  probelet:[
+    [panel,'菜单栏小面板','点开图标，扫一眼自选走势、涨跌幅和今日盈亏。'],
+    [floating,'置顶浮窗','点图钉把面板留在桌面，调低透明度，或换成服务监控外观。'],
+    [holdings,'持仓与盈亏','输入数量和成本，结合分时走势查看今日和累计盈亏。'],
+    [kline,'切到日线或周线','对照蜡烛图、均线和成交量，查看成本与提醒位置。'],
+    [alert,'到价提醒','选择价格或涨跌幅，填入阈值和方向。伪装模式下通知会隐藏行情细节。']
+  ]
+}[p.slug];
+const translations=p.slug==='nakama'?[
+  ['Set up a team','Use Herdr 0.9.3+ or Rex. Orca preview supports Codex and Claude Code without restart recovery.'],
+  ['Hand off the brief','Write task.md, configure the engines, then run nakama up --roles oaw --handoff ./task.md. A Worker builds the feed and an Advisor checks the links.'],
+  ['Resume work','Check the sessions first. Use nakama rebind --all on Rex. The Owner checks article counts, dates and links.']
+]:[
+  ['Read on the go','Read a session in Herdr or use Claude Code or Codex in Rex. Long press to copy a passage.'],
+  ['Queue a reply','Send after the current turn or insert a message now. Check delivery in the Mac app.'],
+  ['Review requests','Open a notification and check the scope. Apple delivers push notifications. Optional Feishu messages pass through Feishu.']
+];
+const films={
+  palmhelm:[['palmhelm-a','从终端到手机 · 70 秒','From terminal to phone · 70s'],['palmhelm-102','iPhone 1.0.2 功能回顾 · 30 秒','iPhone 1.0.2 highlights · 30s']],
+  nakama:[['nakama-usage','从建组到恢复 · 动画示意 · 121 秒','Team setup and recovery · Illustrated guide · 121s']],
+  routecheck:[['RouteCheck','首尔，就是出口吗？ · 模拟演示 · 52 秒']]
+}[p.slug];
+---
+{p.slug==='routecheck' && <section id="demo">
+  <h2>换一条线路，出口会变吗？</h2>
+  <p>模拟数据 · 不发送网络请求。选一条路径，比较出口和总耗时。</p>
+  <fieldset class="routes"><legend>Claude Code · 总耗时上限 1,500 ms</legend>
+  {[
+    ['当前路径','首尔','美国','尚未检查。地图根据节点名称推测位置，实际出口需要单独授权 Check。'],
+    ['新加坡 A','新加坡','美国','未通过 · 1,800 ms。连接只用了 260 ms，但总耗时超出上限 300 ms。'],
+    ['新加坡 B','新加坡','美国','通过 · 920 ms。出口和耗时符合预期。实际操作时还需核对摘要，复查后保存到个人副本。']
+  ].map(([label,hop,end,result],i)=><>
+    <input type="radio" id={'route'+i} name="route" checked={i===0}/><label for={'route'+i}>{label}</label>
+    <div><svg viewBox="0 0 640 430" aria-label={'杭州经'+hop+'到'+end} role="img">
+      <image href={globe} width="640" height="640"/>
+      <path d={i?'M119 212 Q60 225 108 329 Q320 73 524 158':'M119 212 Q114 176 150 186 Q320 47 524 158'} stroke="currentColor" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
+      {[[119,212,'杭州'],[i?108:150,i?329:186,hop],[524,158,'美国']].map(([x,y,text])=><><circle cx={x} cy={y} r="8" fill="currentColor"/><text x={text===hop&&!i?214:x} y={Number(y)+(text===hop&&!i?-18:39)} text-anchor="middle" fill="currentColor" font-size="25">{text}</text></>)}
+    </svg><strong>{result}</strong></div>
+  </>)}</fieldset>
+  <h3>Claude Code 在哪一步停下了？</h3>
+  <p>手动配置可选 Hook 后，打开「预检与连接」，分开查看本机检查、等待锁、出口探测和分流复核的耗时。最近 24 个小时段显示趋势，最近 50 次记录可展开看原因。预检通过只表示允许继续提交。</p>
+  <p>更新应用不会覆盖个人 Hook。手动更新模板时保留节点、出口地址和时区。上方产品图使用 v0.0.1 示例配置。</p>
+</section>}
+{p.skills && <section id="skills">
+  <h2 data-lang="zh">随船工具箱</h2><h2 data-lang="en" hidden>Field toolkit</h2>
+  <p data-lang="zh">复制单项安装命令后在终端运行。需要 Git、Node.js 和可访问 GitHub 的网络。运行前请检查脚本、依赖和权限。</p>
+  <p data-lang="en" hidden>Review the scripts and permissions before running a command. Installation requires Git, Node.js and access to GitHub.</p>
+  <label class="lookup"><input type="search" aria-label="搜索技能 / Search skills" id="skill-query"/><output id="count" for="skill-query">{p.skills.length}</output></label>
+  <div id="directory">{p.skills.map(skill=><article data-skill={skill.name}>
+    <h3>{skill.name}</h3>
+    {['zh','en'].map(lang=><div data-lang={lang} hidden={lang==='en'}><small>{skill[lang].category}</small><p>{skill[lang].description}</p></div>)}
+    <code>npx skills add forsakesoul/awesome-skills --skill {skill.name}</code>
+    <button type="button"><span data-lang="zh">复制安装命令</span><span data-lang="en" hidden>Copy command</span></button>
+  </article>)}</div>
+  <p>MIT · 社区收录的技能保留原许可与署名。</p>
+</section>}
+{gallery && <section id="features"><h2 data-lang={p.slug==='probelet'?undefined:'zh'}>{p.slug==='nakama'?'一次 RSS 功能交付 · 示例':p.slug==='probelet'?'从桌面到详情':'离开桌面之后'}</h2>
+  {p.slug!=='probelet'&&<h2 data-lang="en" hidden>{p.slug==='nakama'?'An RSS delivery walkthrough':'Away from your desk'}</h2>}
+  <div class="gallery">{gallery.map(([image,title,body],i)=><article>
+    <a href={image.src} aria-label={'放大查看'+title}><Image src={image} width={620} format="webp" loading="lazy" alt={title}/></a>
+    <div data-lang={p.slug==='probelet'?undefined:'zh'}><h3>{title}</h3><p>{body}</p></div>
+    {p.slug!=='probelet'&&<div hidden data-lang="en"><h3>{translations[i][0]}</h3><p>{translations[i][1]}</p></div>}
+  </article>)}</div>
+</section>}
+{films && <section id="film"><h2>产品演示</h2>
+  {films.map(([name,zh,en])=><div>{(en?['zh','en']:['zh']).map(lang=><div data-lang={en?lang:undefined} hidden={lang==='en'}>
+    <h3>{lang==='zh'?zh:en}</h3>
+    <video controls playsinline poster={name==='RouteCheck'?p.image.src:'/films/'+name+'-'+lang+(name==='nakama-usage'?'.png':'.jpg')} preload="none" aria-label={lang==='zh'?zh:en} src={'/films/'+name+(en?'-'+lang:'')+'.mp4'}></video>
+  </div>)}</div>)}
+  {p.slug==='routecheck' && <small>地图数据来自 Natural Earth。感谢 Mihomo、Go、mygo 与 go-yaml。短片由 motion-use 制作。</small>}
+  {p.slug==='nakama' && <small>motion-use · Azure AI 语音 · MIT · 与《海贼王》、尾田荣一郎、集英社及东映动画无关。</small>}
+</section>}

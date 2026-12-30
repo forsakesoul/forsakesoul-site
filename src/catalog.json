@@ -13,26 +13,32 @@
       "许可说明"
     ],
     "stepsFromReadme": [
-      "1. 在 Mac 上安装 Herdr，在它的窗格里启动 Claude Code、Codex 等 agent。",
-      "2. 下载并安装上面的 Mac App，打开它。",
+      "1. 在 Mac 上安装 Herdr，在它的窗格里启动 Claude Code、Codex 等 agent。使用 Rex 的话，直接在 Rex 里启动 Claude Code 或 Codex。",
+      "2. 下载并安装上面的 Mac App，打开它。使用 Rex 的话，再到「设置 › 引擎 › 审批钩子」打开对应 agent 的开关（Codex 还要在里面运行 /hooks 信任 Palmhelm 的钩子），然后在会话里发一条消息，它才会出现在 Palmhelm 里。",
       "3. 在「设置 › 连接与设备」打开「https 直连」，勾选局域网或 Tailscale 地址，然后点「立即重启」。",
       "4. 从主窗口或菜单栏打开「配对新设备」。iPhone 打开 Palmhelm → 设置 → 扫码添加 Mac，扫描二维码，核对两边的证书短指纹一致，再点「配对这台 Mac」。手机要和 Mac 在同一 Wi-Fi，或同一个 Tailscale 网络。",
       "5. iPhone 的「指挥台」里出现第一个会话。",
       "6. 要发消息或审批，在「配对新设备」窗口的设备表里把这台手机从「只读」改为「可控」。",
       "7. 要在手机上审批，还需在「设置 › 引擎 › 审批钩子」打开对应 agent 的开关。Codex 另外要在里面运行 /hooks 信任 Palmhelm 的钩子。"
     ],
-    "version": "v1.0-175",
+    "version": "v1.0-176",
     "files": [
       {
         "platform": "mac",
         "name": "Palmhelm.dmg",
         "path": "/downloads/files/Palmhelm.dmg",
-        "id": 895337575,
-        "size": 20222572,
-        "sha256": "2217a0161d2b46b1d4fe6c76f714b307ecfb825a0ee36ae575ae1552d9f78179"
+        "id": 969850154,
+        "size": 19902016,
+        "sha256": "fe95fb8adb5919d8549703baffd1053bcbe4ea951af6297156acf76fd75c0616"
       }
     ],
-    "published": "2026-12-17"
+    "published": "2026-12-30",
+    "images": {
+      "palmhelm.jpg": "90d95e8bc31f8ffb9539cd72669ddf05fd01ebd4",
+      "readme-read-zh.jpg": "bb54fa564b14bc8f6e019084ebdaf93d518dbd73",
+      "readme-queue-zh.jpg": "60ca66dadcdb229bb95cbe60a3704efd5235fc6d",
+      "readme-approve-zh.jpg": "866d97ead482865cd114c28019dde7cff371f288"
+    }
   },
   "nakama": {
     "file": "README.zh-CN.md",
@@ -56,26 +62,32 @@
       "3. 交代任务。 在 Owner 的 pane 里说清需求和验收条件。Owner 把任务分给 Worker，收到结果后验收，需要时请 Advisor 审查。",
       "pane 标签上会显示成员编号，例如 O1、W1、A1。替换成员时用这个编号指定人选。要查看编组状态，执行 herdr plugin action invoke status --plugin forsakesoul.nakama。"
     ],
-    "version": "v0.2.25",
+    "version": "v0.2.26",
     "files": [
       {
         "platform": "arm",
         "name": "nakama-darwin-arm64.tar.gz",
         "path": "/downloads/files/nakama-darwin-arm64.tar.gz",
-        "id": 967167197,
-        "size": 3998854,
-        "sha256": "d56332a2afd9676fb8b527d32cad74307e1fa4c273ba77badfc96bf8d98d3e63"
+        "id": 969727850,
+        "size": 4013346,
+        "sha256": "c06f0fef5ff381e24586c53a8865306be946156fffbb01427e5cc3a4be357dd5"
       },
       {
         "platform": "intel",
         "name": "nakama-darwin-amd64.tar.gz",
         "path": "/downloads/files/nakama-darwin-amd64.tar.gz",
-        "id": 967167180,
-        "size": 4483762,
-        "sha256": "22af8702562783191e4d27c4432f12166fe6cbf92762df2f6d6b79b89705e2bf"
+        "id": 969727851,
+        "size": 4501025,
+        "sha256": "386c568512cb41ba8be096a67671cc3c9017abc260ce54be12a8227184ae5e62"
       }
     ],
-    "published": "2026-12-29"
+    "published": "2026-12-30",
+    "images": {
+      "nakama.jpg": "efc28222a33d0d3fa3b4742440c965ce1022f032",
+      "nakama-usage-zh.png": "4b9d7143d9cdcc602f7dd674b7b98d37f71db589",
+      "feature-restore.jpg": "36b9dd70dae4e6946689d09439eacdbaf54813cf",
+      "feature-handoff.jpg": "647b59e55bb296691ce8c9cbb009747579e1f46c"
+    }
   },
   "RouteCheck": {
     "file": "README.md",
@@ -94,26 +106,29 @@
       "3. 展开 基础检查 看出口地区和 IP。若只有耗时未通过，先比较实测值和自定义上限。",
       "全部通过后，可在两分钟内点 应用到副本，确认复查后保存到本机。"
     ],
-    "version": "v2026.1230.1",
+    "version": "v2026.1230.2",
     "files": [
       {
         "platform": "arm",
         "name": "RouteCheck-arm64.dmg",
         "path": "/downloads/files/RouteCheck-arm64.dmg",
-        "id": 968828459,
-        "size": 7456795,
-        "sha256": "bacb268658972bc86656573a4558426f1e496952c377304fd06018b7fb247d8e"
+        "id": 971091944,
+        "size": 7460541,
+        "sha256": "3246f0f686f01532a76a9923d23321c589db906d38ef7763793aae16e115eba8"
       },
       {
         "platform": "intel",
         "name": "RouteCheck-amd64.dmg",
         "path": "/downloads/files/RouteCheck-amd64.dmg",
-        "id": 968828429,
-        "size": 8115773,
-        "sha256": "f40f31b02bd8ea8e943c77bbe876a4838afd5d79eb22f8acd55c40c97fb39bd1"
+        "id": 971091928,
+        "size": 8118834,
+        "sha256": "c303a7e6da092ae44e4c015850113c66a7cf19c94dbe6156e7dc56ca4d6ac480"
       }
     ],
-    "published": "2026-12-30"
+    "published": "2026-12-30",
+    "images": {
+      "routecheck.png": "c231364771aa3180f9b738295aba016538960ef8"
+    }
   },
   "awesome-skills": {
     "file": "README.zh-CN.md",
@@ -134,7 +149,156 @@
       "用 $review-changes 审查未提交的改动。每个问题请标明文件、行号和复现步骤，保持文件不变。",
       "3. 对照 diff 核对结果。如果没有发现能复现的缺陷，助手应说明检查了哪些范围、还有哪些地方没验证。"
     ],
-    "version": null
+    "version": null,
+    "skills": [
+      {
+        "name": "copy-media-files",
+        "zh": {
+          "category": "媒体",
+          "description": "从 SD 卡导入照片和视频，保留原件、目录结构和元数据，重名自动加后缀。"
+        },
+        "en": {
+          "category": "Media",
+          "description": "Import photos and videos from an SD card. Keep the originals, folder structure and metadata, and rename duplicates."
+        }
+      },
+      {
+        "name": "batch-image-compress",
+        "zh": {
+          "category": "媒体",
+          "description": "通过 PixelForge 在线批量压缩图片，按原目录结构另存。"
+        },
+        "en": {
+          "category": "Media",
+          "description": "Compress a folder of images online with PixelForge and save the results in a new folder."
+        }
+      },
+      {
+        "name": "colab-h3",
+        "zh": {
+          "category": "媒体",
+          "description": "在 Colab 用 MiniMax H3 生成短片和封面，或渲染 motion-use 配音讲解片。"
+        },
+        "en": {
+          "category": "Media",
+          "description": "Generate clips and covers with MiniMax H3 on Colab or render narrated videos with motion-use."
+        }
+      },
+      {
+        "name": "video-compress",
+        "zh": {
+          "category": "媒体",
+          "description": "用 ffmpeg 按体积或画质压缩视频，用 ffprobe 核对成片。"
+        },
+        "en": {
+          "category": "Media",
+          "description": "Use ffmpeg to meet a file size or quality target and verify the output with ffprobe."
+        }
+      },
+      {
+        "name": "long-task",
+        "zh": {
+          "category": "开发工作流",
+          "description": "交接后核对职责、版本和已有验证结果，补验受影响的部分。"
+        },
+        "en": {
+          "category": "Workflow",
+          "description": "Resume a task after a handoff by checking roles, revisions and earlier verification results."
+        }
+      },
+      {
+        "name": "review-changes",
+        "zh": {
+          "category": "开发工作流",
+          "description": "审查 PR、分支或工作区，修复后复核原问题和新增改动。"
+        },
+        "en": {
+          "category": "Workflow",
+          "description": "Review a PR, branch or working tree and recheck reported defects after a fix."
+        }
+      },
+      {
+        "name": "diagnose-regression",
+        "zh": {
+          "category": "开发工作流",
+          "description": "对照正常和异常样本，排查功能、性能或资源用量回归。"
+        },
+        "en": {
+          "category": "Workflow",
+          "description": "Compare working and failing cases to trace changes in behavior, speed or resource use."
+        }
+      },
+      {
+        "name": "project-commit",
+        "zh": {
+          "category": "开发工作流",
+          "description": "预览多个仓库的提交计划，确认后只提交审阅过的路径。"
+        },
+        "en": {
+          "category": "Workflow",
+          "description": "Preview commits across repositories and commit only the paths you approve."
+        }
+      },
+      {
+        "name": "sync-as-built-docs",
+        "zh": {
+          "category": "开发工作流",
+          "description": "对照已合并、测试或发布的实现，更新 API、部署和运维文档。"
+        },
+        "en": {
+          "category": "Workflow",
+          "description": "Check API, deployment and operations docs against tested or shipped behavior."
+        }
+      },
+      {
+        "name": "readme-landing",
+        "zh": {
+          "category": "开发工作流",
+          "description": "把长 README 改成 GitHub 首页，保留快速上手，把操作细节拆到指南。"
+        },
+        "en": {
+          "category": "Workflow",
+          "description": "Turn a long README into a GitHub landing page with a quick start and linked guides."
+        }
+      },
+      {
+        "name": "daily-report",
+        "zh": {
+          "category": "效率",
+          "description": "从一个或多个仓库的 Git 记录生成日报或周报，按分支整理，可关联 GitLab 工作项。"
+        },
+        "en": {
+          "category": "Productivity",
+          "description": "Turn Git history into daily reports or weekly summaries, grouped by branch and linked to GitLab work items."
+        }
+      },
+      {
+        "name": "extract-project-interview-knowledge",
+        "zh": {
+          "category": "知识",
+          "description": "从源码、测试、CI 和事故记录提炼面试回答，标出证据位置和结论边界。"
+        },
+        "en": {
+          "category": "Knowledge",
+          "description": "Build interview answers backed by source code, tests, CI and incident records."
+        }
+      },
+      {
+        "name": "voyage-theme",
+        "zh": {
+          "category": "设计",
+          "description": "用羊皮纸、深海蓝和手写标题设计航海手账风格的首页或知识库。"
+        },
+        "en": {
+          "category": "Design",
+          "description": "Style a homepage or knowledge base like a nautical journal with parchment, navy ink and hand lettering."
+        }
+      }
+    ],
+    "updated": "2026-12-29",
+    "images": {
+      "skills.jpg": "6877c4f0e0aa60b1cf3c758b1717aa19fd975ccd"
+    }
   },
   "leek-desktop": {
     "file": "README.md",
@@ -156,33 +320,42 @@
       "3. 关掉主窗口，之后从菜单栏（Windows 是托盘）图标进入。",
       "第一次提醒触发时，系统会询问是否允许通知。"
     ],
-    "version": "v0.0.7",
+    "version": "v0.0.9",
     "files": [
       {
         "platform": "arm",
-        "name": "Probelet-0.0.7-macos-apple-silicon.dmg",
+        "name": "Probelet-0.0.9-macos-apple-silicon.dmg",
         "path": "/downloads/files/Probelet-macos-apple-silicon.dmg",
-        "id": 951190167,
-        "size": 7106955,
-        "sha256": "3dba2ec042aca3f176fd718a24d7e2af5991e20545a6ffc9ff52ad4fa7eace1e"
+        "id": 970057523,
+        "size": 7220262,
+        "sha256": "1eafdd63df0db9c929e3a35fa7a646a6d7368e6cbada802ee8be5b6b30dc1424"
       },
       {
         "platform": "intel",
-        "name": "Probelet-0.0.7-macos-intel.dmg",
+        "name": "Probelet-0.0.9-macos-intel.dmg",
         "path": "/downloads/files/Probelet-macos-intel.dmg",
-        "id": 951189978,
-        "size": 8026735,
-        "sha256": "a37a0d31af0f366f977eeab254ed9d26d548339a322d8eb706cbccc48e620297"
+        "id": 970057511,
+        "size": 8160859,
+        "sha256": "1064d9939fb13d424bf9d48198a2064145b54a2eb66914e113670adfc276e59c"
       },
       {
         "platform": "windows",
-        "name": "Probelet-0.0.7-windows-x64.zip",
+        "name": "Probelet-0.0.9-windows-x64.zip",
         "path": "/downloads/files/Probelet-windows-x64.zip",
-        "id": 951189975,
-        "size": 7249759,
-        "sha256": "644913ce82e86b5cb9210e4241cf27ba84ef4d909b0f483739fa79b4a0a494ec"
+        "id": 970057508,
+        "size": 7374714,
+        "sha256": "108e4eff15956b5755941a6e99627f9fcf57f9fac34d50ba9b3ff01a2f6e1dab"
       }
     ],
-    "published": "2026-12-27"
+    "published": "2026-12-30",
+    "images": {
+      "probelet.png": "7a73cd92d3565213c422c1f37fb5d35f3ae13e27",
+      "probelet-disguise.png": "c4f53435c979cdb17837865d115b3f28eb978e09",
+      "panel.png": "c052d6dce1006f948cc55aa87a9646f1fa0ea7c1",
+      "kline.png": "d7a1d52915ffb886c9a83ae700517db3333da789",
+      "float.png": "c32d5e65d5f9ddcc8e49a45392eb361a5ae00cc3",
+      "alert.png": "da3d91b9a1561b19066b406390c5e1c720a08c24",
+      "holdings.png": "5fd2207efa7fbd7567445ae129362dbcee5d3ebb"
+    }
   }
 }

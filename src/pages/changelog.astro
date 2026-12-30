@@ -6,5 +6,5 @@ const changes=products.flatMap(p=>p.updates.map(r=>({...r,p}))).sort((a,b)=>b.da
 <Base title="产品更新" description="查看产品最近的正式版本与 GitHub 发布说明。">
 <div class="prose"><a href="/projects/">← 全部产品</a><h1>产品更新</h1>
 <p>按发布日期排列，每个项目最多列出五个正式版本。点击版本查看完整发布说明。</p>
-{changes.map(({p,day,title,version})=><a class="row" href={p.repo+'/releases/tag/'+encodeURIComponent(version)}><div><small>{day} · {p.name}</small><br/><b>{version}</b>{title&&title!==version&&<div>{title}</div>}</div><span>↗</span></a>)}
+{changes.map(({p,day,title,version,notes})=><a class="row" id={version===p.version?p.slug:undefined} href={p.repo+'/releases/tag/'+encodeURIComponent(version)}><div><small>{day} · {p.name}</small><br/><b>{version}</b>{title&&title!==version&&<div>{title}</div>}{notes&&<p>{notes}</p>}</div><span>↗</span></a>)}
 </div></Base>

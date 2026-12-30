@@ -15,7 +15,6 @@ const { all = false } = Astro.props;
       <div class="card-actions">
         {p.version&&<a class="release" href={p.download ?? p.repo+'/releases/tag/'+p.version}>{p.version}{p.download ? ' 下载 ↓' : ' ↗'}</a>}
         {all&&<p><a href={p.repo}>★ {p.stars} · GitHub</a>{p.article&&<> · <a href={'/blog/'+p.article+'/'}>相关手记 →</a></>}</p>}
-        {all && p.url && <a class="source" href={p.url}>原站 ↗</a>}
       </div>
     </article>
   )}

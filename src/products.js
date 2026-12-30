@@ -11,7 +11,7 @@ export const products = [
   {
     slug: "palmhelm",
     name: "Palmhelm",
-    platform: "macOS · iPhone",
+    platform: "macOS 15+ · Apple 芯片 · iPhone",
     image: palm,
     alt: "Mac 终端与 iPhone 上的同一条审批请求",
     summary:
@@ -24,7 +24,7 @@ export const products = [
       ],
       [
         "先从只读开始",
-        "新设备默认只读。打开一个正在运行的 Herdr 会话，确认手机能读到最新消息，再决定是否开放控制权限。",
+        "新设备默认只读。打开 Herdr 会话或 Rex 里的 Claude Code、Codex 会话，确认手机能读到最新消息，再决定是否开放控制权限。",
       ],
       [
         "按需处理审批",
@@ -41,7 +41,7 @@ export const products = [
   {
     slug: "nakama",
     name: "Nakama",
-    platform: "AI · CLI",
+    platform: "Herdr · Rex · Orca 预览版",
     image: nakama,
     alt: "Nakama 帆船插画",
     summary: "给多个编码助手分配角色，让实现、审查和结果验收各有负责人。",
@@ -97,7 +97,6 @@ export const products = [
   },
   {
     slug: "probelet",
-    hasOriginalSite: false,
     repoName: "leek-desktop",
     name: "Probelet",
     platform: "macOS · Windows",
@@ -159,7 +158,6 @@ export const products = [
     ...p,
     ...catalog[repoName],
     ...history[repoName],
-    url: p.hasOriginalSite === false ? null : url,
     download: catalog[repoName].files ? "/downloads/#" + p.slug : null,
     repo,
     domain: "https://" + p.slug + ".forsakesoul.cc/",

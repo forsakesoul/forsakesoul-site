@@ -25,13 +25,15 @@ def check_scripts(html,policy):
             raise ValueError('reader script missing from CSP: '+tag)
 
 def release_policy():
-    for path in ['/','/projects/','/blog/','/blog/palmhelm/','/docs/']:
+    for path in ['/','/projects/','/blog/','/blog/palmhelm/','/docs/','/projects/routecheck/']:
         conn=http.client.HTTPSConnection(ROOT,timeout=15)
         try:
             conn.request('GET',path)
             r=conn.getresponse()
             if r.status!=200:raise ValueError('cannot read edge CSP')
             policy=r.getheader('Content-Security-Policy','')
+            if path == '/projects/routecheck/' and ("media-src 'self'" not in policy or 'https://forsakesoul.cc/product-data.json' not in policy):
+                raise ValueError('Product media or catalog blocked')
             check_scripts(Path('dist'+path+'index.html').read_text(),policy)
         finally:conn.close()
 

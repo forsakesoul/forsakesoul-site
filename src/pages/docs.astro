@@ -17,7 +17,7 @@ const help = {
   {p.version&&<a class="release" href={p.download ?? p.repo+'/releases/tag/'+p.version}>{p.version}{p.download ? ' 下载 ↓' : ' ↗'}</a>}
   <details class="readme"><summary>README 目录</summary>
   {p.topics.map(topic=><a href={p.repo+'/blob/main/'+p.file+'#'+topic.toLowerCase().replaceAll(' ','-').replace(/[？、（）]/g,'')}>{topic} ↗</a>)}</details></div>
-  <div><details class="quick"><summary>快速上手</summary>
+  <div>{p.slug==='skills'&&<a class="row" href={p.domain+'#skills'}>搜索技能并复制安装命令 →</a>}<details class="quick"><summary>快速上手</summary>
   {p.stepsFromReadme.map(text=><p>{text}</p>)}
   <a href={p.repo+'/blob/main/'+p.file+'#'+p.quickStart}>在 README 中查看完整示例 ↗</a>
   </details>
