@@ -18,7 +18,7 @@ export function hasInstallers(repo) {
   return Object.hasOwn(packages, repo);
 }
 
-function targets(repo, tag) {
+export function targets(repo, tag) {
   if (!/^v[0-9][a-zA-Z0-9_.+-]{0,63}$/.test(tag)) throw Error('Invalid version for ' + repo);
   const version = tag.slice(1);
   return Object.entries(packages[repo]).map(([platform, pattern]) => {

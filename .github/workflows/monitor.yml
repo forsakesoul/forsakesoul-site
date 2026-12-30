@@ -2,6 +2,7 @@ name: Website health
 on:
   schedule:
     - cron: '5,20,35,50 * * * *'
+    - cron: '37 19 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,3 +19,14 @@ jobs:
           persist-credentials: false
       - name: Check public pages, certificates and redirects
         run: python3 ops/monitor.py
+
+      - uses: actions/setup-node@v5
+        if: always() && !cancelled()
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check download links and package integrity
+        if: always() && !cancelled()
+        run: node ops/check-downloads.mjs
+        env:
+          FULL_CHECK: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '37 19 * * *' }}

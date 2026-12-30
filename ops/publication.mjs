@@ -5,6 +5,10 @@ if(!/^[0-9a-f]{40}$/.test(sha))throw Error('Missing build revision');
 const catalog=createHash('sha256').update(readFileSync('src/catalog.json')).digest('hex');
 const current={sha,catalog};
 if(process.argv[2]==='stamp'){
+  current.syncedAt=new Date().toISOString();
+  current.installers=Object.fromEntries(Object.entries(JSON.parse(readFileSync('src/catalog.json')))
+    .filter(([,entry])=>entry.files)
+    .map(([repo,{version,files}])=>[repo,{version,files:files.map(({platform,path,size,sha256})=>({platform,path,size,sha256}))}]));
   writeFileSync('dist/build.json',JSON.stringify(current)+'\n');
 }else{
   let publish=true;

@@ -26,3 +26,5 @@
 构建需要可读取公开 Release 的 gh 登录态，CI 使用只读 GH_TOKEN。npm run sync 从四款应用的最新正式版选取 ops/downloads.mjs 列出的安装包，记录资产 ID、大小及 SHA-256。npm run build 在 Astro 清空并生成 dist 后下载到 dist/downloads/files/，每个平台使用不带版本号的固定路径，只保留当前版本。浏览器下载时沿用上游文件名。文件缺失、超出 50 MiB 或校验失败时停止发布，不替换线上版本。安装包不提交到 Git。产品站始终链接主站 /downloads/#产品标识，新版本无需重发产品站。
 
 Cloudflare 在主站 /downloads/files/ 上限制每 IP 每 10 秒 8 次请求，超限阻止 10 秒。仅允许 GET 和 HEAD，拒绝查询参数和带外站 Referer 的请求。允许无 Referer 的直链。安装包路径使用源站缓存有效期，浏览器绕过缓存，重新验证时不提供过期内容。下载页的响应头策略只匹配 /downloads/ 和 /downloads/index.html。修改 src/downloads.js 时同步维护该规则的 SHA-256，保留旧摘要至缓存过期。浏览器无法识别芯片时，用户仍可手动选择全部安装包。
+
+下载中心的版本、构建时间、大小和 SHA-256 随发布写入 /build.json。健康巡检核对下载页链接、校验值和首字节响应的总大小。每天北京时间 03:37 的计划及手动巡检完整下载核对 SHA-256。GitHub 可能延迟执行。
