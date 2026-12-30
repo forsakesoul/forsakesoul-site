@@ -1,6 +1,7 @@
 import {hasInstallers,installers} from './downloads.mjs';
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
+import './project-history.mjs';
 const catalog={};
 for(const [repo,file='README.zh-CN.md',quickStart='快速上手'] of [
   ['palmhelm'], ['nakama'], ['RouteCheck','README.md'], ['awesome-skills'],

@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import {posts} from '../data.js';
+---
+<Base title="近况" description="Forsakesoul 最近在做的产品和写下的开发手记。">
+<article class="prose"><a href="/about/">← 关于我</a><h1>最近在做什么</h1>
+<small>更新于 2026-12-30</small>
+<p>这段时间，我把精力放在离开电脑之后的工作体验上。用 Palmhelm 在手机上查看 Mac 上的任务，也在试着让多个 AI 助手分工，减少来回确认的次数。</p>
+<p>这个网站也是我的实验场。最近把评论搬到自己管理的服务器上，读者可以用 GitHub、Google 或 Apple 登录。文章里遇到不清楚的地方，欢迎直接留言。</p>
+<h2>最近写的文章</h2>
+{posts.slice(0,3).map(p=><a class="row" href={'/blog/'+p.slug+'/'}>{p.title}<span>→</span></a>)}
+<p><a href="/changelog/">产品更新</a> · <a href="/uses/">我用的工具</a></p></article></Base>

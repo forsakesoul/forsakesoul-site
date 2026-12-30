@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {appendFileSync,readFileSync,writeFileSync} from 'node:fs';
 const sha=process.env.GITHUB_SHA;
 if(!/^[0-9a-f]{40}$/.test(sha))throw Error('Missing build revision');
-const catalog=createHash('sha256').update(readFileSync('src/catalog.json')).digest('hex');
+const catalog=createHash('sha256').update(readFileSync('src/catalog.json')).update(readFileSync('src/history.json')).digest('hex');
 const current={sha,catalog};
 if(process.argv[2]==='stamp'){
   current.syncedAt=new Date().toISOString();

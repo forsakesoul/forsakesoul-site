@@ -1,5 +1,6 @@
 import probelet from "./media/probelet.png";
 import disguise from "./media/probelet-disguise.png";
+import history from './history.json';
 import catalog from "./catalog.json";
 import palm from "./media/palmhelm.jpg";
 import nakama from "./media/nakama.jpg";
@@ -157,6 +158,7 @@ export const products = [
   return {
     ...p,
     ...catalog[repoName],
+    ...history[repoName],
     url: p.hasOriginalSite === false ? null : url,
     download: catalog[repoName].files ? "/downloads/#" + p.slug : null,
     repo,

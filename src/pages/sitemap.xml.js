@@ -7,7 +7,7 @@ export function GET({ site }) {
     "/docs/",
     "/downloads/",
     "/blog/",
-    "/about/",
+    "/about/", "/now/", "/uses/", "/changelog/",
     "/privacy/",
     ...posts.map((p) => "/blog/" + p.slug + "/"),
   ];

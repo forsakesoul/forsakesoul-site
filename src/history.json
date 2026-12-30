@@ -1,0 +1,131 @@
+{
+  "palmhelm": {
+    "stars": 4,
+    "created": "2026-11-11",
+    "updates": [
+      {
+        "version": "v1.0-176",
+        "day": "2026-12-30",
+        "title": "Palmhelm for Mac 1.0 (176)"
+      },
+      {
+        "version": "bridge-0.3.28",
+        "day": "2026-12-30",
+        "title": "Palmhelm Bridge 0.3.28"
+      },
+      {
+        "version": "v1.0-175",
+        "day": "2026-12-17",
+        "title": "Palmhelm for Mac 1.0 (175)"
+      },
+      {
+        "version": "v1.0-174",
+        "day": "2026-12-16",
+        "title": "Palmhelm for Mac 1.0 (174)"
+      },
+      {
+        "version": "bridge-0.3.27",
+        "day": "2026-12-17",
+        "title": "Palmhelm Bridge 0.3.27"
+      }
+    ]
+  },
+  "nakama": {
+    "stars": 7,
+    "created": "2026-11-06",
+    "updates": [
+      {
+        "version": "v0.2.26",
+        "day": "2026-12-30",
+        "title": "Nakama v0.2.26"
+      },
+      {
+        "version": "v0.2.25",
+        "day": "2026-12-29",
+        "title": "Nakama v0.2.25"
+      },
+      {
+        "version": "v0.2.24",
+        "day": "2026-12-29",
+        "title": "Nakama v0.2.24"
+      },
+      {
+        "version": "v0.2.23",
+        "day": "2026-12-29",
+        "title": "Nakama v0.2.23"
+      },
+      {
+        "version": "v0.2.22",
+        "day": "2026-12-29",
+        "title": "Nakama v0.2.22"
+      }
+    ]
+  },
+  "RouteCheck": {
+    "stars": 0,
+    "created": "2026-12-12",
+    "updates": [
+      {
+        "version": "v2026.1230.2",
+        "day": "2026-12-30",
+        "title": "RouteCheck v2026.1230.2"
+      },
+      {
+        "version": "v2026.1230.1",
+        "day": "2026-12-30",
+        "title": "RouteCheck v2026.1230.1"
+      },
+      {
+        "version": "v2026.1229.3",
+        "day": "2026-12-29",
+        "title": "RouteCheck v2026.1229.3"
+      },
+      {
+        "version": "v2026.1229.2",
+        "day": "2026-12-29",
+        "title": "RouteCheck v2026.1229.2"
+      },
+      {
+        "version": "v2026.1229.1",
+        "day": "2026-12-29",
+        "title": "RouteCheck v2026.1229.1"
+      }
+    ]
+  },
+  "awesome-skills": {
+    "stars": 0,
+    "created": "2026-05-26",
+    "updates": []
+  },
+  "leek-desktop": {
+    "stars": 0,
+    "created": "2026-12-25",
+    "updates": [
+      {
+        "version": "v0.0.9",
+        "day": "2026-12-30",
+        "title": "0.0.9"
+      },
+      {
+        "version": "v0.0.8",
+        "day": "2026-12-30",
+        "title": "0.0.8"
+      },
+      {
+        "version": "v0.0.7",
+        "day": "2026-12-27",
+        "title": "0.0.7"
+      },
+      {
+        "version": "v0.0.6",
+        "day": "2026-12-26",
+        "title": "0.0.6"
+      },
+      {
+        "version": "v0.0.5",
+        "day": "2026-12-26",
+        "title": "0.0.5"
+      }
+    ]
+  }
+}

@@ -5,18 +5,18 @@ import Discussion from '../../Discussion.astro';
 import Base from '../../layouts/Base.astro';
 import {posts} from '../../data.js';
 import {products} from '../../products.js';
-import {getImage} from 'astro:assets';
+
 export function getStaticPaths(){return posts.map(post=>({params:{slug:post.slug},props:{post}}))}
 const {title,date,tag,Content,description,getHeadings,slug,minutes,updated,cover}=Astro.props.post;
 const canonical=new URL(Astro.url.pathname,Astro.site).href;
 const code=qr(0,'M');code.addData(canonical);code.make();
 const headings=getHeadings().filter(h=>h.depth===2);
 const product=products.find(p=>p.article===slug);
-const share=product && await getImage({src:product.image,width:1200,height:630,format:"jpg",fit:"cover"});
+const share='/social/'+slug+'.jpg';
 const pairs={palmhelm:'routecheck',routecheck:'palmhelm',nakama:'skills',skills:'nakama'};
 const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[slug]||b.tag===tag)-Number(a.slug===pairs[slug]||a.tag===tag)).slice(0,2);
 ---
-<Base date={date} title={title} description={description} image={share?.src}>
+<Base date={date} title={title} description={description} image={share}>
 <progress hidden id="reading" aria-label="阅读进度" max="1" value="0"></progress>
 <article class="prose">
 <ReadingSize><a class="back" href="/blog/">← 全部文章</a></ReadingSize>
