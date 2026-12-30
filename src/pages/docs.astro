@@ -5,7 +5,7 @@ import {products} from '../products.js';
 <Base title="文档" description="查阅设备配对、编码助手协作、网络线路诊断、Probelet 看盘和技能安装指南。"><h1>文档</h1>
 {products.map(p=><section class="manual" id={p.slug}>
   <div><h2><a href={p.domain}>{p.name} →</a></h2>
-  {p.version&&<a class="release" href={p.repo+'/releases/tag/'+p.version}>{p.version} ↗</a>}
+  {p.version&&<a class="release" href={p.download ?? p.repo+'/releases/tag/'+p.version}>{p.version}{p.download ? ' 下载 ↓' : ' ↗'}</a>}
   <details class="readme"><summary>README 目录</summary>
   {p.topics.map(topic=><a href={p.repo+'/blob/main/'+p.file+'#'+topic.toLowerCase().replaceAll(' ','-').replace(/[？、（）]/g,'')}>{topic} ↗</a>)}</details></div>
   <div><details class="quick"><summary>快速上手</summary>

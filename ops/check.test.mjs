@@ -1,3 +1,4 @@
+import { installers, verify } from './downloads.mjs';
 import {createHash} from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +11,7 @@ const pages = readdirSync("dist", { recursive: true }).filter((f) =>
 const read = (name) => readFileSync(join("dist", name), "utf8");
 const site = "https://forsakesoul.cc";
 test("Public pages and local references", () => {
-  for (const dir of ["", "projects/", "docs/", "blog/", "about/"])
+  for (const dir of ["", "downloads/", "projects/", "docs/", "blog/", "about/"])
     assert(pages.includes(dir + "index.html"));
   for (const file of pages) {
     const html = read(file);
@@ -97,8 +98,13 @@ test("Product sites keep assets local and send navigation to the main site", asy
     );
     assert.equal(readFileSync(join(path, "CNAME"), "utf8").trim(), domain);
     assert(home.includes('href="https://' + domain + '/"'));
+    if (slug !== "skills") {
+      assert(page.includes('href="' + site + '/downloads/#' + slug + '"'), slug);
+      for (const file of ['projects/index.html','index.html','docs/index.html'])
+        assert(read(file).includes('href="/downloads/#' + slug + '"'), file);
+    }
     if (slug === "probelet") {
-      assert(page.includes('href="https://github.com/forsakesoul/leek-desktop/releases/latest"'));
+      assert(!page.includes('leek-desktop/releases/'));
       assert(read("index.html").includes('href="https://' + domain + '/"'));
       assert(read("docs/index.html").includes('leek-desktop/blob/main/README.md#第一次使用'));
       assert(!read("docs/index.html").includes('/blog/undefined/'));
@@ -121,19 +127,20 @@ test("Published HTML uses the static resource policy before loading assets", () 
     "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
     const html = read(file);
-    const js=readFileSync('src/reader.js','utf8');
+    const downloads=file==='downloads/index.html';
+    const js=readFileSync(downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
-    const blog=file.startsWith('blog/');
-    const expected=blog?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy;
+    const scripted=downloads||file.startsWith('blog/');
+    const expected=scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy;
     const reader='<script>'+js+'</script>';
-    if(blog)assert(html.includes(reader),file);
+    if(scripted)assert(html.includes(reader),file);
     const meta =
       '<meta http-equiv="Content-Security-Policy" content="' + expected + '">';
     assert(html.includes(meta), file);
     assert(html.includes('<meta name="referrer" content="no-referrer">'), file);
     assert(html.indexOf(meta) < html.indexOf("<link "), file);
     assert.doesNotMatch(
-      (blog?html.replace(reader,""):html).replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
+      (scripted?html.replace(reader,""):html).replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
       /<(?:script|style|iframe|form|base|object|embed)\b|\s(?:style|on\w+)\s*=/i,
       file,
     );
@@ -176,6 +183,36 @@ test('Search, heading links, reading progress, release metadata and sharing',()=
   for(const item of Object.values(JSON.parse(readFileSync('src/catalog.json')))){
     assert(item.topics.length>0 && item.stepsFromReadme.length>0);
     assert(read("docs/index.html").includes(item.stepsFromReadme[0].slice(0,8)));
-    if(item.version)assert(read('docs/index.html').includes('/releases/tag/'+item.version));
+    if(item.version)assert(read('docs/index.html').includes(item.version));
   }
+});
+
+test('Only the current verified installers are published on the main site', () => {
+  const catalog = JSON.parse(readFileSync('src/catalog.json'));
+  const html = read('downloads/index.html');
+  const paths = [];
+  for (const [repo, count] of Object.entries({palmhelm:1, RouteCheck:2, nakama:2, 'leek-desktop':3})) {
+    const {version, files} = catalog[repo];
+    assert.equal(files.length, count);
+    assert(html.includes(version));
+    for (const file of files) {
+      assert(file.path.startsWith('/downloads/files/' + version.slice(1) + '/'));
+      assert(html.includes('href="' + file.path + '"'));
+      assert(html.includes(file.sha256));
+      verify(file, readFileSync(join('dist', file.path)));
+      paths.push(file.path);
+    }
+  }
+  const served = readdirSync('dist/downloads/files', {recursive:true, withFileTypes:true})
+    .filter(d=>d.isFile()).map(d=>join(d.parentPath,d.name).slice(4));
+  assert.deepEqual(served.sort(),paths.sort());
+  assert.equal((html.match(/ download="/g)||[]).length,8);
+  assert(!html.includes('/releases/'));
+});
+
+test('Reject missing, prerelease or corrupted installers', () => {
+  const release = {tag_name:'v1.0',assets:[]};
+  assert.throws(()=>installers('palmhelm',release),/missing installer/);
+  assert.throws(()=>installers('palmhelm',{...release,prerelease:true}),/stable version/);
+  assert.throws(()=>verify({size:1,sha256:'0'.repeat(64)},Buffer.from('a')),/verification failed/);
 });

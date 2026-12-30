@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { products } from '../products.js';
+const labels = { mac: 'macOS', arm: 'Mac · 苹果芯片', intel: 'Mac · Intel', windows: 'Windows · x64' };
+const notes = {
+  palmhelm: '打开 DMG，将应用拖进“应用程序”。iPhone 版目前仅在美区 App Store 提供。',
+  routecheck: '按 Mac 芯片选择 DMG，打开后将应用拖进“应用程序”。',
+  nakama: '先安装 Herdr，再解压下载的文件。在终端输入 herdr plugin link，留一个空格，拖入解压后的目录，再加上空格和 --enabled 后回车。',
+  probelet: 'Mac 请将 Pulse.app 拖进“应用程序”。Windows 请先解压，再运行 Pulse.exe。',
+};
+---
+<Base title="下载中心" description="直接下载 Palmhelm、Nakama、RouteCheck 和 Probelet 最新正式版，查看安装说明和 SHA-256 校验值。">
+  <h1>下载中心</h1>
+  <p>这里提供最新正式版，无需登录。Mac 用户可在苹果菜单的“关于本机”中查看芯片型号。</p>
+  {products.filter(p=>p.files).map(p=>
+    <section class="manual download" id={p.slug}>
+      <div>
+        <h2><a href={p.domain}>{p.name} →</a></h2>
+        <small>{p.version}</small>
+        <p>{p.summary}</p>
+      </div>
+      <div>
+        <div class="installers">
+          {p.files.map(f=><div data-platform={f.platform}>
+            <a class="row" href={f.path} download={f.name}>
+              <b>{labels[f.platform]} <small></small></b>
+              <span>{(f.size / 1048576).toFixed(1)} MiB</span>
+              <strong>下载 ↓</strong>
+            </a>
+            <details><summary>SHA-256 校验值</summary><code>{f.sha256}</code></details>
+          </div>)}
+        </div>
+        <p>{notes[p.slug]}</p>
+        {p.slug==='palmhelm' && <a class="source" href="https://apps.apple.com/us/app/palmhelm/id6833474015">前往美区 App Store ↗</a>}
+      </div>
+    </section>)}
+</Base>

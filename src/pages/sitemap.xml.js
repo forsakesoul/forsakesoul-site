@@ -5,6 +5,7 @@ export function GET({ site }) {
     "/",
     "/projects/",
     "/docs/",
+    "/downloads/",
     "/blog/",
     "/about/",
     ...posts.map((p) => "/blog/" + p.slug + "/"),

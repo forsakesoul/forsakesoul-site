@@ -96,6 +96,7 @@ export const products = [
   },
   {
     slug: "probelet",
+    hasOriginalSite: false,
     repoName: "leek-desktop",
     name: "Probelet",
     platform: "macOS · Windows",
@@ -114,7 +115,6 @@ export const products = [
       heading: "一键伪装成服务监控",
       text: "按 ⌃⌥M（Windows 用 Ctrl+Alt+M），名称换成别名，价格显示为毫秒，持仓随之隐藏。在 Mac 上按住 ⌥ 可以临时查看真实行情。",
     },
-    download: true,
     links: [
       ["安装说明", "README.md#安装"],
       ["第一次使用", "README.md#第一次使用"],
@@ -157,7 +157,8 @@ export const products = [
   return {
     ...p,
     ...catalog[repoName],
-    url: p.download ? repo + "/releases/latest" : url,
+    url: p.hasOriginalSite === false ? null : url,
+    download: catalog[repoName].files ? "/downloads/#" + p.slug : null,
     repo,
     domain: "https://" + p.slug + ".forsakesoul.cc/",
     guides: p.links.map(([label, file]) => ({

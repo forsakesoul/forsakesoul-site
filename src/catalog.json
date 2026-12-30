@@ -21,7 +21,17 @@
       "6. 要发消息或审批，在「配对新设备」窗口的设备表里把这台手机从「只读」改为「可控」。",
       "7. 要在手机上审批，还需在「设置 › 引擎 › 审批钩子」打开对应 agent 的开关。Codex 另外要在里面运行 /hooks 信任 Palmhelm 的钩子。"
     ],
-    "version": "v1.0-175"
+    "version": "v1.0-175",
+    "files": [
+      {
+        "platform": "mac",
+        "name": "Palmhelm.dmg",
+        "path": "/downloads/files/1.0-175/Palmhelm.dmg",
+        "id": 895337575,
+        "size": 20222572,
+        "sha256": "2217a0161d2b46b1d4fe6c76f714b307ecfb825a0ee36ae575ae1552d9f78179"
+      }
+    ]
   },
   "nakama": {
     "file": "README.zh-CN.md",
@@ -45,7 +55,25 @@
       "3. 交代任务。 在 Owner 的 pane 里说清需求和验收条件。Owner 把任务分给 Worker，收到结果后验收，需要时请 Advisor 审查。",
       "pane 标签上会显示成员编号，例如 O1、W1、A1。替换成员时用这个编号指定人选。要查看编组状态，执行 herdr plugin action invoke status --plugin forsakesoul.nakama。"
     ],
-    "version": "v0.2.23"
+    "version": "v0.2.25",
+    "files": [
+      {
+        "platform": "arm",
+        "name": "nakama-darwin-arm64.tar.gz",
+        "path": "/downloads/files/0.2.25/nakama-darwin-arm64.tar.gz",
+        "id": 967167197,
+        "size": 3998854,
+        "sha256": "d56332a2afd9676fb8b527d32cad74307e1fa4c273ba77badfc96bf8d98d3e63"
+      },
+      {
+        "platform": "intel",
+        "name": "nakama-darwin-amd64.tar.gz",
+        "path": "/downloads/files/0.2.25/nakama-darwin-amd64.tar.gz",
+        "id": 967167180,
+        "size": 4483762,
+        "sha256": "22af8702562783191e4d27c4432f12166fe6cbf92762df2f6d6b79b89705e2bf"
+      }
+    ]
   },
   "RouteCheck": {
     "file": "README.md",
@@ -64,7 +92,25 @@
       "3. 展开 基础检查 看出口地区和 IP。若只有耗时未通过，先比较实测值和自定义上限。",
       "全部通过后，可在两分钟内点 应用到副本，确认复查后保存到本机。"
     ],
-    "version": "v2026.1229.3"
+    "version": "v2026.1229.3",
+    "files": [
+      {
+        "platform": "arm",
+        "name": "RouteCheck-arm64.dmg",
+        "path": "/downloads/files/2026.1229.3/RouteCheck-arm64.dmg",
+        "id": 963742711,
+        "size": 7454642,
+        "sha256": "7d2e88b208028b34fbc520914b82493d3d419f733853e3acf7440ff40e83164a"
+      },
+      {
+        "platform": "intel",
+        "name": "RouteCheck-amd64.dmg",
+        "path": "/downloads/files/2026.1229.3/RouteCheck-amd64.dmg",
+        "id": 963742703,
+        "size": 8112296,
+        "sha256": "f8549b3678f21e325dbddc980c60c3812d14ebcc8b70c27cbf9291e66905fb4f"
+      }
+    ]
   },
   "awesome-skills": {
     "file": "README.zh-CN.md",
@@ -107,6 +153,32 @@
       "3. 关掉主窗口，之后从菜单栏（Windows 是托盘）图标进入。",
       "第一次提醒触发时，系统会询问是否允许通知。"
     ],
-    "version": "v0.0.7"
+    "version": "v0.0.7",
+    "files": [
+      {
+        "platform": "arm",
+        "name": "Probelet-0.0.7-macos-apple-silicon.dmg",
+        "path": "/downloads/files/0.0.7/Probelet-0.0.7-macos-apple-silicon.dmg",
+        "id": 951190167,
+        "size": 7106955,
+        "sha256": "3dba2ec042aca3f176fd718a24d7e2af5991e20545a6ffc9ff52ad4fa7eace1e"
+      },
+      {
+        "platform": "intel",
+        "name": "Probelet-0.0.7-macos-intel.dmg",
+        "path": "/downloads/files/0.0.7/Probelet-0.0.7-macos-intel.dmg",
+        "id": 951189978,
+        "size": 8026735,
+        "sha256": "a37a0d31af0f366f977eeab254ed9d26d548339a322d8eb706cbccc48e620297"
+      },
+      {
+        "platform": "windows",
+        "name": "Probelet-0.0.7-windows-x64.zip",
+        "path": "/downloads/files/0.0.7/Probelet-0.0.7-windows-x64.zip",
+        "id": 951189975,
+        "size": 7249759,
+        "sha256": "644913ce82e86b5cb9210e4241cf27ba84ef4d909b0f483739fa79b4a0a494ec"
+      }
+    ]
   }
 }

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node ops/preflight.mjs && astro build",
+    "build": "node ops/preflight.mjs && astro build && node ops/downloads.mjs",
     "sync": "node ops/sync.mjs",
     "preview": "astro preview",
     "test": "node --test ops/check.test.mjs"
