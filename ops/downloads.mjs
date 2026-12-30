@@ -23,7 +23,9 @@ function targets(repo, tag) {
   const version = tag.slice(1);
   return Object.entries(packages[repo]).map(([platform, pattern]) => {
     const name = pattern.replace('{version}', version);
-    return { platform, name, path: '/downloads/files/' + version + '/' + name };
+    // Keep bookmarks stable while preserving the upstream filename on download.
+    const path = '/downloads/files/' + pattern.replace('-{version}', '');
+    return { platform, name, path };
   });
 }
 

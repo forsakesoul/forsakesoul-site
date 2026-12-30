@@ -26,7 +26,7 @@
       {
         "platform": "mac",
         "name": "Palmhelm.dmg",
-        "path": "/downloads/files/1.0-175/Palmhelm.dmg",
+        "path": "/downloads/files/Palmhelm.dmg",
         "id": 895337575,
         "size": 20222572,
         "sha256": "2217a0161d2b46b1d4fe6c76f714b307ecfb825a0ee36ae575ae1552d9f78179"
@@ -60,7 +60,7 @@
       {
         "platform": "arm",
         "name": "nakama-darwin-arm64.tar.gz",
-        "path": "/downloads/files/0.2.25/nakama-darwin-arm64.tar.gz",
+        "path": "/downloads/files/nakama-darwin-arm64.tar.gz",
         "id": 967167197,
         "size": 3998854,
         "sha256": "d56332a2afd9676fb8b527d32cad74307e1fa4c273ba77badfc96bf8d98d3e63"
@@ -68,7 +68,7 @@
       {
         "platform": "intel",
         "name": "nakama-darwin-amd64.tar.gz",
-        "path": "/downloads/files/0.2.25/nakama-darwin-amd64.tar.gz",
+        "path": "/downloads/files/nakama-darwin-amd64.tar.gz",
         "id": 967167180,
         "size": 4483762,
         "sha256": "22af8702562783191e4d27c4432f12166fe6cbf92762df2f6d6b79b89705e2bf"
@@ -97,7 +97,7 @@
       {
         "platform": "arm",
         "name": "RouteCheck-arm64.dmg",
-        "path": "/downloads/files/2026.1229.3/RouteCheck-arm64.dmg",
+        "path": "/downloads/files/RouteCheck-arm64.dmg",
         "id": 963742711,
         "size": 7454642,
         "sha256": "7d2e88b208028b34fbc520914b82493d3d419f733853e3acf7440ff40e83164a"
@@ -105,7 +105,7 @@
       {
         "platform": "intel",
         "name": "RouteCheck-amd64.dmg",
-        "path": "/downloads/files/2026.1229.3/RouteCheck-amd64.dmg",
+        "path": "/downloads/files/RouteCheck-amd64.dmg",
         "id": 963742703,
         "size": 8112296,
         "sha256": "f8549b3678f21e325dbddc980c60c3812d14ebcc8b70c27cbf9291e66905fb4f"
@@ -158,7 +158,7 @@
       {
         "platform": "arm",
         "name": "Probelet-0.0.7-macos-apple-silicon.dmg",
-        "path": "/downloads/files/0.0.7/Probelet-0.0.7-macos-apple-silicon.dmg",
+        "path": "/downloads/files/Probelet-macos-apple-silicon.dmg",
         "id": 951190167,
         "size": 7106955,
         "sha256": "3dba2ec042aca3f176fd718a24d7e2af5991e20545a6ffc9ff52ad4fa7eace1e"
@@ -166,7 +166,7 @@
       {
         "platform": "intel",
         "name": "Probelet-0.0.7-macos-intel.dmg",
-        "path": "/downloads/files/0.0.7/Probelet-0.0.7-macos-intel.dmg",
+        "path": "/downloads/files/Probelet-macos-intel.dmg",
         "id": 951189978,
         "size": 8026735,
         "sha256": "a37a0d31af0f366f977eeab254ed9d26d548339a322d8eb706cbccc48e620297"
@@ -174,7 +174,7 @@
       {
         "platform": "windows",
         "name": "Probelet-0.0.7-windows-x64.zip",
-        "path": "/downloads/files/0.0.7/Probelet-0.0.7-windows-x64.zip",
+        "path": "/downloads/files/Probelet-windows-x64.zip",
         "id": 951189975,
         "size": 7249759,
         "sha256": "644913ce82e86b5cb9210e4241cf27ba84ef4d909b0f483739fa79b4a0a494ec"

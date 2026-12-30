@@ -196,7 +196,9 @@ test('Only the current verified installers are published on the main site', () =
     assert.equal(files.length, count);
     assert(html.includes(version));
     for (const file of files) {
-      assert(file.path.startsWith('/downloads/files/' + version.slice(1) + '/'));
+      assert(file.path.startsWith('/downloads/files/'));
+      assert(!file.path.includes(version.slice(1)));
+      assert(html.includes('download="' + file.name + '"'));
       assert(html.includes('href="' + file.path + '"'));
       assert(html.includes(file.sha256));
       verify(file, readFileSync(join('dist', file.path)));
@@ -215,4 +217,18 @@ test('Reject missing, prerelease or corrupted installers', () => {
   assert.throws(()=>installers('palmhelm',release),/missing installer/);
   assert.throws(()=>installers('palmhelm',{...release,prerelease:true}),/stable version/);
   assert.throws(()=>verify({size:1,sha256:'0'.repeat(64)},Buffer.from('a')),/verification failed/);
+});
+
+test('Installer bookmarks survive a new stable release', () => {
+  const catalog = JSON.parse(readFileSync('src/catalog.json'));
+  for (const [repo, {version, files}] of Object.entries(catalog)) {
+    if (!files) continue;
+    const assets = files.map(f => ({
+      name:f.name.replace(version.slice(1),'99.0.1'), id:f.id+1, size:f.size,
+      state:'uploaded', digest:'sha256:' + f.sha256,
+    }));
+    const next = installers(repo, {tag_name:'v99.0.1',assets});
+    assert.deepEqual(next.map(f=>f.path),files.map(f=>f.path));
+    assert.deepEqual(next.map(f=>f.id),assets.map(a=>a.id));
+  }
 });

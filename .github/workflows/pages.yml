@@ -2,7 +2,7 @@ name: Publish static site
 on:
   workflow_dispatch:
   schedule:
-    - cron: '43 3 * * *'
+    - cron: '13,43 * * * *'
 permissions:
   contents: read
 concurrency:
