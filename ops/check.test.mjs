@@ -19,7 +19,7 @@ test("Public pages and local references", () => {
     const canonical = product
       ? "https://" + product[1] + ".forsakesoul.cc/"
       : site + "/" + file.replace(/index.html$/, "");
-    if (file === "404.html" || file === "auth/callback/index.html") {
+    if (file === "404.html") {
       assert(html.includes('name="robots" content="noindex"'));
       continue;
     }
@@ -134,18 +134,20 @@ test("Published HTML uses the static resource policy before loading assets", () 
   const policy =
     "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
-    const html = read(file);
+    let html = read(file);
+    const article=file.match(/^blog\/([a-z0-9-]+)\/index\.html$/);
+    if(article){
+      const frame='<iframe src="https://comments.forsakesoul.cc/thread/'+article[1]+'" title="阅读和发表评论" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-forms allow-same-origin allow-top-navigation-by-user-activation"';
+      assert(html.includes(frame),file);
+      html=html.replace(frame,'');
+    }
     const downloads=file==='downloads/index.html';
     const js=readFileSync(downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
     const scripted=downloads||file.startsWith('blog/');
     assert(html.includes('<script>'+common+'</script>'));
     let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' ");
-    const discussion=file==='auth/callback/index.html'||/^blog\/[^/]+\/index\.html$/.test(file);
-    const comments=readFileSync('src/comments.js','utf8');
-    const inline='<script>'+comments+'</script>';
-    assert.equal(html.includes(inline),discussion,file);
-    if(discussion)expected=expected.replace('script-src ',"script-src 'sha256-"+createHash('sha256').update(comments).digest('base64')+"' ")+" https://wrtjirryskfyunscsjsh.supabase.co";
+    if(article)expected+='; frame-src https://comments.forsakesoul.cc';
     const reader='<script>'+js+'</script>';
     if(scripted)assert(html.includes(reader),file);
     const meta =
@@ -154,7 +156,7 @@ test("Published HTML uses the static resource policy before loading assets", () 
     assert(html.includes('<meta name="referrer" content="no-referrer">'), file);
     assert(html.indexOf(meta) < html.indexOf("<link "), file);
     assert.doesNotMatch(
-      (scripted?html.replace(reader,""):html).replace(inline,"").replace('<script>'+common+'</script>', '').replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
+      (scripted?html.replace(reader,""):html).replace('<script>'+common+'</script>', '').replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""),
       /<(?:script|style|iframe|form|base|object|embed)\b|\s(?:style|on\w+)\s*=/i,
       file,
     );
@@ -178,7 +180,7 @@ print(json.dumps([x.text for x in ET.parse('dist/sitemap.xml').findall('.//{*}lo
   const expected = pages
     .filter(
       (f) =>
-        (f !== "404.html" && f !== "auth/callback/index.html" && !f.startsWith("projects/")) ||
+        (f !== "404.html" && !f.startsWith("projects/")) ||
         f === "projects/index.html",
     )
     .map((f) => site + "/" + f.replace(/index.html$/, ""));
