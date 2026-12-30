@@ -1,4 +1,5 @@
 ---
+import qr from 'qrcode-generator';
 import ReadingSize from '../../ReadingSize.astro';
 import Discussion from '../../Discussion.astro';
 import Base from '../../layouts/Base.astro';
@@ -7,6 +8,8 @@ import {products} from '../../products.js';
 import {getImage} from 'astro:assets';
 export function getStaticPaths(){return posts.map(post=>({params:{slug:post.slug},props:{post}}))}
 const {title,date,tag,Content,description,getHeadings,slug,minutes,updated,cover}=Astro.props.post;
+const canonical=new URL(Astro.url.pathname,Astro.site).href;
+const code=qr(0,'M');code.addData(canonical);code.make();
 const headings=getHeadings().filter(h=>h.depth===2);
 const product=products.find(p=>p.article===slug);
 const share=product && await getImage({src:product.image,width:1200,height:630,format:"jpg",fit:"cover"});
@@ -21,6 +24,11 @@ const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[s
 {headings.length>0&&<details class:list={["contents",{extended:headings.length>=5}]}><summary>文章目录</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
 {cover&&<img class="lead" src={cover} alt={title} />}
 <Content/>
+<div class="share">
+<button class="copy-url" data-copy-url>复制链接</button>
+<a target="_blank" rel="noopener noreferrer" href={'https://twitter.com/intent/tweet?'+new URLSearchParams({text:title,url:canonical})}>分享到 X ↗</a>
+<details><summary>微信扫码</summary><div aria-label="微信扫描文章二维码" set:html={code.createSvgTag(5,20)}/></details>
+</div>
 </article>
 <Discussion slug={slug}/>
 <aside class="more">{product&&<p><a href={product.domain}>{product.name} ↗</a> · <a href={'/docs/#'+product.slug}>使用文档 →</a></p>}

@@ -693,3 +693,6 @@ main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
  .prose .contents{padding:10px 12px}
  .prose .copy-section{padding:5px 8px}
 }
+.share{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:18px;margin-top:30px;font-size:14px}
+.share summary{color:var(--compass);cursor:pointer}
+.share svg{display:block;margin-top:10px;max-width:100%}
