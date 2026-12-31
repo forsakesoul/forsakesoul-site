@@ -10,7 +10,7 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 ---
 <Base title="博客" description="阅读 Mac 工具、网络诊断、AI 协作和独立开发的实践笔记。">
 <section class="journal">
-<div class="intro"><div><h1>开发手记</h1><p>我是 Forsakesoul。在这里分享做 Mac 和 iPhone 应用时遇到的问题，以及我怎样解决它们。</p></div><a href="/notes/">开发碎片与幕后 →</a><a href="/rss.xml">订阅 RSS ↗</a></div>
+<div class="intro"><div><h1>开发手记</h1><p>我是 Forsakesoul。在这里分享做 Mac 和 iPhone 应用时遇到的问题，以及我怎样解决它们。</p></div><div class="shortcuts"><a href="/notes/">开发碎片与幕后 →</a><a href="https://comments.forsakesoul.cc/me">我的互动 →</a><a href="/rss.xml">订阅 RSS ↗</a></div></div>
 <section class="find" hidden>
 <input type="search" id="query" aria-label="搜索文章标题、分类和正文" placeholder="搜索标题、分类或正文" autocomplete="off" />
 <select id="year" aria-label="按年份归档"><option value="">全部年份</option>{years.map(y=><option value={y}>{y} 年</option>)}</select>
@@ -33,6 +33,9 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 .intro h1{margin:0;font-size:clamp(28px,4vw,38px)}
 .intro p,.entry p,.spot p{color:var(--muted);margin:6px 0;line-height:1.75}
 .intro a,.spot b,.spot small{color:var(--compass);white-space:nowrap}
+.shortcuts{display:flex;flex-direction:column;flex:none}
+.shortcuts a{display:inline-flex;align-items:center;min-height:44px}
+.shortcuts a:active{transform:translateY(1px);opacity:.7}
 .spot,.archive,.intro{padding:clamp(18px,3vw,32px);border:1px solid var(--rule);background:var(--sheet);border-radius:20px;margin-bottom:18px}
 .spot{color:var(--ink);text-decoration:none}.spot h2{font-size:clamp(21px,3vw,28px);line-height:1.45;margin:10px 0}
 .spot b{display:block;margin-top:18px;font-size:14px}
@@ -47,5 +50,5 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 @media (hover:hover) {
   #topics button[aria-pressed=false]:hover {background:var(--tint);border-color:var(--compass);color:var(--compass)}
 }
-@media(max-width:640px){.intro,.spot{align-items:flex-start;flex-direction:column;gap:8px}.spot img{width:100%;max-height:165px}.entry{gap:10px}.entry h3{font-size:17px}.spot small{white-space:normal}}
+@media(max-width:640px){.intro,.spot{align-items:flex-start;flex-direction:column;gap:8px}.shortcuts{flex-flow:row wrap;column-gap:20px}.spot img{width:100%;max-height:165px}.entry{gap:10px}.entry h3{font-size:17px}.spot small{white-space:normal}}
 </style>

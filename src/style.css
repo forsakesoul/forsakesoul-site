@@ -747,6 +747,14 @@ main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
 .handbook,.trial,.bench,.change{overflow-wrap:anywhere;min-width:0}
 .handbook table{display:block;overflow:auto;border-collapse:collapse}
 .handbook :is(th,td){padding:10px;border:1px solid var(--rule);min-width:7em}
+/* The copy button is the header of its code block; long commands wrap but copy unchanged. */
+.handbook .copy-code{
+  width:100%;min-height:44px;margin:1em 0 0;padding:8px 16px;text-align:right;
+  color:#f2ead8;background:#18263b;border:1px solid #64748b;border-bottom:0;border-radius:12px 12px 0 0
+}
+.handbook .copy-code:active{background:#2b3d59}
+.handbook .copy-code:focus-visible{outline-color:#ff9685;outline-offset:-4px}
+.handbook .copy-code+pre{margin-top:0;border-radius:0 0 12px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .handbook img{max-width:100%;height:auto;max-height:440px;object-fit:contain}
 .change{padding:16px 20px;margin-block:10px;scroll-margin-top:135px}
 .change summary{cursor:pointer}

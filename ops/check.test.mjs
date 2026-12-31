@@ -486,3 +486,53 @@ test('Release filters follow the address and yield to version links',()=>{
     assert.equal(page.replaced.length,0);
   }
 });
+
+test('Guides turn README wrappers into Markdown and keep code verbatim',async()=>{
+  const {default:MarkdownIt}=await import('markdown-it');
+  // Vite supplies the image map in a build; everything else runs as shipped.
+  const source=readFileSync('src/manual.js','utf8').replace(/^import .*$/m,'')
+    .replace(/import\.meta\.glob\(.*\)/,"({'./media/local.png':{src:'/_astro/local.png'}})").replaceAll('export ','');
+  const renderManual=new Function('MarkdownIt',source+';return renderManual')(MarkdownIt);
+  const product={repo:'https://github.com/forsakesoul/demo',download:'/downloads/#demo',documents:[
+    {file:'README.md',url:'/docs/demo/'},{file:'docs/guide.md',url:'/docs/demo/guide/'}]};
+  const render=md=>renderManual(product,{file:'README.md',md});
+  const code='# comment\n<a href="x"><kbd>k</kbd></a> <team>\n<img src="https://x.test/a.png">\nhttps://github.com/user-attachments/assets/abc\n';
+  const verbatim=MarkdownIt().utils.escapeHtml(code);
+  for(const block of ['```sh\n'+code+'```','~~~\n'+code+'~~~','- item\n\n  ```\n'+code.replace(/^(?=.)/gm,'  ')+'  ```'])
+    assert(render('text `a\n\n'+block+'\n\n`b').html.includes(verbatim),block);
+  assert(render('para\n\n'+code.replace(/^(?=.)/gm,'    ')).html.includes(verbatim));
+  assert(render('``<kbd>`</kbd>`` <kbd>K</kbd>').html.includes('<code>&lt;kbd&gt;`&lt;/kbd&gt;</code> K'));
+  const page=render(`<p align="center">
+    <a href="https://ci.test"><img src="https://badge.test/a.svg" alt="CI" /></a>
+      <a href='docs/guide.md#a'><kbd><img src="//icon.test/i.png"> Guide</kbd></a>
+</p>
+<h3><a href="#x"><ins>Install</ins></a></h3>
+
+<a href="docs/guide.md"><img src="docs/local.png" alt="a > [b]" width="9"></a> <a name="old"></a>
+
+[![License](https://badge.test/b.svg)](LICENSE) <a href="javascript:alert(1)">bad</a> <a href="data:text/html,x">data</a> <unknown>
+
+https://github.com/user-attachments/assets/abc-1
+
+## Real`);
+  assert.deepEqual(page.sections.map(x=>x.title),['Real']);
+  assert.doesNotMatch(page.html,/<pre>|badge\.test|icon\.test|javascript:|data:text|<a [^>]*>\s*<\/a>|name="old"/);
+  assert.deepEqual([...page.html.matchAll(/<a href="([^"]*)">(.*?)<\/a>/g)].map(x=>[x[1],x[2].replace(/<img .*alt="([^"]*)">/,'IMG $1')]),[
+    ['/docs/demo/guide/#a','Guide'],['/docs/demo/#x','Install'],['/docs/demo/guide/','IMG a &gt; (b)'],
+    ['https://github.com/user-attachments/assets/abc-1','在 GitHub 观看演示视频 ↗']]);
+  assert(page.html.includes('&lt;unknown&gt;'));
+  assert.doesNotMatch(page.parts.map(x=>x.text).join(' '),/<|user-attachments/);
+
+  // The published guides: every fence unchanged, no wrapper, empty link or remote image left.
+  const texts=JSON.parse(readFileSync('src/catalog.json')), slugs={RouteCheck:'routecheck','leek-desktop':'probelet','awesome-skills':'skills'};
+  const strip=html=>html.replace(/<pre>[^]*?<\/pre>|<code>[^]*?<\/code>/g,'');
+  for(const [repo,{manuals}] of Object.entries(texts))for(const [id,{file,md}] of Object.entries(manuals)){
+    const path='docs/'+(slugs[repo]??repo)+'/'+(id==='overview'?'':id+'/'), html=read(path+'index.html').match(/<main[^]*<\/main>/)[0];
+    const blocks=[...html.matchAll(/<pre><code[^>]*>([^]*?)<\/code><\/pre>/g)].map(x=>x[1]);
+    const escape=MarkdownIt().utils.escapeHtml;
+    const expected=file.endsWith('.yaml')?[md]:MarkdownIt().parse(md,{}).filter(t=>t.type==='fence'||t.type==='code_block').map(t=>t.content);
+    assert.deepEqual(blocks,expected.map(escape),path);
+    assert.doesNotMatch(strip(html),/&lt;\/?(?:a|p|h[1-6]|div|img|sub|sup|ins|kbd|table|tr|td)(?=[\s/]|&gt;)|>\s*https:\/\/github\.com\/user-attachments/,path);
+    assert.doesNotMatch(html,/<a [^>]*>\s*<\/a>|<img[^>]+src="(?!\/_astro\/)/,path);
+  }
+});
