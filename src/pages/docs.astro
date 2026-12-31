@@ -4,9 +4,9 @@ import Base from '../layouts/Base.astro';
 import {products} from '../products.js';
 const help = {
   palmhelm: ['Mac 端需要苹果芯片和 macOS 15 或更高版本。打开 DMG，把应用拖进“应用程序”。在 Mac 上打开配对窗口，再用 iPhone 扫码，两端核对短指纹。','找不到 Mac 时，检查两端是否连上同一 Wi-Fi 或 Tailscale，确认本地网络访问权限。能看到消息但无法审批时，先看设备是否处于只读模式，再检查审批钩子。'],
-  nakama: ['先安装 Herdr 0.9.3 或更高版本。按芯片选择压缩包并解压，在终端输入 herdr plugin link 和一个空格，拖入解压后的插件目录，再输入空格和 --enabled，按回车。','提示找不到 herdr 时，在终端用 command -v herdr 检查命令是否可用。插件没有出现时，检查拖入的是解压后的目录，并确认已启用插件。'],
+  nakama: ['Herdr 0.9.3+ 可使用插件。Rex 和 Orca 用户请在使用指南中选择对应运行环境，Orca 预览版不支持重启恢复。使用 Herdr 时，按芯片选择压缩包并解压，在终端输入 herdr plugin link 和一个空格，拖入解压后的插件目录，再输入空格和 --enabled，按回车。','提示找不到 herdr 时，在终端用 command -v herdr 检查命令是否可用。插件没有出现时，检查拖入的是解压后的目录，并确认已启用插件。'],
   routecheck: ['需要 macOS 13 或更高版本。在“关于本机”中看芯片型号，打开对应 DMG，把应用拖进“应用程序”。','应用和终端出口不一致时，先分别记录两者访问的域名、代理设置和时间。使用 Clash Verge Rev 时，检查应用是否在“应用程序”中且没有改名。'],
-  probelet: ['Mac 需要 macOS 13 或更高版本，打开 DMG 并将 Pulse.app 拖进“应用程序”。Windows 10 或 11 请选 x64 版，完整解压后运行 Pulse.exe。','没看到窗口时，查看 Mac 菜单栏或 Windows 托盘的隐藏图标。看到服务监控界面时，检查是否切换了外观，再返回行情视图。'],
+  probelet: ['应用显示为 Probelet，程序文件仍沿用 Pulse 名称。Mac 需要 macOS 13 或更高版本，打开 DMG 并将 Pulse.app 拖进“应用程序”。Windows 10 或 11 请选 x64 版，完整解压后运行 Pulse.exe。','没看到窗口时，查看 Mac 菜单栏或 Windows 托盘的隐藏图标。看到服务监控界面时，检查是否切换了外观，再返回行情视图。'],
   skills: ['先打开中文技能目录，按客户端选择单独安装方式。安装前检查技能说明、脚本、依赖和权限。','客户端找不到技能时，核对安装目录层级和 SKILL.md 文件名，按客户端说明重新加载。缺少依赖时只补当前技能用到的工具。'],
 };
 ---
@@ -15,16 +15,16 @@ const help = {
 {products.map(p=><section class="manual" id={p.slug}>
   <div><h2><a href={p.domain}>{p.name} →</a></h2>
   {p.version&&<a class="release" href={p.download ?? p.repo+'/releases/tag/'+p.version}>{p.version}{p.download ? ' 下载 ↓' : ' ↗'}</a>}
-  <details class="readme"><summary>README 目录</summary>
-  {p.topics.map(topic=><a href={p.repo+'/blob/main/'+p.file+'#'+topic.toLowerCase().replaceAll(' ','-').replace(/[？、（）]/g,'')}>{topic} ↗</a>)}</details></div>
+  <a class="row" href={p.documents[0].url}>阅读完整指南 →</a><details class="readme"><summary>README 目录</summary>
+  {p.topics.map(topic=><a href={p.documents[0].url+'#'+topic.toLowerCase().replaceAll(' ','-').replace(/[？、（）]/g,'')}>{topic} →</a>)}</details></div>
   <div>{p.slug==='skills'&&<a class="row" href={p.domain+'#skills'}>搜索技能并复制安装命令 →</a>}<details class="quick"><summary>快速上手</summary>
   {p.stepsFromReadme.map(text=><p>{text}</p>)}
-  <a href={p.repo+'/blob/main/'+p.file+'#'+p.quickStart}>在 README 中查看完整示例 ↗</a>
+  <a href={p.documents[0].url+'#'+p.quickStart}>查看完整示例 →</a>
   </details>
   <details class="quick"><summary>安装与常见问题</summary>
     {help[p.slug].map(step=><p>{step}</p>)}
     {p.download && <a href="/docs/#verify">如何检查安装包完整性？</a>}
-  </details>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>↗</span></a>)}
+  </details>{p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>→</span></a>)}
   {p.article && <a class="row" href={'/blog/'+p.article+'/'}><b>阅读实践笔记</b><span>博客 →</span></a>}</div>
 </section>)}
 <section class="prose" id="verify">

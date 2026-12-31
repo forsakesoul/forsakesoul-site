@@ -10,7 +10,7 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 ---
 <Base title="博客" description="阅读 Mac 工具、网络诊断、AI 协作和独立开发的实践笔记。">
 <section class="journal">
-<div class="intro"><div><h1>开发手记</h1><p>我是 Forsakesoul。在这里分享做 Mac 和 iPhone 应用时遇到的问题，以及我怎样解决它们。</p></div><a href="/rss.xml">订阅 RSS ↗</a></div>
+<div class="intro"><div><h1>开发手记</h1><p>我是 Forsakesoul。在这里分享做 Mac 和 iPhone 应用时遇到的问题，以及我怎样解决它们。</p></div><a href="/notes/">开发碎片与幕后 →</a><a href="/rss.xml">订阅 RSS ↗</a></div>
 <section class="find" hidden>
 <input type="search" id="query" aria-label="搜索文章标题、分类和正文" placeholder="搜索标题、分类或正文" autocomplete="off" />
 <select id="year" aria-label="按年份归档"><option value="">全部年份</option>{years.map(y=><option value={y}>{y} 年</option>)}</select>

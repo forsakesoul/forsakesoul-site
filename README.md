@@ -46,3 +46,11 @@ public/films 来自 Palmhelm 与 Nakama 的 docs/media 和 RouteCheck 的 gh-pag
 更新 Worker 前执行 npm test 和 wrangler deploy --dry-run --config ops/wrangler.json。经授权部署后检查 X-Site-Storage、Range、缓存和 Referer。Cloudflare WAF 先拦截盗链和异常请求，Worker 在访问 R2 前按 IP 分开限流，安装包每 10 秒 8 次，媒体每 10 秒 80 次。限流按边缘位置近似执行，无法封顶全局账单。匿名直链允许无 Referer。媒体全量 GET 可缓存，安装包不缓存。Workers 免费请求额度由账号共享，分布式流量仍可能耗尽额度。
 
 外观偏好使用各站 localStorage，并通过 Secure、SameSite=Lax 的父域 Cookie 同步 auto、light、dark。首次访问迁移已保存的选择，未选择时跟随系统。修改 preferences.js 时同步五条响应头规则的脚本摘要，修改 reader.js 时同步通用和文章规则，保留旧摘要直到所有站点缓存过期。
+
+## 站内指南、搜索和产品体验
+
+- `ops/manuals.mjs` 明确列出可公开的文档，`ops/screenshots.mjs` 维护图片白名单。定时同步会将正文纳入 catalog 摘要。不要把访问令牌、未发布文件或运行时 HTML 模板放进文档。Markdown 在构建时渲染，禁用原始 HTML，代码块不执行。
+- `/docs/<产品>/` 是站内阅读入口，原有 `/docs/#<产品>` 保留。新增指南要同时维护产品链接、目录和站点地图，并验证内部锚点。搜索在首次打开时按需读取 `/search.json`，查询在本地执行。
+- `/en/` 和 `/en/<产品>/` 提供英文产品介绍和下载，中文指南、独立站和原有语言锚点继续可用。修改共享交互 `src/explore.js` 前按主题脚本同样的范围核对五类响应头规则，分别保留两个脚本的 SHA-256。旧摘要在缓存过期前保留。
+- `/changelog/<产品>.xml` 提供最近五条正式版本，锚点随窗口滚动。公开时间线只用公开仓库和文章，不向浏览器下发后台统计。实验室在本地计算，产品试用采用模拟数据。反馈沿用邮件。
+- 主站代码、依赖或缓存安装包有变动时，同步复核 admin 的已审查提交与首尔预检环境，不能放宽仅允许文章和配图差异的限制。

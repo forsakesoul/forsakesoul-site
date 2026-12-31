@@ -1,3 +1,4 @@
+import {products} from "../products.js";
 import { posts } from "../data.js";
 import { sitemap } from "../../ops/discovery.mjs";
 export function GET({ site }) {
@@ -8,7 +9,8 @@ export function GET({ site }) {
     "/downloads/",
     "/blog/",
     "/about/", "/now/", "/uses/", "/changelog/",
-    "/privacy/",
+    "/en/", ...products.map(p=>"/en/"+p.slug+"/"), "/privacy/", "/notes/", "/lab/", "/open/",
+    ...products.flatMap(p=>p.documents.map(d=>d.url)),
     ...posts.map((p) => "/blog/" + p.slug + "/"),
   ];
   return new Response(sitemap(site, paths), {

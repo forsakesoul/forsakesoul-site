@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import {products} from '../../products.js';
+import {copy} from '../../english.js';
+---
+<Base en title="Tools by Forsakesoul" description="Independent software for development, networking and market tracking.">
+<article class="prose"><small>F O R S A K E S O U L</small><h1>Tools I build and use</h1>
+<p>I make apps for working away from my desk, managing coding agents, diagnosing network issues and checking the markets.</p>
+{products.map(p=><a class="row" href={'/en/'+p.slug+'/'}><div><b>{p.name}</b><p>{copy[p.slug][0]}</p></div>→</a>)}
+</article></Base>

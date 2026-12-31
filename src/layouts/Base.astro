@@ -1,27 +1,31 @@
 ---
 import '../style.css';
 import {createHash} from 'node:crypto';
-import preferences from '../preferences.js?raw';
+import prefs from '../preferences.js?raw';
+import explore from '../explore.js?raw';
+const preferences=prefs;
+const exploreHash=createHash('sha256').update(explore).digest('base64');
 const commonHash=createHash('sha256').update(preferences).digest('base64');
 import showcase from '../showcase.js?raw';
 import cards from '../cards.js?raw';
 import reader from '../reader.js?raw';
 import downloads from '../downloads.js?raw';
 const contactEmail = 'lfc060725@gmail.com';
+const {en=false,counterpart}=Astro.props;
 const path=Astro.url.pathname;
 const script=Astro.props.product ? showcase : path.startsWith('/blog/') || path==='/docs/' ? reader
   : path==='/downloads/' ? downloads
   : path==='/' || path==='/projects/' ? cards : '';
 const integrity=createHash('sha256').update(script).digest('base64');
 const discussion=/^\/blog\/[a-z0-9-]+\/$/.test(Astro.url.pathname);
-const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' ${script?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${Astro.props.product?" https://forsakesoul.cc/product-data.json; media-src 'self'":""}${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;
+const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' 'sha256-${exploreHash}' ${script?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${Astro.props.product?" https://forsakesoul.cc/product-data.json; media-src 'self'":""}${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;
 const {product, title, canonical, date, missing=false, image="/share.png", description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const cover = new URL(image, Astro.site).href;
 const schema = {
   "@context": "https://schema.org",
   "@type": date ? "BlogPosting" : Astro.url.pathname === "/" ? "WebSite" : "WebPage",
-  url, name: title, description, image: cover, inLanguage: "zh-CN",
+  url, name: title, description, image: cover, inLanguage: en?'en':'zh-CN',
   author: {"@type":"Person",name:"Forsakesoul",url:new URL("/about/",Astro.site).href},
   ...(product ? product.download ? {
     "@type":"SoftwareApplication",
@@ -36,7 +40,7 @@ const schema = {
 const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/docs/','文档'],['/blog/','博客'],['/about/','关于']];
 ---
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang={en?'en':'zh-CN'}><head>
 <meta charset="utf-8"/>
 {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy}/>}
 <meta name="referrer" content="no-referrer"/>
@@ -45,11 +49,15 @@ const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/do
 <title>{title} · Forsakesoul</title><meta name="description" content={description}/>
 {missing ? <meta name="robots" content="noindex"/> : <>
 <link rel="canonical" href={url}/>
+{(product||counterpart||path==='/'||path==='/en/')&&<>
+<link rel="alternate" hreflang="zh-CN" href={product?.domain||counterpart||Astro.site?.href}/>
+<link rel="alternate" hreflang="en" href={new URL(product?'/en/'+product.slug+'/':en?path:'/en/',Astro.site).href}/>
+</>}
 <meta property="og:title" content={title}/>
 <meta property="og:site_name" content="Forsakesoul"/>
 <meta property="og:description" content={description}/>
 <meta property="og:type" content={date ? "article" : "website"}/>
-<meta property="og:locale" content="zh_CN"/>
+<meta property="og:locale" content={en?'en_US':'zh_CN'}/>
 <meta property="og:url" content={url}/>
 <meta property="og:image" content={cover}/>
 <meta property="og:image:alt" content={title}/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={cover}/>
@@ -59,19 +67,22 @@ const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/do
 </>}
 <link rel="icon" href="/mark.svg"/><link rel="alternate" type="application/rss+xml" title="Forsakesoul" href="/rss.xml"/>
 </head><body>
-<a class="skip" href="#main">跳到正文</a>
+<a class="skip" href="#main">{en?'Skip to content':'跳到正文'}</a>
 <header><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
-<nav>{nav.map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav></header>
+<nav>{(en?[['/en/','Tools'],['/','中文']]:nav).map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav>
+{en?<a class="find-link" href="/#search">Search (中文)</a>:product?<a href="/#search"  class="find-link">搜索</a>:<button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button>}</header>
+{!product&&!en&&<dialog id="finder" aria-label="全站搜索"><section class="bar"><input type="search" placeholder="搜索产品、文章、文档和更新" aria-label="全站搜索"/><button>关闭</button></section><section><div aria-live="polite"></div></section></dialog>}
 <main id="main"><slot/></main>
 <footer>
   <span>© 2026 Forsakesoul</span>
   <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">辽ICP备2026026516号-1</a>
-  <!--email_off--><a href={`mailto:${contactEmail}`}>联系邮箱 · {contactEmail}</a><!--/email_off-->
-  {!product&&<><a href="/now/">近况</a><a href="/uses/">工具</a><a href="/changelog/">更新</a></>}
+  <!--email_off--><a href={`mailto:${contactEmail}`}>{en?'Contact':'联系邮箱'} · {contactEmail}</a><!--/email_off-->
+  {!product&&!en&&<><a href="/en/">English</a><a href="/lab/">实验室</a><a href="/open/">公开记录</a><a href="/now/">近况</a><a href="/uses/">工具</a><a href="/changelog/">更新</a></>}
   <a href="/rss.xml">RSS</a>
-  <a href="/privacy/">隐私说明</a>
+  <a href="/privacy/">{en?'Privacy (中文)':'隐私说明'}</a>
   <a href="https://github.com/forsakesoul">GitHub ↗</a>
-  <label hidden>外观 <select id="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+  <label hidden>{en?'Theme':'外观'} <select id="theme"><option value="auto">{en?'System':'跟随系统'}</option><option value="light">{en?'Light':'浅色'}</option><option value="dark">{en?'Dark':'深色'}</option></select></label>
 </footer>
+<script is:inline set:html={explore}></script>
 {script&&<script is:inline set:html={script}></script>}
 </body></html>

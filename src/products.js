@@ -152,7 +152,10 @@ export const products = [
   },
 ].map((p) => {
   const repoName = p.repoName ?? p.slug;
-  const url = "https://forsakesoul.github.io/" + repoName + "/";
+  const labels={overview:"使用概览",handoff:"交接指南",privacy:"隐私政策",guide:"使用指南",reference:"命令与配置参考",example:"配置示例",install:"单独安装"};
+  const documents=Object.entries(catalog[repoName].manuals).map(([id,source])=>({
+    ...source,label:labels[id],url:'/docs/'+p.slug+'/'+(id==='overview'?'':id+'/')
+  }));
   const repo = "https://github.com/forsakesoul/" + repoName;
   return {
     ...p,
@@ -161,11 +164,12 @@ export const products = [
     download: catalog[repoName].files ? "/downloads/#" + p.slug : null,
     repo,
     domain: "https://" + p.slug + ".forsakesoul.cc/",
-    guides: p.links.map(([label, file]) => ({
-      label,
-      href: file.startsWith("@")
-        ? url + file.slice(1)
-        : repo + "/blob/main/" + file,
-    })),
+    documents,
+    guides: p.links.map(([label, path]) => {
+      const [file,hash]=path.replace(/^@/,'docs/').split('#');
+      const doc=documents.find(d=>d.file===file);
+      if(!doc)throw Error('Missing manual '+file);
+      return {label,href:doc.url+(hash?'#'+hash:'')};
+    }),
   };
 });

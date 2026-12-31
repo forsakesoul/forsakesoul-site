@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import Trial from '../../Trial.astro';
 import Showcase from '../../Showcase.astro';
 import '../../showcase.css';
 import Base from '../../layouts/Base.astro';
@@ -19,19 +20,20 @@ const post=posts.find(item=>item.slug===p.article);
 ---
 <Base product={p} image={new URL(share.src,p.domain).href} canonical={p.domain} title={p.name} description={p.summary}>
   <div class="bar" data-product={p.slug}><a class="back" href="/projects/">← 全部产品</a>
-    {english&&<span><a href="#zh">中文</a> · <a href="#en">English</a></span>}
+    <span><a href="#zh">中文</a> · <a href={"/en/"+p.slug+"/"}>English</a></span>
   </div>
   <section class="detail">
     <div><small>{p.platform}</small><h1>{p.name}</h1><p data-lang={english?'zh':undefined}>{p.summary}</p>
       {english&&<p data-lang="en" lang="en" hidden>{english}</p>}
       <small id="revision">{p.version?p.version+' · '+p.published:p.updated}</small>
       <div><a class="btn" href={p.download ?? '#skills'}><span data-lang={english?'zh':undefined}>{p.download?'选择版本下载 ↓':'浏览技能 ↓'}</span>{english&&<span data-lang="en" hidden>{p.download?'Download':'Browse skills'}</span>}</a>
+      <a class="git" href="#try">在线试用 ↓</a>
       {p.slug==='palmhelm'&&<a class="git" href="https://apps.apple.com/us/app/palmhelm/id6833474015">iPhone · 美区 ↗</a>}
       {['palmhelm','nakama','routecheck'].includes(p.slug)&&<a class="git" href="#film">▶ 演示</a>}</div>
     </div>
     <Image src={p.image} alt={p.alt} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="eager" fetchpriority="high"/>
   </section>
-  <Showcase product={p}/>
+  <Trial p={p}/><Showcase product={p}/>
   <section data-lang={english?'zh':undefined}><h2>{p.heading}</h2><div class="steps">{p.steps.map(([label,text],i)=>
     <div><small>0{i+1}</small><h3>{label}</h3><p>{text}</p></div>)}</div></section>
   {p.preview && <section class="detail">
@@ -45,9 +47,11 @@ const post=posts.find(item=>item.slug===p.article);
       {p.stepsFromReadme.map(text=><p>{text}</p>)}
     </details>}
     <a class="row" href={'/docs/#'+p.slug}><b>安装与常见问题</b><span>查看 →</span></a>
-    <details class="quick"><summary>项目原文与参考资料</summary>
-      {p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>文档 ↗</span></a>)}
+    <details class="quick"><summary>更多使用指南</summary>
+      {p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>文档 →</span></a>)}
     </details>
+    <a class="row" href={p.documents[0].url}>站内完整指南 →</a>
+    <a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' 使用反馈')}>邮件反馈 · 请隐去账号和敏感信息 ↗</a>
     <a class="row" href={p.repo}>GitHub · 源码 ↗</a>
     {post && <a class="row" href={'/blog/'+post.slug+'/'}><b>{post.title}</b><span>博客 →</span></a>}
   </section>

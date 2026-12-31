@@ -730,3 +730,57 @@ main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
     .installers .row:hover strong i {transform:translateY(2px)}
   }
 }
+
+/* Public guides and the project log share the paper background. */
+.logbook,.bench,.change,.trial,#finder {
+  color:var(--ink);background:var(--sheet);border:1px solid var(--rule);
+  border-radius:18px;padding:clamp(16px,3vw,32px);margin-block:18px;
+}
+.logbook{display:grid;grid-template-columns:1.25fr 1fr;gap:6%}
+.logbook a,.links a,.find-link,.trial a{color:var(--compass);text-decoration:underline;text-underline-offset:4px}
+.logbook h2,.bench h2{margin:6px 0}
+.links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:16px 0}
+.links [aria-current]{font-weight:bold}
+.voyage{border-left:2px dashed var(--rule);margin-left:12px;padding:0 0 0 28px}
+.voyage li::marker{content:'⚓  ';color:var(--compass)}
+.voyage h2{margin:6px 0}
+.handbook,.trial,.bench,.change{overflow-wrap:anywhere;min-width:0}
+.handbook table{display:block;overflow:auto;border-collapse:collapse}
+.handbook :is(th,td){padding:10px;border:1px solid var(--rule);min-width:7em}
+.handbook img{max-width:100%;height:auto;max-height:440px;object-fit:contain}
+.change{padding:16px 20px;margin-block:10px;scroll-margin-top:135px}
+.change summary{cursor:pointer}
+.change summary span{display:block;margin-top:5px}
+.change[open] summary{padding-bottom:15px;border-bottom:1px solid var(--rule)}
+.bench{display:grid;gap:12px}
+.bench label{display:grid;gap:4px;min-width:0}
+.bench output{color:var(--compass);font-weight:bold}
+.bench input,.links select,#finder input,.trial select,.trial input[type=text]{
+  width:100%;min-width:0;max-width:100%;padding:10px 12px;background:var(--sheet);
+  color:inherit;border:1px solid var(--rule);border-radius:9px;font:inherit
+}
+.find-link,#finder button,[data-share],.trial button{font:inherit;color:var(--compass);background:none;border:0;cursor:pointer;min-height:44px;white-space:nowrap}
+[data-share]{white-space:normal;overflow-wrap:anywhere;text-decoration:underline}
+#finder{width:min(640px,94vw);max-height:80vh;margin:auto}
+#finder::backdrop{background:#10233288}
+#finder .bar{display:flex;gap:10px;margin:0 0 10px}
+#finder section+section{overflow:auto;max-height:54vh}
+@media(max-width:760px){
+ .logbook{grid-template-columns:1fr;gap:20px}
+ html:root .hero img{width:36%;max-height:88px;margin:0 auto}
+ html:root .hero{padding:18px 20px;margin-bottom:20px;gap:8px}
+ header .find-link{position:absolute;right:16px;top:11px}
+ .shelf .bar{margin-bottom:16px}
+ .handbook{padding-inline:14px}
+}
+.trial fieldset{border:0;padding:0;min-width:0}
+.trial legend{font-size:.86em;color:var(--muted)}
+.trial fieldset label{display:inline-flex;gap:6px;align-items:center;padding:10px;cursor:pointer;border-radius:12px}
+.trial label:has(:checked){background:var(--sand);color:var(--compass)}
+.trial input{accent-color:var(--compass)}
+.trial-result{display:none;background:var(--sand);padding:16px;border-radius:12px;margin-block:14px}
+.trial-result p{margin:0}
+.trial-result pre{white-space:pre-wrap;word-break:break-word}
+.trial:has([value="0"]:checked) .trial-result:first-child,
+.trial:has([value="1"]:checked) .trial-result:nth-child(2),
+.trial:has([value="2"]:checked) .trial-result:last-child{display:block}

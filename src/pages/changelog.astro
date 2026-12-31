@@ -1,10 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 import {products} from '../products.js';
-const changes=products.flatMap(p=>p.updates.map(r=>({...r,p}))).sort((a,b)=>b.day.localeCompare(a.day));
+import {releases} from '../releases.js';
+import MarkdownIt from 'markdown-it';
+const md=new MarkdownIt({html:false});
+md.renderer.rules.image=()=>'';
+md.renderer.rules.link_open=(tokens,i,opts,env,self)=>{
+ const link=tokens[i],url=link.attrGet('href');
+ if(!/^https:\/\//i.test(url))link.attrSet('href',env.repo+'/blob/main/'+url.replace(/^\/+/, ''));
+ return self.renderToken(tokens,i,opts);
+};
 ---
-<Base title="产品更新" description="查看产品最近的正式版本与 GitHub 发布说明。">
-<div class="prose"><a href="/projects/">← 全部产品</a><h1>产品更新</h1>
-<p>按发布日期排列，每个项目最多列出五个正式版本。点击版本查看完整发布说明。</p>
-{changes.map(({p,day,title,version,notes})=><a class="row" id={version===p.version?p.slug:undefined} href={p.repo+'/releases/tag/'+encodeURIComponent(version)}><div><small>{day} · {p.name}</small><br/><b>{version}</b>{title&&title!==version&&<div>{title}</div>}{notes&&<p>{notes}</p>}</div><span>↗</span></a>)}
+<Base title="产品更新" description="按产品和月份查阅近期正式版本，订阅更新。">
+<div class="prose handbook"><a href="/projects/">← 全部产品</a><h1>产品更新</h1>
+<p>每款应用最近五次正式发布。展开查看详情，订阅可持续跟进。</p>
+<div class="links">
+<label>产品 <select id="release-product"><option value="">全部产品</option>{products.filter(p=>p.updates.length).map(p=><option value={p.slug}>{p.name}</option>)}</select></label>
+<label>月份 <select id="release-month"><option value="">全部月份</option>{[...new Set(releases.map(r=>r.day.slice(0,7)))].map(m=><option>{m}</option>)}</select></label>
+<output id="release-count" aria-live="polite"></output></div>
+{releases.map(({p,day,summary,version,body,id})=><div data-release={p.slug} data-month={day.slice(0,7)} id={version===p.version?p.slug:undefined}>
+<details class="change" id={id}><summary><small>{day} · {p.name}</small> <b>{version}</b><span>{summary}</span></summary>
+<div set:html={md.render(body||summary,{repo:p.repo})}/>
+<div class="links"><a href={'#'+id}>本条链接</a><a href={p.download}>下载最新版</a><a href={p.documents[0].url}>使用指南</a><a href={'/changelog/'+p.slug+'.xml'}>订阅 {p.name}</a><a href={p.repo+'/releases/tag/'+encodeURIComponent(version)}>发布原文 ↗</a></div>
+</details></div>)}
 </div></Base>

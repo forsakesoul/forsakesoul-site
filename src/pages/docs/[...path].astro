@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import {products} from '../../products.js';
+import {renderManual} from '../../manual.js';
+export function getStaticPaths(){
+ return products.flatMap(p=>p.documents.map((page,i)=>({params:{path:page.url.slice(6,-1)},props:{p,page,i}})));
+}
+const {p,page,i}=Astro.props;
+const {sections,html}=renderManual(p,page);
+---
+<Base title={p.name+' · '+page.label} description={p.summary+' '+page.label}>
+<article class="prose handbook">
+<a href={'/docs/#'+p.slug}>← 文档中心</a> · <a href={p.domain}>{p.name}</a> · {p.version||p.updated}
+<h1>{p.name} · {page.label}</h1>
+<div class="links">{p.documents.map(d=><a href={d.url} aria-current={d.url===page.url?'page':undefined}>{d.label}</a>)}</div>
+{sections.length>0&&<details class="contents"><summary>本页目录 · {sections.length}</summary><ol>{sections.map(s=><li><a href={'#'+s.id}>{s.title}</a></li>)}</ol></details>}
+<div set:html={html}/>
+<hr/>
+<div class="links">{[p.documents[i-1],p.documents[i+1]].map((d,n)=>d&&<a href={d.url}>{n?'下一篇':'上一篇'} · {d.label}</a>)}</div>
+<a href={p.repo+'/blob/main/'+page.file}>查看源文件 ↗</a> · <a href="#main">回到顶部 ↑</a>
+</article></Base>

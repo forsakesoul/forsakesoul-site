@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import {posts} from '../data.js';
+---
+<Base title="开发碎片与产品幕后" description="开发过程中值得记下的小发现，和产品设计背后的取舍。">
+<article class="prose"><small>FIELD NOTES</small><h1>开发碎片与产品幕后</h1>
+{posts.filter(p=>['开发碎片','产品幕后','独立开发周记'].includes(p.tag)).map(p=><a class="row" href={'/blog/'+p.slug+'/'}>{p.title} →</a>)}
+<h2 id="theme">开发碎片 · 为什么换了站点，浅色又变回深色？</h2>
+<p>浏览器按源隔离 localStorage。即使两个站点只差一个子域名，也各自保留一份主题选择。本站把 auto、light、dark 三个值之一放进同站偏好 Cookie，打开另一个产品时再同步到那个站点的本地存储。</p>
+<p>还有一个容易漏掉的动作是浏览器后退。页面可能从缓存直接恢复，重新获得焦点时也要读一遍偏好。<a href="/privacy/">查看隐私说明</a></p>
+<h2 id="routes">产品幕后 · 地图上写着首尔，就一定从首尔出去吗？</h2>
+<p>节点名称只描述了配置者给这条路径取的名字。一次连接可能先到首尔，再从美国访问目标。把地名直接当作出口，会让一张漂亮的地图给出错误的结论。</p>
+<p>RouteCheck 把配置推断和主动检测分开。前者能在本地完成，后者需要向检测站发出请求，所以留给用户决定何时检查。<a href="https://routecheck.forsakesoul.cc/#demo">试试三条模拟路径 →</a></p>
+</article></Base>

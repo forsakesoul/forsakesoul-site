@@ -115,7 +115,7 @@ test("Product sites package only referenced CSS and send navigation to the main 
     if (slug === "probelet") {
       assert(!page.includes('leek-desktop/releases/'));
       assert(read("index.html").includes('href="https://' + domain + '/"'));
-      assert(read("docs/index.html").includes('leek-desktop/blob/main/README.md#第一次使用'));
+      assert(read("docs/index.html").includes('/docs/probelet/#第一次使用'));
       assert(!read("docs/index.html").includes('/blog/undefined/'));
     } else {
       assert(page.includes('href="' + site + "/blog/" + slug + '/"'));
@@ -137,6 +137,8 @@ test("Product sites package only referenced CSS and send navigation to the main 
 
 test("Published HTML uses the static resource policy before loading assets", () => {
   const common=readFileSync('src/preferences.js','utf8');
+  const explore=readFileSync('src/explore.js','utf8');
+  const extra=createHash('sha256').update(explore).digest('base64');
   const hash=createHash('sha256').update(common).digest('base64');
   const policy =
     "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
@@ -159,7 +161,9 @@ test("Published HTML uses the static resource policy before loading assets", () 
       assert.match(html,/value="medium" checked/);
     }
     assert(html.includes('<script>'+common+'</script>'));
-    let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' ");
+    assert(html.includes('<script>'+explore+'</script>'));
+    html=html.replace('<script>'+explore+'</script>','');
+    let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' 'sha256-"+extra+"' ");
     if(product)expected+=" https://forsakesoul.cc/product-data.json; media-src 'self'";
     if(article)expected+='; frame-src https://comments.forsakesoul.cc';
     const reader='<script>'+js+'</script>';
@@ -324,4 +328,26 @@ test('Pages retains the direct-origin dependencies of regional mirrors', () => {
       assert(required.has(asset.slice(1)),asset);
   }
   for(const name of required)assert(existsSync(join('dist',name)),name);
+});
+
+test('Guides, search, English downloads and release links resolve locally',()=>{
+ const rows=JSON.parse(read('search.json'));
+ for(const slug of ['palmhelm','nakama','routecheck','probelet','skills']){
+   const doc=read('docs/'+slug+'/index.html');
+   assert(doc.includes('本页目录'));
+   assert(rows.some(([,path])=>path==='/docs/'+slug+'/'));
+   const en=read('en/'+slug+'/index.html');
+   assert(en.includes('<html lang="en"'));
+   assert(en.includes('hreflang="zh-CN"'));
+   assert(read('projects/'+slug+'/index.html').includes('id="try"'));
+   if(slug==='skills')continue;
+   assert(en.includes('href="/downloads/files/'));
+   const feed=read('changelog/'+slug+'.xml');
+   assert(feed.includes('<item>'));
+   for(const [,id] of feed.matchAll(/<guid>[^#]+#([^<]+)<\/guid>/g))
+     assert(read('changelog/index.html').includes('id="'+id+'"'));
+ }
+ for(const file of pages)for(const [,url,id] of read(file).matchAll(/href="(\/docs\/[^"#]*)#([^"]+)"/g)){
+   assert(read(url+'index.html').includes('id="'+decodeURIComponent(id)+'"'),file+' '+url+'#'+id);
+ }
 });
