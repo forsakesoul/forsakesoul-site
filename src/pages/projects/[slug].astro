@@ -53,14 +53,14 @@ const post=posts.find(item=>item.slug===p.article);
       {p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>文档 →</span></a>)}
     </details>
     <a class="row" href={p.documents[0].url}>站内完整指南 →</a>
-    <a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' 使用反馈')}>邮件反馈 · 请隐去账号和敏感信息 ↗</a>
+    <!--email_off--><a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' 使用反馈')}>邮件反馈 · 请隐去账号和敏感信息 ↗</a><!--/email_off-->
     <a class="row" href={p.repo}>GitHub · 源码 ↗</a>
     {post && <a class="row" href={'/blog/'+post.slug+'/'}><b>{post.title}</b><span>博客 →</span></a>}
     </div>
     <div data-lang="en" lang="en">
     <a class="row" href={'/en/'+p.slug+'/'}><b>{p.download?'Requirements, installation and checksums':'Requirements and all commands'}</b><span>View →</span></a>
     {t.guides.map(([label,href,inChinese])=><a class="row" href={href} hreflang={inChinese?'zh-CN':undefined}><b>{label}</b><span>{inChinese?'In Chinese →':href.startsWith('/')?'View →':'GitHub ↗'}</span></a>)}
-    <a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' feedback')}>Send feedback by email. Leave out accounts and private details ↗</a>
+    <!--email_off--><a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' feedback')}>Send feedback by email. Leave out accounts and private details ↗</a><!--/email_off-->
     <a class="row" href={p.repo}>GitHub · Source code ↗</a>
     {post && (translations.has(post.slug)?<a class="row" href={'/en/blog/'+post.slug+'/'}><b>{translations.get(post.slug).title}</b><span>Blog →</span></a>
       :<a class="row" href={'/blog/'+post.slug+'/'} hreflang="zh-CN"><b lang="zh-CN">{post.title}</b><span>In Chinese →</span></a>)}

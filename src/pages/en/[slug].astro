@@ -16,4 +16,4 @@ const labels={arm:'Mac · Apple silicon',mac:'Mac · Apple silicon',intel:'Mac �
 {p.files&&<><h2 id="download">Download {p.version}</h2>{p.files.map(file=><div><a class="row" href={file.path} download={file.name}>{labels[file.platform]} ↓ <small>{(file.size/1048576).toFixed(1)} MiB</small></a><details><summary>SHA-256</summary><code>{file.sha256}</code></details></div>)}</>}
 {p.slug==='palmhelm'&&<a href="https://apps.apple.com/us/app/palmhelm/id6833474015">iPhone · US App Store ↗</a>}
 {p.skills&&p.skills.map((s,i)=><section id={i?undefined:'skills'}><h2>{s.name}</h2><p>{s.en.description}</p><pre>npx skills add forsakesoul/awesome-skills --skill {s.name}</pre></section>)}
-<p><a href={'mailto:lfc060725@gmail.com?subject='+p.name}>Send feedback</a> · <a href={p.repo}>Source code ↗</a></p></article></Base>
+<p><!--email_off--><a href={'mailto:lfc060725@gmail.com?subject='+p.name}>Send feedback</a><!--/email_off--> · <a href={p.repo}>Source code ↗</a></p></article></Base>
