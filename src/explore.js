@@ -11,17 +11,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     };
   }
   const dialog=find('#finder');
-  if(!dialog){
-    addEventListener('keydown',e=>{
-      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
-        e.preventDefault();
-        location.assign(find('.find-link').href);
-      }
-    });
-  }
-  if(dialog){
+  if(dialog?.showModal){
     const input=dialog.querySelector('input'), results=dialog.querySelector('div');
     const status=document.createElement('p'), limit=50;
+    // Product sites carry the shared index, whose paths belong to the main site.
+    const origin=dialog.dataset.origin??'';
     status.setAttribute('role','status');
     // Announce the count only; reading out every result on each keystroke is noise.
     results.removeAttribute('aria-live');
@@ -72,7 +66,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       for(const {row,source} of found.slice(0,limit)){
         const link=document.createElement('a');
         link.className='row';
-        link.href=row.url;
+        link.href=(row.url.startsWith('/')?origin:'')+row.url;
         const place=row.heading===undefined?row.product:row.name.slice(0,-row.heading.length-3);
         for(const [tag,text] of [['b',row.heading??row.name],['small',[row.kind,place].filter(Boolean).join(' · ')],['span',excerpt(source,terms)]]){
           if(!text)continue;
@@ -94,7 +88,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       results.replaceChildren();
       status.textContent='读取索引…';
       try{
-        const response=await fetch('/search.json',{redirect:'error',signal:AbortSignal.timeout?.(20000)});
+        const response=await fetch('/search.json',{credentials:'omit',redirect:'error',signal:AbortSignal.timeout?.(20000)});
         if(!response.ok)throw Error();
         rows=(await response.json()).map(parse);
       }catch{
@@ -112,18 +106,42 @@ document.addEventListener('DOMContentLoaded',()=>{
       input.focus();
       if(rows)search();else load();
     };
-    find('#search-open').hidden=false;
-    find('#search-open').onclick=open;
+    // A leftover #search would reopen the dialog on reload or on the way back.
+    const clean=()=>{
+      if(location.hash!=='#search')return;
+      const url=new URL(location.href);
+      url.hash='';
+      history.replaceState(history.state,'',url);
+    };
+    const opener=find('#search-open');
+    opener.hidden=false;
+    // Safari does not focus a clicked button, and closing returns focus to whatever had it.
+    opener.onclick=()=>{opener.focus({preventScroll:true});open()};
     dialog.querySelector('button').onclick=()=>dialog.close();
-    results.onclick=e=>{if(e.target.closest('a'))dialog.close()};
+    dialog.onclose=clean;
+    // Before the link navigates; the close event may come too late.
+    results.onclick=e=>{if(e.target.closest('a')){clean();dialog.close()}};
+    // The padding also reports the dialog as target, and so does a text selection dragged outside.
+    const outside=e=>{
+      const box=dialog.getBoundingClientRect();
+      return e.target===dialog&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom);
+    };
+    let pressed=false;
+    dialog.onpointerdown=e=>{pressed=outside(e)};
+    dialog.onclick=e=>{if(pressed&&outside(e))dialog.close()};
+    const mac=/^mac/i.test(navigator.userAgentData?.platform||navigator.platform);
     addEventListener('keydown',e=>{
-      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
-        e.preventDefault();
-        dialog.open?dialog.close():open();
-      }
+      if(e.metaKey===e.ctrlKey||e.shiftKey||e.altKey||e.isComposing||e.defaultPrevented||e.key.toLowerCase()!=='k')return;
+      // In Mac text fields Control+K deletes to the end of the line.
+      if(mac&&e.ctrlKey&&e.target.matches?.(':read-write'))return;
+      if(!dialog.open&&find('dialog[open]'))return;
+      e.preventDefault();
+      if(e.repeat)return;
+      dialog.open?dialog.close():open();
     });
-    if(location.hash==='#search')open();
-    addEventListener('hashchange',()=>{if(location.hash==='#search'&&!dialog.open)open()});
+    const follow=()=>{location.hash==='#search'?open():dialog.close()};
+    follow();
+    addEventListener('hashchange',follow);
   }
   for(const button of document.querySelectorAll('[data-share]')){
     button.hidden=false;

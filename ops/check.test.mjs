@@ -122,7 +122,15 @@ test("Product sites package only referenced CSS and send navigation to the main 
     }
     assert(page.includes('href="' + site + '/projects/"'));
     assert(page.includes('href="' + site + '/rss.xml"'));
-    const both = page + readFileSync(join(path, "404.html"), "utf8");
+    const missing = readFileSync(join(path, "404.html"), "utf8");
+    for (const html of [page, missing]) {
+      assert(html.includes('<dialog id="finder" data-origin="' + site + '"'), slug);
+      assert(!html.includes('/#search"'), slug);
+      // Rewriting links must leave the inline scripts, and so their hashes, alone.
+      assert(html.includes("<script>" + readFileSync("src/explore.js", "utf8") + "</script>"), slug);
+    }
+    assert.equal(readFileSync(join(path, "search.json"), "utf8"), read("search.json"));
+    const both = page + missing;
     for (const asset of both.match(/\/_astro\/[\w.-]+/g)) {
       assert(existsSync(join("dist", asset)), asset);
       assert.equal(existsSync(join(path, asset)), asset.endsWith(".css"), asset);
@@ -165,6 +173,8 @@ test("Published HTML uses the static resource policy before loading assets", () 
     }
     assert(html.includes('<script>'+common+'</script>'));
     assert(html.includes('<script>'+explore+'</script>'));
+    assert.equal(html.match(/<dialog id="finder"|<button class="find-link" id="search-open" hidden/g)?.length,2,file);
+    assert(!html.includes('data-origin'),file);
     html=html.replace('<script>'+explore+'</script>','');
     let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' 'sha256-"+extra+"' ");
     // Product sites are built from the product pages and 404.html, so those stay free of the login check.
@@ -445,7 +455,7 @@ test('Guides, search, English downloads and release links resolve locally',()=>{
 const {runInNewContext} = await import('node:vm');
 // Only the DOM surface explore.js touches.
 class Node {
-  constructor(tag='div'){Object.assign(this,{tag,children:[],own:'',value:'',events:{},hidden:false})}
+  constructor(tag='div'){Object.assign(this,{tag,children:[],own:'',value:'',events:{},dataset:{},hidden:false})}
   set textContent(text){this.own=text;this.children=[]}
   get textContent(){return this.own+this.children.map(x=>x.textContent).join(' ')}
   get childElementCount(){return this.children.length}
@@ -453,6 +463,7 @@ class Node {
   replaceChildren(...items){this.own='';this.children=items}
   before(item){this.previous=item}
   setAttribute(){} removeAttribute(){} focus(){this.focused=true}
+  closest(tag){return this.tag===tag?this:null}
   addEventListener(key,fn){this.events[key]=fn}
 }
 function run(document,extra){
@@ -514,6 +525,101 @@ test('Search opens guide sections, loads once and recovers from failure',async()
   input.value='zhong';input.oninput({isComposing:true});
   assert.equal(status(),before);
   assert.equal(calls,2);
+});
+
+test('Search opens in place and leaves the address and other shortcuts alone',async()=>{
+  function visit(address,origin,navigator={platform:'MacIntel'}){
+    const input=new Node('input'),results=new Node(),close=new Node('button'),opener=new Node('button');
+    const dialog=Object.assign(new Node('dialog'),{open:false,showModal(){this.open=true},
+      close(){if(this.open){this.open=false;this.onclose()}},
+      getBoundingClientRect:()=>({left:100,right:500,top:100,bottom:400}),
+      querySelector:q=>({input,div:results,button:close})[q]});
+    if(origin)dialog.dataset.origin=origin;
+    const location=new URL(address),replaced=[],requests=[],page={other:null};
+    const document={createElement:tag=>new Node(tag),
+      querySelector:q=>({'#finder':dialog,'#search-open':opener,'dialog[open]':dialog.open?dialog:page.other})[q]??null};
+    const history={state:{kept:1},replaceState(state,_,url){replaced.push(state);location.href=String(url)}};
+    const rows=[['指南','/docs/palmhelm/#直连','正文'],['Palmhelm 指南','https://palmhelm.forsakesoul.cc/#en','正文']];
+    const events=run(document,{location,history,navigator:{userAgent:'',...navigator},fetch:async(...args)=>{requests.push(args);return {ok:true,json:async()=>rows}}});
+    const key=(extra={})=>{
+      const event={target:{},key:'k',metaKey:false,ctrlKey:false,shiftKey:false,altKey:false,isComposing:false,repeat:false,defaultPrevented:false,
+        preventDefault(){this.defaultPrevented=true},...extra};
+      const handled=event.defaultPrevented;
+      events.keydown(event);
+      return !handled&&event.defaultPrevented;
+    };
+    const press=(target,down,up=down)=>{
+      dialog.onpointerdown({target,clientX:down,clientY:200});
+      dialog.onclick({target,clientX:up,clientY:200});
+    };
+    return Object.assign(page,{input,results,close,opener,dialog,location,replaced,requests,events,key,press});
+  }
+  const settle=()=>new Promise(setImmediate);
+  let page=visit('https://probelet.forsakesoul.cc/?a=1#en',site);
+  assert.equal(page.opener.hidden,false);
+  assert.equal(page.requests.length,0);
+  for(const modifier of ['metaKey','ctrlKey']){
+    assert(page.key({[modifier]:true})&&page.dialog.open);
+    assert(page.key({[modifier]:true,key:'K'})&&!page.dialog.open);
+  }
+  await settle();
+  // Holding the keys must neither flicker nor fall through to the browser.
+  assert(page.key({metaKey:true,repeat:true})&&!page.dialog.open);
+  for(const extra of [{},{metaKey:true,ctrlKey:true},{metaKey:true,shiftKey:true},{ctrlKey:true,altKey:true},
+    {metaKey:true,isComposing:true},{metaKey:true,defaultPrevented:true},{metaKey:true,key:'j'}])
+    assert(!page.key(extra)&&!page.dialog.open,JSON.stringify(extra));
+  // Mac text fields, the search box included, keep Control+K for deleting to the end of the line.
+  const field={matches:selector=>selector===':read-write'},plain={matches:()=>false};
+  for(const [platform,kept] of [[{platform:'MacIntel'},true],[{userAgentData:{platform:'macOS'}},true],
+    [{platform:'Win32'},false],[{userAgentData:{platform:'Linux'},platform:'Linux x86_64'},false]]){
+    const visitor=visit(site+'/',undefined,platform);
+    for(const open of [true,false]){
+      assert.equal(visitor.key({ctrlKey:true,target:field}),!kept);
+      assert.equal(visitor.dialog.open,!kept&&open);
+    }
+    for(const press of [{metaKey:true,target:field},{ctrlKey:true,target:plain}]){
+      assert(visitor.key(press)&&visitor.dialog.open);
+      assert(visitor.key(press)&&!visitor.dialog.open);
+    }
+  }
+  page.other=new Node('dialog');
+  assert(!page.key({metaKey:true})&&!page.dialog.open);
+  page.other=null;
+
+  page.opener.onclick();
+  assert(page.opener.focused&&page.dialog.open);
+  page.press(page.dialog,110);
+  page.press(page.dialog,200,50);
+  page.press(page.close,0);
+  assert(page.dialog.open);
+  page.press(page.dialog,50);
+  assert(!page.dialog.open);
+  assert.equal(page.location.href,'https://probelet.forsakesoul.cc/?a=1#en');
+  assert.equal(page.replaced.length,0);
+
+  page.opener.onclick();
+  page.input.value='指南';page.input.oninput({});
+  assert.deepEqual(page.results.children.map(x=>x.href).sort(),[site+'/docs/palmhelm/#直连','https://palmhelm.forsakesoul.cc/#en']);
+  assert.equal(page.requests.length,1);
+  assert.equal(page.requests[0][0],'/search.json');
+  assert.deepEqual([page.requests[0][1].credentials,page.requests[0][1].redirect],['omit','error']);
+
+  // Every way out of a #search link drops that hash only.
+  for(const leave of [p=>p.close.onclick(),p=>p.dialog.close(),p=>p.key({metaKey:true}),p=>p.press(p.dialog,50),
+    p=>p.results.onclick({target:new Node('a')})]){
+    page=visit(site+'/changelog/?product=nakama#search');
+    assert(page.dialog.open);
+    leave(page);
+    assert(!page.dialog.open);
+    assert.equal(page.location.href,site+'/changelog/?product=nakama');
+    assert.deepEqual(page.replaced,[{kept:1}]);
+  }
+  // Back closes, forward opens again.
+  page=visit(site+'/#search');
+  page.location.hash='';page.events.hashchange();
+  assert(!page.dialog.open&&page.replaced.length===0);
+  page.location.hash='#search';page.events.hashchange();
+  assert(page.dialog.open);
 });
 
 test('Release filters follow the address and yield to version links',()=>{

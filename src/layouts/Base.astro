@@ -74,8 +74,8 @@ const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/do
 <a class="skip" href="#main">{en?'Skip to content':'跳到正文'}</a>
 <header class={account?'has-account':undefined}><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
 <nav>{(en?[['/en/','Tools'],['/','中文']]:nav).map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav>
-{en?<a class="find-link" href="/#search">Search (中文)</a>:product?<a href="/#search"  class="find-link">搜索</a>:account?<div class="actions"><button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button><a class="account" href="https://comments.forsakesoul.cc/me" referrerpolicy="no-referrer">账号</a></div>:<button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button>}</header>
-{!product&&!en&&<dialog id="finder" aria-label="全站搜索"><section class="bar"><input type="search" placeholder="搜索产品、文章、文档和更新" aria-label="全站搜索"/><button>关闭</button></section><section><div aria-live="polite"></div></section></dialog>}
+{account?<div class="actions"><button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button><a class="account" href="https://comments.forsakesoul.cc/me" referrerpolicy="no-referrer">账号</a></div>:<button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">{en?'Search (中文)':'搜索'}</button>}</header>
+<dialog id="finder" lang={en?'zh-CN':undefined} aria-label="全站搜索"><section class="bar"><input type="search" placeholder="搜索产品、文章、文档和更新" aria-label="全站搜索"/><button>关闭</button></section><section><div aria-live="polite"></div></section></dialog>
 <main id="main"><slot/></main>
 <footer>
   <span>© 2026 Forsakesoul</span>

@@ -5,29 +5,32 @@ import { join } from "node:path";
 const root = process.argv[2];
 if (!root) throw new Error("Supply a fresh output directory");
 const { routes } = JSON.parse(readFileSync("ops/wrangler.json", "utf8"));
+// Search runs on the product site; its results lead back to the main site.
+function standalone(file) {
+  const html = readFileSync(file, "utf8").replace(
+    /href="\/(?!_astro\/|mark\.svg)/g,
+    'href="https://forsakesoul.cc/',
+  );
+  const finder = '<dialog id="finder"';
+  if (html.split(finder).length !== 2) throw Error("Missing search: " + file);
+  return html.replace(finder, finder + ' data-origin="https://forsakesoul.cc"');
+}
 mkdirSync(root);
 for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
   const domain = slug + ".forsakesoul.cc";
   const dest = join(root, slug);
   mkdirSync(dest);
   mkdirSync(join(dest, "_astro"));
-  const html = readFileSync("dist/projects/" + slug + "/index.html", "utf8")
-    .replaceAll('href="/rss.xml"', 'href="https://forsakesoul.cc/rss.xml"')
-    .replace(
-      /href="\/(?!_astro\/|mark\.svg)/g,
-      'href="https://forsakesoul.cc/',
-    );
+  const html = standalone("dist/projects/" + slug + "/index.html");
   if (!html.includes('rel="canonical" href="https://' + domain + '/"'))
     throw Error(domain);
   writeFileSync(join(dest, "index.html"), html);
   const origin = "https://" + domain + "/";
   writeFileSync(join(dest, "robots.txt"), robots(origin));
   writeFileSync(join(dest, "sitemap.xml"), sitemap(origin, ["/"]));
-  const missing = readFileSync("dist/404.html", "utf8").replace(
-    /href="\/(?!_astro\/|mark\.svg)/g,
-    'href="https://forsakesoul.cc/',
-  );
+  const missing = standalone("dist/404.html");
   writeFileSync(join(dest, "404.html"), missing);
+  copyFileSync("dist/search.json", join(dest, "search.json"));
   const assets = (html + missing).match(/\/(?:(?:_astro|films)\/[\w.-]+|mark\.svg)/g);
   for (const asset of new Set(assets)) {
     if (asset.endsWith(".css")) {
