@@ -21,35 +21,96 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(dialog){
     const input=dialog.querySelector('input'), results=dialog.querySelector('div');
-    let rows;
+    const status=document.createElement('p'), limit=50;
+    status.setAttribute('role','status');
+    // Announce the count only; reading out every result on each keystroke is noise.
+    results.removeAttribute('aria-live');
+    results.before(status);
+    let rows,loading;
+    const lower=text=>text.toLowerCase();
+    // A cached index may still have the first three columns only.
+    const parse=([name,url,body,kind='',product='',heading])=>({name,url,body,kind,product,heading,
+      title:lower(heading??name),label:lower(name+' '+product),owner:lower(product),text:lower(body)});
+    const has=(row,term)=>row.label.includes(term)||row.text.includes(term);
+    function score(row,terms){
+      if(!terms.every(term=>has(row,term)))return -1;
+      // The product and guide name alone must not pull in every section of that guide.
+      if(row.heading!==undefined&&!terms.some(term=>row.title.includes(term)||row.text.includes(term)))return -1;
+      return terms.filter(term=>row.label.includes(term)).length*2
+        +terms.some(term=>row.title.includes(term)&&!row.owner.includes(term))+terms.includes(row.title);
+    }
+    function match(terms){
+      const found=[],pages=new Set();
+      for(const row of rows){
+        const points=score(row,terms);
+        if(points<0)continue;
+        found.push({row,points,source:row});
+        pages.add(row.url.split('#')[0]);
+      }
+      // Terms spread over several sections still lead to the guide itself.
+      for(const row of rows){
+        if(!row.url.startsWith('/docs/')||pages.has(row.url)||row.url.includes('#'))continue;
+        const parts=rows.filter(part=>part.url.split('#')[0]===row.url);
+        if(!terms.every(term=>parts.some(part=>has(part,term))))continue;
+        const text=terms.filter(term=>!row.label.includes(term));
+        found.push({row,points:-1,source:parts.find(part=>text.some(term=>part.text.includes(term)))||row});
+      }
+      return found.sort((a,b)=>b.points-a.points);
+    }
+    function excerpt(row,terms){
+      const hits=terms.filter(term=>row.text.includes(term));
+      const term=hits.find(term=>!row.owner.includes(term))??hits[0];
+      const start=term?Math.max(0,row.text.indexOf(term)-24):0;
+      return (start?'…':'')+row.body.slice(start,start+96)+(row.body.length>start+96?'…':'');
+    }
     function search(){
       if(!rows)return;
-      const terms=input.value.toLowerCase().trim().split(/\s+/);
+      const terms=lower(input.value).split(/\s+/).filter(Boolean);
       results.replaceChildren();
-      for(const [name,url,body] of rows){
-        const text=(name+' '+body).toLowerCase();
-        if(!terms.every(term=>text.includes(term)))continue;
+      if(!terms.length){status.textContent='输入关键词，查找产品、文档章节、文章和更新。';return}
+      const found=match(terms);
+      for(const {row,source} of found.slice(0,limit)){
         const link=document.createElement('a');
         link.className='row';
-        link.href=url;
-        link.textContent=name;
+        link.href=row.url;
+        const place=row.heading===undefined?row.product:row.name.slice(0,-row.heading.length-3);
+        for(const [tag,text] of [['b',row.heading??row.name],['small',[row.kind,place].filter(Boolean).join(' · ')],['span',excerpt(source,terms)]]){
+          if(!text)continue;
+          const part=document.createElement(tag);
+          part.textContent=text;
+          link.append(part);
+        }
         results.append(link);
       }
-      if(!results.childElementCount)results.textContent='没有找到结果，试试更短的关键词。';
+      status.textContent=!found.length?'没有找到结果，试试更短的关键词。'
+        :'找到 '+found.length+' 条结果'+(found.length>limit?'，显示前 '+limit+' 条，再加一个关键词可缩小范围。':'');
     }
-    input.oninput=search;
-    const open=async()=>{
-      dialog.showModal();
-      input.focus();
-      if(!rows){
-        results.textContent='读取索引…';
-        try {
-          const response=await fetch('/search.json',{redirect:'error'});
-          if(!response.ok)throw Error();
-          rows=await response.json();
-        }catch{results.textContent='索引暂不可用，请关闭后重试。';return}
+    // Skip half-typed pinyin; compositionend delivers the final text.
+    input.oninput=e=>{if(!e.isComposing)search()};
+    input.addEventListener('compositionend',search);
+    async function load(){
+      if(rows||loading)return;
+      loading=true;
+      results.replaceChildren();
+      status.textContent='读取索引…';
+      try{
+        const response=await fetch('/search.json',{redirect:'error',signal:AbortSignal.timeout?.(20000)});
+        if(!response.ok)throw Error();
+        rows=(await response.json()).map(parse);
+      }catch{
+        status.textContent='索引暂不可用，请检查网络后重试。';
+        const retry=document.createElement('button');
+        retry.textContent='重试';
+        retry.onclick=()=>{input.focus();load()};
+        results.append(retry);
       }
+      loading=false;
       search();
+    }
+    const open=()=>{
+      if(!dialog.open)dialog.showModal();
+      input.focus();
+      if(rows)search();else load();
     };
     find('#search-open').hidden=false;
     find('#search-open').onclick=open;
@@ -80,27 +141,65 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const product=find('#release-product'),month=find('#release-month');
   if(product){
-    const filter=()=>{
+    const filters={product,month},rows=[...document.querySelectorAll('[data-release]')],count=find('#release-count');
+    const field={product:'release',month:'month'};
+    const offered=(select,value)=>[...select.options].some(option=>option.value===value);
+    function filter(notes=[]){
       let n=0;
-      for(const row of document.querySelectorAll('[data-release]')){
-        row.hidden=!!((product.value&&row.dataset.release!==product.value)||(month.value&&row.dataset.month!==month.value));
+      for(const row of rows){
+        row.hidden=Object.keys(filters).some(key=>filters[key].value&&row.dataset[field[key]]!==filters[key].value);
         if(!row.hidden)n++;
       }
-      find('#release-count').textContent=n+' 条记录';
-    };
-    function reveal(){
-      const target=document.getElementById(location.hash.slice(1));
-      if(target?.closest('[data-release]')){
-        product.value=month.value='';
-        filter();
-        const detail=target.closest('[data-release]').querySelector('details');
+      if(!n)notes=[...notes,'可改选全部产品或全部月份。'];
+      count.textContent=[n+' 条记录',...notes].join(' · ');
+    }
+    function anchor(){
+      const raw=location.hash.slice(1);
+      let text=raw;
+      try{text=decodeURIComponent(raw)}catch{}
+      // Version ids are themselves percent-encoded, so the raw form goes first.
+      const target=raw?document.getElementById(raw)||document.getElementById(text):null;
+      const row=target?.closest('[data-release]');
+      const missing=!target&&[...product.options].some(({value})=>value&&(text===value||text.startsWith(value+'-')));
+      return {row,missing};
+    }
+    // The address is the only stored state; every navigation event replays it.
+    function restore(locate){
+      const url=new URL(location.href),notes=[],{row,missing}=anchor();
+      let conflict=false;
+      for(const key in filters){
+        const value=url.searchParams.get(key)||'',known=offered(filters[key],value);
+        filters[key].value=known?value:'';
+        if(row&&value&&row.dataset[field[key]]!==value){
+          filters[key].value='';
+          url.searchParams.delete(key);
+          conflict=true;
+        }else if(!known)notes.push(key==='product'?'链接里的产品没有更新记录，已显示全部产品':'链接里的月份没有近期记录，已显示全部月份');
+      }
+      if(conflict)history.replaceState(history.state,'',url);
+      if(missing)notes.push('链接里的版本不在最近五次发布内，可从下方版本进入发布原文查找');
+      filter(notes);
+      if(row&&locate){
+        const detail=row.querySelector('details');
         detail.open=true;
         detail.scrollIntoView();
-      }else filter();
+      }
     }
-    product.onchange=month.onchange=filter;
-    addEventListener('hashchange',reveal);
-    reveal();
+    product.onchange=month.onchange=()=>{
+      const url=new URL(location.href),{row,missing}=anchor();
+      for(const key in filters){
+        if(filters[key].value)url.searchParams.set(key,filters[key].value);
+        else url.searchParams.delete(key);
+      }
+      if(row||missing)url.hash='';
+      if(url.href!==location.href)history.pushState(null,'',url);
+      filter();
+    };
+    addEventListener('hashchange',()=>restore(true));
+    addEventListener('popstate',()=>restore(true));
+    // Browsers refill the selects after load and on return from the page cache. Keep the scroll position.
+    addEventListener('pageshow',()=>restore(false));
+    restore(true);
   }
   for(const box of document.querySelectorAll('.bench')){
     const inputs=[...box.querySelectorAll('input')],out=box.querySelector('output');

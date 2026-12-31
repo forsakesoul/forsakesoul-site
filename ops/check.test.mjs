@@ -351,3 +351,138 @@ test('Guides, search, English downloads and release links resolve locally',()=>{
    assert(read(url+'index.html').includes('id="'+decodeURIComponent(id)+'"'),file+' '+url+'#'+id);
  }
 });
+
+const {runInNewContext} = await import('node:vm');
+// Only the DOM surface explore.js touches.
+class Node {
+  constructor(tag='div'){Object.assign(this,{tag,children:[],own:'',value:'',events:{},hidden:false})}
+  set textContent(text){this.own=text;this.children=[]}
+  get textContent(){return this.own+this.children.map(x=>x.textContent).join(' ')}
+  get childElementCount(){return this.children.length}
+  append(...items){this.children.push(...items)}
+  replaceChildren(...items){this.own='';this.children=items}
+  before(item){this.previous=item}
+  setAttribute(){} removeAttribute(){} focus(){this.focused=true}
+  addEventListener(key,fn){this.events[key]=fn}
+}
+function run(document,extra){
+  const events={};
+  document.querySelectorAll??=()=>[];
+  document.addEventListener=(key,fn)=>events[key]=fn;
+  runInNewContext(readFileSync('src/explore.js','utf8'),{document,URL,AbortSignal,navigator:{userAgent:''},
+    addEventListener:(key,fn)=>events[key]=fn,...extra});
+  events.DOMContentLoaded();
+  return events;
+}
+
+test('Search opens guide sections, loads once and recovers from failure',async()=>{
+  const index=JSON.parse(read('search.json')).map(row=>row[1]);
+  assert.equal(new Set(index).size,index.length);
+  for(const path of index.filter(url=>/^\/docs\/[^#]+$/.test(url))){
+    const ids=[...read(path+'index.html').matchAll(/<h[1-6] id="([^"]+)"/g)].map(x=>x[1]);
+    assert.deepEqual(index.filter(url=>url.startsWith(path+'#')),ids.map(id=>path+'#'+id));
+  }
+  // Fixture text: the synced guides change without a code review.
+  const guide=(title,text)=>['Palmhelm · 使用概览'+(title&&' · '+title),'/docs/palmhelm/'+(title&&'#'+title),text,'文档','Palmhelm',...(title?[title]:[])];
+  const rows=[['旧索引条目','/lab/','只有三列'],['Palmhelm','https://palmhelm.forsakesoul.cc/','用 iPhone 处理审批','产品','Palmhelm'],
+    guide('','前言'),guide('直连','经 Tailscale 直连 Mac'),guide('审批与提问','在手机上处理 agent 的审批与提问'),guide('<img src=x>','纯文本'),
+    ['说明','/blog/palmhelm/','审批与提问的 Palmhelm 笔记','文章','Palmhelm'],
+    ...Array.from({length:60},(_,i)=>['Nakama v'+i,'/changelog/#nakama-v'+i,'修复','更新','Nakama'])];
+  const input=new Node('input'),results=new Node(),close=new Node('button'),opener=new Node('button');
+  const dialog=Object.assign(new Node('dialog'),{open:false,showModal(){this.open=true},close(){this.open=false},
+    querySelector:q=>({input,div:results,button:close})[q]});
+  const document={createElement:tag=>new Node(tag),querySelector:q=>({'#finder':dialog,'#search-open':opener})[q]??null};
+  let calls=0,reply=async()=>{throw Error('offline')};
+  run(document,{location:{hash:''},fetch:(...args)=>{calls++;return reply(...args)}});
+  const settle=()=>new Promise(setImmediate), status=()=>results.previous.textContent;
+  const search=text=>{input.value=text;input.oninput({});return results.children};
+  assert.equal(calls,0);
+  opener.onclick();await settle();
+  assert.match(status(),/重试/);
+  let release;
+  reply=()=>new Promise(done=>release=()=>done({ok:true,json:async()=>rows}));
+  results.children[0].onclick();
+  dialog.close();opener.onclick();
+  assert.equal(calls,2);
+  input.value='Palmhelm 审批与提问';
+  release();await settle();
+  const first=results.children[0];
+  assert.equal(first.href,'/docs/palmhelm/#审批与提问');
+  assert.deepEqual(first.children.map(x=>x.textContent),['审批与提问','文档 · Palmhelm · 使用概览','在手机上处理 agent 的审批与提问']);
+  assert.deepEqual(search('PALMHELM tailscale').map(x=>x.href),['/docs/palmhelm/#直连']);
+  assert.equal(search('Palmhelm')[0].href,'https://palmhelm.forsakesoul.cc/');
+  // Terms from different sections fall back to the guide root.
+  assert.deepEqual(search('tailscale 纯文本').map(x=>x.href),['/docs/palmhelm/']);
+  assert.equal(search('<img')[0].children[0].textContent,'<img src=x>');
+  assert.equal(search('三列')[0].href,'/lab/');
+  assert.equal(search('  ').length,0);
+  assert.equal(search('没有这个词xyz').length,0);
+  assert.match(status(),/没有找到/);
+  assert.equal(search('nakama').length,50);
+  assert.match(status(),/60 条结果，显示前 50 条/);
+  const before=status();
+  input.value='zhong';input.oninput({isComposing:true});
+  assert.equal(status(),before);
+  assert.equal(calls,2);
+});
+
+test('Release filters follow the address and yield to version links',()=>{
+  function visit(address){
+    const entry=(product,month,...ids)=>{
+      const detail={open:false,scrollIntoView(){this.scrolled=(this.scrolled||0)+1}};
+      const row={ids,detail,dataset:{release:product,month},querySelector:()=>detail,closest:()=>row};
+      return row;
+    };
+    const rows=[entry('nakama','2026-12','nakama','nakama-v0.2.28'),entry('nakama','2026-11','nakama-v0.2.1%2B1'),
+      entry('palmhelm','2026-12','palmhelm','palmhelm-v1.0-176')];
+    const select=(...values)=>({value:'',options:['',...values].map(value=>({value}))});
+    const product=select('nakama','palmhelm','probelet'),month=select('2026-12','2026-11'),count=new Node();
+    const location=new URL(address,'https://forsakesoul.cc/changelog/'),pushed=[],replaced=[];
+    const history={state:null,pushState(s,t,url){pushed.push(String(url));location.href=String(url)},
+      replaceState(s,t,url){replaced.push(String(url));location.href=String(url)}};
+    const main={closest:()=>null};
+    const document={querySelector:q=>({'#release-product':product,'#release-month':month,'#release-count':count,'.find-link':{}})[q]??null,
+      querySelectorAll:q=>q==='[data-release]'?rows:[],
+      getElementById:id=>id==='main'?main:rows.find(row=>row.ids.includes(id))??null};
+    const events=run(document,{location,history});
+    return {product,month,location,pushed,replaced,rows,events,text:()=>count.textContent,
+      shown:()=>rows.filter(row=>!row.hidden).map(row=>row.ids.at(-1)),url:()=>location.href.slice(location.origin.length+11)};
+  }
+  let page=visit('?from=rss#nakama-v0.2.28');
+  assert(page.rows[0].detail.open&&page.replaced.length===0);
+  page.product.value='nakama';page.product.onchange();
+  page.month.value='2026-11';page.month.onchange();
+  assert.deepEqual(page.pushed.map(x=>x.split('/changelog/')[1]),['?from=rss&product=nakama','?from=rss&product=nakama&month=2026-11']);
+  assert.deepEqual(page.shown(),['nakama-v0.2.1%2B1']);
+  page.location.href=page.pushed[0];page.events.popstate();page.events.pageshow();
+  assert.equal(page.month.value,'');
+  assert.deepEqual(page.shown(),['nakama-v0.2.28','nakama-v0.2.1%2B1']);
+  assert.equal(page.pushed.length,2);
+
+  // Only the conflicting filter goes; both kinds of old links locate their entry.
+  page=visit('?product=palmhelm&month=2026-12&from=rss#nakama');
+  assert.equal(page.url(),'?month=2026-12&from=rss#nakama');
+  assert.deepEqual([page.product.value,page.month.value],['','2026-12']);
+  assert(page.rows[0].detail.open);
+  page.events.pageshow();
+  assert.equal(page.rows[0].detail.scrolled,1);
+  page=visit('?product=nakama&month=2026-12#nakama-v0.2.1%2B1');
+  assert.equal(page.url(),'?product=nakama#nakama-v0.2.1%2B1');
+  assert(page.rows[1].detail.open);
+
+  page=visit('?product=<b>&month=2020-01');
+  assert.equal(page.shown().length,3);
+  assert.match(page.text(),/^3 条记录 · .*产品.*月份/);
+  assert.equal(page.replaced.length,0);
+  page=visit('?product=palmhelm&month=2026-11');
+  assert.match(page.text(),/^0 条记录 · 可改选/);
+  page=visit('?product=nakama#nakama-v0.1.0');
+  assert.match(page.text(),/^2 条记录 · .*不在最近五次发布/);
+  page.product.value='';page.product.onchange();
+  assert.equal(page.url(),'');
+  for(const hash of ['#main','#search','#%E0%A4%A']){
+    page=visit('?product=nakama'+hash);
+    assert.equal(page.text(),'2 条记录');
+    assert.equal(page.replaced.length,0);
+  }
+});

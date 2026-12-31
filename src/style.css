@@ -765,6 +765,10 @@ main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
 #finder::backdrop{background:#10233288}
 #finder .bar{display:flex;gap:10px;margin:0 0 10px}
 #finder section+section{overflow:auto;max-height:54vh}
+#finder .row{display:block;padding:12px 4px}
+#finder .row :is(b,small,span){display:block;overflow-wrap:anywhere}
+#finder .row span{font:inherit;font-size:.86em}
+#finder [role=status]{margin:0 0 8px}
 @media(max-width:760px){
  .logbook{grid-template-columns:1fr;gap:20px}
  html:root .hero img{width:36%;max-height:88px;margin:0 auto}
