@@ -140,6 +140,9 @@ test("Published HTML uses the static resource policy before loading assets", () 
   const explore=readFileSync('src/explore.js','utf8');
   const extra=createHash('sha256').update(explore).digest('base64');
   const hash=createHash('sha256').update(common).digest('base64');
+  const account=readFileSync('src/account.js','utf8');
+  const status='https://comments.forsakesoul.cc/me/status';
+  let checked=0;
   const policy =
     "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
@@ -164,6 +167,16 @@ test("Published HTML uses the static resource policy before loading assets", () 
     assert(html.includes('<script>'+explore+'</script>'));
     html=html.replace('<script>'+explore+'</script>','');
     let expected=(scripted?policy.replace('script-src ',"script-src 'sha256-"+digest+"' "):policy).replace("script-src ","script-src 'sha256-"+hash+"' 'sha256-"+extra+"' ");
+    // Product sites are built from the product pages and 404.html, so those stay free of the login check.
+    if(product||file.startsWith('en/')||file==='404.html'){
+      assert(!html.includes(account)&&!html.includes(status)&&!html.includes('class="account"'),file);
+    }else{
+      checked++;
+      assert(html.includes('<a class="account" href="https://comments.forsakesoul.cc/me" referrerpolicy="no-referrer">账号</a>'),file);
+      assert.equal(html.split('<script>'+account+'</script>').length,2,file);
+      html=html.replace('<script>'+account+'</script>','');
+      expected=expected.replace(' https://static'," 'sha256-"+createHash('sha256').update(account).digest('base64')+"' https://static")+' '+status;
+    }
     if(product)expected+=" https://forsakesoul.cc/product-data.json; media-src 'self'";
     if(article)expected+='; frame-src https://comments.forsakesoul.cc';
     const reader='<script>'+js+'</script>';
@@ -180,6 +193,7 @@ test("Published HTML uses the static resource policy before loading assets", () 
     );
     assert.doesNotMatch(html, /(?:\bsrc|\bsrcset)="(?!\/(?!\/))/i, file);
   }
+  assert(checked>0);
 });
 
 test("Sitemap matches the canonical main-site pages", () => {
@@ -316,6 +330,82 @@ test('Theme migrates between domains and restores after history navigation', asy
   assert.equal(blocked.theme(),'dark');
   cookie='forsakesoul-theme=invalid';
   assert.equal(page('nakama.forsakesoul.cc','light').theme(),'light');
+});
+
+test('Account link follows the login and stays neutral when the answer is missing or late',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const source=readFileSync('src/account.js','utf8');
+  const settle=()=>new Promise(setImmediate);
+  function page(origin='https://forsakesoul.cc',visibilityState='visible'){
+    const events={},calls=[],timers=new Map(),label={},navigator={onLine:true};
+    let ids=0;
+    const link={textContent:'账号',setAttribute:(key,value)=>label[key]=value,removeAttribute:key=>delete label[key],
+      toggleAttribute:(key,on)=>on?label[key]='':delete label[key]};
+    const document={visibilityState,querySelector:()=>link,addEventListener:(key,fn)=>events[key]=fn};
+    runInNewContext(source,{document,location:{origin},navigator,AbortController,addEventListener:document.addEventListener,
+      setTimeout:(fn,ms)=>{timers.set(++ids,{fn,ms});return ids},clearTimeout:id=>timers.delete(id),
+      fetch:(url,options)=>new Promise((resolve,reject)=>{
+        calls.push({url,options,answer:(body,status=200)=>resolve({status,json:async()=>JSON.parse(body)}),fail:reject});
+        options.signal.addEventListener('abort',()=>reject(Error('aborted')));
+      })});
+    const fire=(key,event={})=>events[key](event);
+    return {calls,fire,label,link,navigator,
+      view:state=>{document.visibilityState=state;fire('visibilitychange')},
+      waits:()=>[...timers.values()].map(timer=>timer.ms),
+      run:()=>{const [id,timer]=[...timers].at(-1);timers.delete(id);timer.fn()},
+      reply:async(...args)=>{calls.at(-1).answer(...args);await settle()}};
+  }
+  for(const origin of ['http://127.0.0.1:4321','https://www.forsakesoul.cc','https://nakama.forsakesoul.cc'])assert.equal(page(origin).calls.length,0);
+  const p=page(),yes='{"signedIn":true}',no='{"signedIn":false}';
+  const {signal,...options}=p.calls[0].options;
+  assert.equal(p.calls[0].url,'https://comments.forsakesoul.cc/me/status');
+  assert.deepEqual({...options},{credentials:'include',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error'});
+  assert.equal(p.link.textContent,'账号');
+  await p.reply(yes);
+  assert.equal(p.link.textContent,'我的');
+  assert.deepEqual(p.label,{'data-signed-in':'','aria-label':'我的（已登录）'});
+  assert.deepEqual(p.waits(),[600000]);
+  p.run();assert.equal(p.calls.length,2);
+  await p.reply(no);
+  assert.equal(p.link.textContent,'登录');assert.deepEqual(p.label,{});assert.deepEqual(p.waits(),[]);
+  // A quick round trip to another tab asks again; the events of one return share a request.
+  p.view('hidden');p.view('visible');p.fire('focus');p.fire('pageshow',{persisted:true});p.fire('online');
+  assert.equal(p.calls.length,2);assert.deepEqual(p.waits(),[100]);p.run();
+  assert.equal(p.calls.length,3);
+  const late=p.calls[2];
+  p.view('hidden');assert(late.options.signal.aborted);p.view('visible');p.run();
+  assert.equal(p.calls.length,4);
+  await p.reply(yes);late.answer(no);await settle();
+  assert.equal(p.link.textContent,'我的');
+  p.view('hidden');assert.deepEqual(p.waits(),[]);
+  p.fire('focus');p.run();assert.equal(p.calls.length,4);
+  p.view('visible');p.run();
+  p.navigator.onLine=false;p.fire('offline');
+  assert.equal(p.link.textContent,'账号');assert(p.calls[4].options.signal.aborted);
+  p.view('hidden');p.view('visible');p.run();assert.equal(p.calls.length,5);
+  p.navigator.onLine=true;p.fire('online');p.run();assert.equal(p.calls.length,6);
+  for(const [body,status] of [['{"signedIn":"true"}'],['null'],['<html>'],[yes,503]]){
+    await p.reply(yes);assert.equal(p.link.textContent,'我的');
+    p.run();await p.reply(body,status);
+    assert.equal(p.link.textContent,'账号',body);assert.deepEqual(p.label,{});assert.deepEqual(p.waits(),[]);
+    p.view('hidden');p.view('visible');p.run();
+  }
+  // Windows side by side stay visible, so only focus reveals a login or logout made in the other one.
+  await p.reply(no);
+  for(const [body,text] of [[yes,'我的'],[no,'登录'],[yes,'我的']]){
+    p.fire('focus');p.run();
+    const older=p.calls.at(-1);
+    p.fire('focus');p.fire('focus');assert(older.options.signal.aborted);p.run();
+    await p.reply(body);older.answer(body===yes?no:yes);await settle();
+    assert.equal(p.link.textContent,text);assert.deepEqual(p.waits(),body===yes?[600000]:[]);
+  }
+  p.run();
+  assert.deepEqual(p.waits(),[5000]);p.run();await settle();
+  assert.equal(p.link.textContent,'账号');
+  const hidden=page(undefined,'hidden');
+  assert.equal(hidden.calls.length,0);hidden.view('visible');hidden.run();assert.equal(hidden.calls.length,1);
+  hidden.fire('pageshow',{persisted:false});assert.deepEqual(hidden.waits(),[5000]);
+  assert.doesNotMatch(source,/localStorage|sessionStorage|cookie|console/i);
 });
 
 test('Pages retains the direct-origin dependencies of regional mirrors', () => {

@@ -10,6 +10,7 @@ import showcase from '../showcase.js?raw';
 import cards from '../cards.js?raw';
 import reader from '../reader.js?raw';
 import downloads from '../downloads.js?raw';
+import accountScript from '../account.js?raw';
 const contactEmail = 'lfc060725@gmail.com';
 const {en=false,counterpart}=Astro.props;
 const path=Astro.url.pathname;
@@ -17,8 +18,11 @@ const script=Astro.props.product ? showcase : path.startsWith('/blog/') || path=
   : path==='/downloads/' ? downloads
   : path==='/' || path==='/projects/' ? cards : '';
 const integrity=createHash('sha256').update(script).digest('base64');
+// Product sites reuse the product pages and the 404 page, so neither may carry the login check.
+const account=!Astro.props.product&&!en&&!Astro.props.missing;
+const accountHash=createHash('sha256').update(accountScript).digest('base64');
 const discussion=/^\/blog\/[a-z0-9-]+\/$/.test(Astro.url.pathname);
-const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' 'sha256-${exploreHash}' ${script?"'sha256-"+integrity+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${Astro.props.product?" https://forsakesoul.cc/product-data.json; media-src 'self'":""}${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;
+const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' 'sha256-${exploreHash}' ${script?"'sha256-"+integrity+"' ":""}${account?"'sha256-"+accountHash+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${account?' https://comments.forsakesoul.cc/me/status':''}${Astro.props.product?" https://forsakesoul.cc/product-data.json; media-src 'self'":""}${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;
 const {product, title, canonical, date, missing=false, image="/share.png", description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const cover = new URL(image, Astro.site).href;
@@ -68,9 +72,9 @@ const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/do
 <link rel="icon" href="/mark.svg"/><link rel="alternate" type="application/rss+xml" title="Forsakesoul" href="/rss.xml"/>
 </head><body>
 <a class="skip" href="#main">{en?'Skip to content':'跳到正文'}</a>
-<header><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
+<header class={account?'has-account':undefined}><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
 <nav>{(en?[['/en/','Tools'],['/','中文']]:nav).map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav>
-{en?<a class="find-link" href="/#search">Search (中文)</a>:product?<a href="/#search"  class="find-link">搜索</a>:<button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button>}</header>
+{en?<a class="find-link" href="/#search">Search (中文)</a>:product?<a href="/#search"  class="find-link">搜索</a>:account?<div class="actions"><button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button><a class="account" href="https://comments.forsakesoul.cc/me" referrerpolicy="no-referrer">账号</a></div>:<button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button>}</header>
 {!product&&!en&&<dialog id="finder" aria-label="全站搜索"><section class="bar"><input type="search" placeholder="搜索产品、文章、文档和更新" aria-label="全站搜索"/><button>关闭</button></section><section><div aria-live="polite"></div></section></dialog>}
 <main id="main"><slot/></main>
 <footer>
@@ -85,4 +89,5 @@ const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/do
 </footer>
 <script is:inline set:html={explore}></script>
 {script&&<script is:inline set:html={script}></script>}
+{account&&<script is:inline set:html={accountScript}></script>}
 </body></html>

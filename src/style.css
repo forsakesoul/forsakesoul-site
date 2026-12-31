@@ -768,6 +768,14 @@ main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
   color:inherit;border:1px solid var(--rule);border-radius:9px;font:inherit
 }
 .find-link,#finder button,[data-share],.trial button{font:inherit;color:var(--compass);background:none;border:0;cursor:pointer;min-height:44px;white-space:nowrap}
+/* Without the tag, a single row keeps clear gaps down to 761px. */
+@media(max-width:860px){.has-account .brand:after{display:none}}
+/* The width fits the longest state, so a late answer moves nothing. */
+.actions{display:flex;align-items:center;gap:6px}
+.account{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:84px;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:24px;color:var(--compass);text-decoration:none;white-space:nowrap}
+.account[data-signed-in]:before{content:"✓";font-weight:700}
+.actions > :active{transform:translateY(1px);background:var(--sand)}
+@media(hover:hover){.account:hover{background:var(--tint)}}
 [data-share]{white-space:normal;overflow-wrap:anywhere;text-decoration:underline}
 #finder{width:min(640px,94vw);max-height:80vh;margin:auto}
 #finder::backdrop{background:#10233288}
@@ -781,9 +789,16 @@ main:has(.reading-size) .prose pre {font-size:max(.8125rem,.92em)}
  .logbook{grid-template-columns:1fr;gap:20px}
  html:root .hero img{width:36%;max-height:88px;margin:0 auto}
  html:root .hero{padding:18px 20px;margin-bottom:20px;gap:8px}
- header .find-link{position:absolute;right:16px;top:11px}
+ header > .find-link{position:absolute;right:16px;top:11px}
+ /* Same height as pages without the account link: 11 + 44 + 2 equals 18 + 31 + 8. */
+ .has-account{padding-top:11px;gap:2px 0}
+ .has-account nav{order:1;width:100%}
  .shelf .bar{margin-bottom:16px}
  .handbook{padding-inline:14px}
+}
+@media(max-width:420px){
+ .actions{gap:2px}
+ .account{min-width:72px;padding:0 8px}
 }
 .trial fieldset{border:0;padding:0;min-width:0}
 .trial legend{font-size:.86em;color:var(--muted)}
