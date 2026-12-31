@@ -1,36 +1,6 @@
 ---
-import qr from 'qrcode-generator';
-import ReadingSize from '../../ReadingSize.astro';
-import Discussion from '../../Discussion.astro';
-import Base from '../../layouts/Base.astro';
+import Article from '../../Article.astro';
 import {posts} from '../../data.js';
-import {products} from '../../products.js';
-
 export function getStaticPaths(){return posts.map(post=>({params:{slug:post.slug},props:{post}}))}
-const {title,date,tag,Content,description,getHeadings,slug,minutes,updated,cover}=Astro.props.post;
-const canonical=new URL(Astro.url.pathname,Astro.site).href;
-const code=qr(0,'M');code.addData(canonical);code.make();
-const headings=getHeadings().filter(h=>h.depth===2);
-const product=products.find(p=>p.article===slug);
-const share='/social/'+slug+'.jpg';
-const pairs={palmhelm:'routecheck',routecheck:'palmhelm',nakama:'skills',skills:'nakama'};
-const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[slug]||b.tag===tag)-Number(a.slug===pairs[slug]||a.tag===tag)).slice(0,2);
 ---
-<Base date={date} title={title} description={description} image={share}>
-<progress hidden id="reading" aria-label="阅读进度" max="1" value="0"></progress>
-<article class="prose">
-<ReadingSize><a class="back" href="/blog/">← 全部文章</a></ReadingSize>
-<h1>{title}</h1><small class="meta"><time datetime={date}>{date}</time> · {tag} · {minutes} 分钟阅读 {updated&&updated!==date&&<time datetime={updated}> · 更新于 {updated}</time>} · <a class="join" href="#discussion">参与评论</a> · <button class="copy-url" data-copy-url>复制链接</button></small>
-{headings.length>0&&<details class:list={["contents",{extended:headings.length>=5}]}><summary>文章目录</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
-{cover&&<img class="lead" src={cover} alt={title} />}
-<Content/>
-<div class="share">
-<button class="copy-url" data-copy-url>复制链接</button>
-<a target="_blank" rel="noopener noreferrer" href={'https://twitter.com/intent/tweet?'+new URLSearchParams({text:title,url:canonical})}>分享到 X ↗</a>
-<details><summary>微信扫码</summary><div aria-label="微信扫描文章二维码" set:html={code.createSvgTag(5,20)}/></details>
-</div>
-</article>
-<Discussion slug={slug}/>
-<aside class="more">{product&&<p><a href={product.domain}>{product.name} ↗</a> · <a href={'/docs/#'+product.slug}>使用文档 →</a></p>}
-<h2>继续阅读</h2>{related.map(p=><a class="row" href={'/blog/'+p.slug+'/'}><div><b>{p.title}</b><small class="excerpt">{p.description}</small></div><span>→</span></a>)}<a class="back" href="#main">回到顶部 ↑</a></aside>
-</Base>
+<Article post={Astro.props.post}/>

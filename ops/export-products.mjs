@@ -30,7 +30,8 @@ for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
   writeFileSync(join(dest, "sitemap.xml"), sitemap(origin, ["/"]));
   const missing = standalone("dist/404.html");
   writeFileSync(join(dest, "404.html"), missing);
-  copyFileSync("dist/search.json", join(dest, "search.json"));
+  for (const name of ["search.json", "search.en.json"])
+    copyFileSync("dist/" + name, join(dest, name));
   const assets = (html + missing).match(/\/(?:(?:_astro|films)\/[\w.-]+|mark\.svg)/g);
   for (const asset of new Set(assets)) {
     if (asset.endsWith(".css")) {

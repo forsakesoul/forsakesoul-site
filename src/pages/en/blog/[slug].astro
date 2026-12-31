@@ -1,0 +1,6 @@
+---
+import Article from '../../../Article.astro';
+import {translations} from '../../../data.js';
+export function getStaticPaths(){return [...translations.values()].map(post=>({params:{slug:post.slug},props:{post}}))}
+---
+<Article en post={Astro.props.post}/>

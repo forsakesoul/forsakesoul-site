@@ -2,12 +2,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const find=selector=>document.querySelector(selector);
   const brief=find('.trial input[type=text]');
   if(brief){
-    const details=[...document.querySelectorAll('.trial-result p')];
-    const initial=details.map(x=>x.textContent);
+    const details=['zh','en'].flatMap(lang=>[...document.querySelectorAll('.trial-result [data-lang='+lang+']')].map((x,i)=>({x,lang,i,initial:x.textContent})));
+    const flow={zh:['明确交付范围和可验证的完成条件','实现最小可用版本并运行测试','独立复查需求、边界和回归，交还 Owner 验收'],
+      en:['Agree on the scope and on results that can be checked','Build the smallest version that works and run the tests','Review requirements, edge cases and regressions, then return it to the Owner']};
     brief.oninput=()=>{
       const task=brief.value.trim();
-      const flow=['明确交付范围和可验证的完成条件','实现最小可用版本并运行测试','独立复查需求、边界和回归，交还 Owner 验收'];
-      details.forEach((x,i)=>x.textContent=task?task+' · '+flow[i]:initial[i]);
+      for(const {x,lang,i,initial} of details)x.textContent=task?task+' · '+flow[lang][i]:initial;
     };
   }
   const dialog=find('#finder');
@@ -16,11 +16,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     const status=document.createElement('p'), limit=50;
     // Product sites carry the shared index, whose paths belong to the main site.
     const origin=dialog.dataset.origin??'';
+    let en=document.documentElement.lang==='en';
     status.setAttribute('role','status');
     // Announce the count only; reading out every result on each keystroke is noise.
     results.removeAttribute('aria-live');
     results.before(status);
-    let rows,loading;
+    let rows,loading,turn=0;
     const lower=text=>text.toLowerCase();
     // A cached index may still have the first three columns only.
     const parse=([name,url,body,kind='',product='',heading])=>({name,url,body,kind,product,heading,
@@ -61,7 +62,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(!rows)return;
       const terms=lower(input.value).split(/\s+/).filter(Boolean);
       results.replaceChildren();
-      if(!terms.length){status.textContent='输入关键词，查找产品、文档章节、文章和更新。';return}
+      if(!terms.length){status.textContent=en?'Type a word to find tools and articles.':'输入关键词，查找产品、文档章节、文章和更新。';return}
       const found=match(terms);
       for(const {row,source} of found.slice(0,limit)){
         const link=document.createElement('a');
@@ -76,6 +77,16 @@ document.addEventListener('DOMContentLoaded',()=>{
         }
         results.append(link);
       }
+      if(en){
+        status.textContent=!found.length?'Nothing found in English. Try a shorter word.'
+          :found.length+(found.length===1?' result':' results')+(found.length>limit?', showing the first '+limit+'. Add a word to narrow it down.':'');
+        if(found.length)return;
+        // Guides and release notes exist in Chinese only.
+        const link=document.createElement('a');
+        link.className='row';link.href=origin+'/?lang=zh#search';link.textContent='Search the Chinese pages →';
+        results.append(link);
+        return;
+      }
       status.textContent=!found.length?'没有找到结果，试试更短的关键词。'
         :'找到 '+found.length+' 条结果'+(found.length>limit?'，显示前 '+limit+' 条，再加一个关键词可缩小范围。':'');
     }
@@ -85,22 +96,35 @@ document.addEventListener('DOMContentLoaded',()=>{
     async function load(){
       if(rows||loading)return;
       loading=true;
+      const mine=turn;
       results.replaceChildren();
-      status.textContent='读取索引…';
+      status.textContent=en?'Loading…':'读取索引…';
       try{
-        const response=await fetch('/search.json',{credentials:'omit',redirect:'error',signal:AbortSignal.timeout?.(20000)});
+        const response=await fetch(en?'/search.en.json':'/search.json',{credentials:'omit',redirect:'error',signal:AbortSignal.timeout?.(20000)});
         if(!response.ok)throw Error();
-        rows=(await response.json()).map(parse);
+        const index=await response.json();
+        if(mine!==turn)return;
+        rows=index.map(parse);
       }catch{
-        status.textContent='索引暂不可用，请检查网络后重试。';
+        if(mine!==turn)return;
+        status.textContent=en?'Search is unavailable. Check your connection and try again.':'索引暂不可用，请检查网络后重试。';
         const retry=document.createElement('button');
-        retry.textContent='重试';
+        retry.textContent=en?'Try again':'重试';
         retry.onclick=()=>{input.focus();load()};
         results.append(retry);
       }
       loading=false;
       search();
     }
+    // The other language has its own index. An answer still on its way belongs to the old one.
+    document.addEventListener('languageshown',()=>{
+      en=document.documentElement.lang==='en';
+      turn++;
+      rows=loading=undefined;
+      results.replaceChildren();
+      status.textContent='';
+      if(dialog.open)load();
+    });
     const open=()=>{
       if(!dialog.open)dialog.showModal();
       input.focus();
@@ -245,11 +269,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   for(const pre of document.querySelectorAll('.handbook pre,.trial pre')){
     const button=document.createElement('button');
-    const en=document.documentElement.lang==='en';
-    button.className='copy-code';button.textContent=en?'Copy code':'复制代码';
+    const say=(zh,en)=>{button.textContent=document.documentElement.lang==='en'?en:zh};
+    const reset=()=>say('复制代码','Copy code');
+    button.className='copy-code';reset();
+    document.addEventListener('languageshown',reset);
     button.onclick=async()=>{
-      try{await navigator.clipboard.writeText(pre.textContent);button.textContent=en?'Copied':'已复制'}
-      catch{button.textContent=en?'Copy manually':'请手动复制'}
+      try{await navigator.clipboard.writeText(pre.textContent);say('已复制','Copied')}
+      catch{say('请手动复制','Copy manually')}
     };
     pre.before(button);
   }

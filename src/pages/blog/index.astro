@@ -8,7 +8,7 @@ const years=[...new Set(posts.map(p=>p.date.slice(0,4)))];
 const featured=posts.find(p=>p.featured)??posts[0];
 const image=products.find(p=>p.article===featured?.slug)?.image;
 ---
-<Base title="博客" description="阅读 Mac 工具、网络诊断、AI 协作和独立开发的实践笔记。">
+<Base title="博客" description="阅读 Mac 工具、网络诊断、AI 协作和独立开发的实践笔记。" other="/en/blog/">
 <section class="journal">
 <div class="intro"><div><h1>开发手记</h1><p>我是 Forsakesoul。在这里分享做 Mac 和 iPhone 应用时遇到的问题，以及我怎样解决它们。</p></div><div class="shortcuts"><a href="/notes/">开发碎片与幕后 →</a><a href="https://comments.forsakesoul.cc/me">我的互动 →</a><a href="/rss.xml">订阅 RSS ↗</a></div></div>
 <section class="find" hidden>
@@ -30,18 +30,18 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 <style>
 .journal{max-width:960px;margin:auto}
 .intro,.spot,.entry{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.intro h1{margin:0;font-size:clamp(28px,4vw,38px)}
-.intro p,.entry p,.spot p{color:var(--muted);margin:6px 0;line-height:1.75}
+.intro h1{margin:0}
+.intro p,.entry p,.spot p{color:var(--muted);margin:4px 0;line-height:1.7}
 .intro a,.spot b,.spot small{color:var(--compass);white-space:nowrap}
 .shortcuts{display:flex;flex-direction:column;flex:none}
 .shortcuts a{display:inline-flex;align-items:center;min-height:44px}
 .shortcuts a:active{transform:translateY(1px);opacity:.7}
-.spot,.archive,.intro{padding:clamp(18px,3vw,32px);border:1px solid var(--rule);background:var(--sheet);border-radius:20px;margin-bottom:18px}
-.spot{color:var(--ink);text-decoration:none}.spot h2{font-size:clamp(21px,3vw,28px);line-height:1.45;margin:10px 0}
-.spot b{display:block;margin-top:18px;font-size:14px}
-.spot img,.entry img{width:40%;height:auto;max-height:235px;object-fit:contain;border-radius:12px}
-.entry img{width:22%;max-height:105px}.entry h3{font-size:19px;line-height:1.5;margin:6px 0}.entry[hidden],.archive:not(:has(.entry:not([hidden]))){display:none}
-.archive h2{font-size:17px;color:var(--muted);margin:0 0 12px}.archive .entry:last-child{padding-bottom:0}
+.spot,.archive,.intro{padding:clamp(16px,2.4vw,24px);border:1px solid var(--rule);background:var(--sheet);border-radius:20px;margin-bottom:14px}
+.spot{color:var(--ink);text-decoration:none}.spot h2{line-height:1.45;margin:6px 0}
+.spot b{display:block;margin-top:12px}
+.spot img,.entry img{width:40%;height:auto;max-height:200px;object-fit:contain;border-radius:12px}
+.entry img{width:22%;max-height:90px}.entry h3{line-height:1.5;margin:4px 0}.entry[hidden],.archive:not(:has(.entry:not([hidden]))){display:none}
+.archive h2{font-size:16px;color:var(--muted);margin:0 0 8px}.archive .entry:last-child{padding-bottom:0}
 .find:has(#query:not(:placeholder-shown), #year option:checked:not([value=""]), [data-topic]:not([data-topic=""])[aria-pressed=true]) + .spot {display:none}
 .find{flex-wrap:wrap;gap:12px}.find input{min-width:0;flex:1 1 240px}
 #topics{display:flex;gap:8px;flex-wrap:wrap;width:100%}
@@ -50,5 +50,5 @@ const image=products.find(p=>p.article===featured?.slug)?.image;
 @media (hover:hover) {
   #topics button[aria-pressed=false]:hover {background:var(--tint);border-color:var(--compass);color:var(--compass)}
 }
-@media(max-width:640px){.intro,.spot{align-items:flex-start;flex-direction:column;gap:8px}.shortcuts{flex-flow:row wrap;column-gap:20px}.spot img{width:100%;max-height:165px}.entry{gap:10px}.entry h3{font-size:17px}.spot small{white-space:normal}}
+@media(max-width:640px){.intro,.spot{align-items:flex-start;flex-direction:column;gap:8px}.shortcuts{flex-flow:row wrap;column-gap:20px}.spot img{width:100%;max-height:165px}.entry{gap:10px}.spot small{white-space:normal}}
 </style>

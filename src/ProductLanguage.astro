@@ -1,0 +1,6 @@
+---
+// The same text in both languages, for pages that carry both. Chinese names inside the English text are marked for screen readers.
+// Give it the whole text of a link: many links are flex boxes, where text beside it would become a column of its own.
+const {zh,en}=Astro.props;
+---
+<span data-lang="zh" lang="zh-CN">{zh}</span><span data-lang="en" lang="en">{en.split(/(\p{Script=Han}+)/u).map((part,i)=>i%2?<span lang="zh-CN">{part}</span>:part)}</span>

@@ -4,21 +4,22 @@ import Pegboard from '../Pegboard.astro';
 import Cards from '../Cards.astro';
 import {releases} from '../releases.js';
 import List from '../List.astro';
+import {homeSections} from '../english.js';
 ---
-<Base title="独立开发与技术写作">
+<Base title="独立开发与技术写作" other="/en/" sections={homeSections}>
 <Pegboard/>
 <section class="hero"><div><small>独立开发者　✦　个人手记</small>
 <h1>你好，我是 <em>Forsakesoul</em></h1>
 <p>我做开发者工具，也做桌面看盘应用，<br/>写关于 AI 协作、网络和独立开发的文章。</p>
 <a class="btn" href="/projects/">浏览产品　→</a><a class="git" href="/downloads/">下载应用 ↓</a><a class="git" href="/blog/">阅读博客</a></div>
 <img src="/stack.svg" alt="" width="490" height="310"/></section>
-<section class="shelf"><div class="bar"><h2>精选产品</h2>
+<section class="shelf" id="products"><div class="bar"><h2>精选产品</h2>
 <div class="filters" role="radiogroup" aria-label="筛选产品">{['全部','开发工具','网络','看盘'].map((name,i)=><label><input type="radio" name="category" value={name} checked={i===0}/>{name}</label>)}</div><a href="/projects/">全部产品 →</a></div><Cards/></section>
-<section class="logbook">
+<section class="logbook" id="workflow">
 <div><small>工作流 · 从需求到交付</small><h2>离开桌面，开发还在继续</h2>
 <p>我用 <a href="https://nakama.forsakesoul.cc/">Nakama</a> 分配任务，用 <a href="https://palmhelm.forsakesoul.cc/">Palmhelm</a> 在手机上看进度。应用连不上时，我会先用 <a href="https://routecheck.forsakesoul.cc/">RouteCheck</a> 对照出口，再把重复的步骤整理成 <a href="https://skills.forsakesoul.cc/">技能</a>。</p>
 <div class="links"><a href="/now/">近况 →</a><a href="/notes/">开发碎片 →</a><a href="/lab/">实验室 →</a></div></div>
 <div><small>航海日志 · <a href="/open/">项目时间线 →</a></small><h2>最近更新</h2>
 {releases.filter(r=>r.version===r.p.version).slice(0,4).map(r=><a class="row" href={'/changelog/#'+r.id}><b>{r.p.name}</b><span>{r.version} →</span></a>)}</div></section>
-<section class="latest"><div class="bar"><h2>最近文章</h2><a href="/blog/">全部文章 →</a></div><List/></section>
+<section class="latest" id="latest"><div class="bar"><h2>最近文章</h2><a href="/blog/">全部文章 →</a></div><List/></section>
 </Base>

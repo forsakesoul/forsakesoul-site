@@ -1,4 +1,6 @@
 ---
+import Both from './ProductLanguage.astro';
+import {english} from './product-en.js';
 const {p}=Astro.props;
 const trials={
  palmhelm:['你会批准这次请求吗？',['查看范围','允许一次','拒绝'],['仅请求运行 npm test。查看项目路径和脚本内容，确认来源后再决定。','这一次测试已获准。下次请求仍需单独确认。','任务暂停。可以先请助手解释测试会改动哪些文件。']],
@@ -8,16 +10,17 @@ const trials={
  skills:['按任务挑选技能',['压缩演示视频','审查改动','同步文档'],['video-compress','review-changes','sync-as-built-docs']]
 };
 const [title,labels,results]=trials[p.slug];
+const {trial:[enTitle,enLabels,enResults],guides:[[,enGuide,chinese]]}=english[p.slug];
 ---
-<section class="trial" id="try"><small>{p.skills?'技能推荐 · 执行前请检查权限与依赖':'交互示例 · 模拟数据，不连接设备或账户'}</small>
-<h2>{title}</h2>
-{p.slug==='palmhelm'&&<p>Mac 请求在示例项目中执行 <code>npm test</code></p>}
-{p.slug==='nakama'&&<label>模拟需求 <input type="text" maxlength="80" placeholder="给博客添加 RSS 订阅"/></label>}
-<fieldset><legend>选择{p.skills?'任务':'场景'}</legend>
-{labels.map((label,i)=><label><input type="radio" name="scenario" value={i} checked={i===0}/>{label}</label>)}
+<section class="trial" id="try"><small>{p.skills?<Both zh="技能推荐 · 执行前请检查权限与依赖" en="Suggestions · Check permissions and dependencies before you run them"/>:<Both zh="交互示例 · 模拟数据，不连接设备或账户" en="Interactive example · Sample data, no connection to devices or accounts"/>}</small>
+<h2><Both zh={title} en={enTitle}/></h2>
+{p.slug==='palmhelm'&&<p><Both zh="Mac 请求在示例项目中执行" en="The Mac asks to run this in a sample project:"/> <code>npm test</code></p>}
+{p.slug==='nakama'&&<label><Both zh="模拟需求" en="Sample request"/> <input type="text" maxlength="80" placeholder="给博客添加 RSS 订阅" data-both={JSON.stringify({placeholder:['给博客添加 RSS 订阅','Add an RSS feed to the blog']})}/></label>}
+<fieldset><legend><Both zh={'选择'+(p.skills?'任务':'场景')} en={p.skills?'Choose a task':'Choose a scenario'}/></legend>
+{labels.map((label,i)=><label><input type="radio" name="scenario" value={i} checked={i===0}/><Both zh={label} en={enLabels[i]}/></label>)}
 </fieldset>
 <div aria-live="polite">{results.map((text,i)=><div class="trial-result">
-{p.skills?<pre>{'npx skills add forsakesoul/awesome-skills --skill '+text}</pre>:<p>{text}</p>}
+{p.skills?<pre>{'npx skills add forsakesoul/awesome-skills --skill '+text}</pre>:<><p data-lang="zh">{text}</p><p data-lang="en" lang="en">{enResults[i]}</p></>}
 </div>)}</div>
-<a href={p.documents[0].url}>阅读 {p.name} 指南 →</a>
+<a data-lang="zh" href={p.documents[0].url}>阅读 {p.name} 指南 →</a><a data-lang="en" lang="en" href={enGuide} hreflang={chinese?'zh-CN':undefined}>Read the {p.name} guide{chinese&&' (in Chinese)'} →</a>
 </section>

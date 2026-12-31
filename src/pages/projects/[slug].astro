@@ -5,47 +5,49 @@ import Showcase from '../../Showcase.astro';
 import '../../showcase.css';
 import Base from '../../layouts/Base.astro';
 import { products } from '../../products.js';
-import { posts } from '../../data.js';
+import { posts, translations } from '../../data.js';
+import Both from '../../ProductLanguage.astro';
+import { cards, copy } from '../../english.js';
+import { english } from '../../product-en.js';
 export function getStaticPaths(){
   return products.map(product=>({params:{slug:product.slug},props:{product}}));
 }
 const {product:p}=Astro.props;
 const share=await getImage({src:p.image,width:1200,height:630,format:"jpg",fit:"cover"});
-const english={
- palmhelm:'Pair your iPhone with an Apple silicon Mac running macOS 15 or later. Read Herdr sessions or Claude Code and Codex in Rex. Grant control only when you need to reply or approve a request.',
- nakama:'Let an Owner plan the work, Workers implement it and an Advisor review it. Use Herdr or Rex for the full workflow. Orca preview supports Codex and Claude Code.',
- skills:'Browse the bilingual directory and copy a command to install one skill at a time.'
-}[p.slug];
+const t=english[p.slug];
+const [,platform,alt]=cards[p.slug];
+const alts=(zh,en)=>JSON.stringify({alt:[zh,en]});
+const chinese=text=>/\p{Script=Han}/u.test(text)?'zh-CN':'en';
+const latest=p.updates.find(item=>item.version===p.version)?.notes;
 const post=posts.find(item=>item.slug===p.article);
 ---
 <Base product={p} image={new URL(share.src,p.domain).href} canonical={p.domain} title={p.name} description={p.summary}>
-  <div class="bar" data-product={p.slug}><a class="back" href="/projects/">← 全部产品</a>
-    <span><a href="#zh">中文</a> · <a href={"/en/"+p.slug+"/"}>English</a></span>
-  </div>
+  <div class="bar" data-product={p.slug}><a class="back" data-lang="zh" href="/projects/">← 全部产品</a><a class="back" data-lang="en" lang="en" href="/en/#products">← All tools</a></div>
   <section class="detail">
-    <div><small>{p.platform}</small><h1>{p.name}</h1><p data-lang={english?'zh':undefined}>{p.summary}</p>
-      {english&&<p data-lang="en" lang="en" hidden>{english}</p>}
+    <div><small><Both zh={p.platform} en={platform}/></small><h1>{p.name}</h1><p><Both zh={p.summary} en={copy[p.slug][0]}/></p>
       <small id="revision">{p.version?p.version+' · '+p.published:p.updated}</small>
-      <div><a class="btn" href={p.download ?? '#skills'}><span data-lang={english?'zh':undefined}>{p.download?'选择版本下载 ↓':'浏览技能 ↓'}</span>{english&&<span data-lang="en" hidden>{p.download?'Download':'Browse skills'}</span>}</a>
-      <a class="git" href="#try">在线试用 ↓</a>
-      {p.slug==='palmhelm'&&<a class="git" href="https://apps.apple.com/us/app/palmhelm/id6833474015">iPhone · 美区 ↗</a>}
-      {['palmhelm','nakama','routecheck'].includes(p.slug)&&<a class="git" href="#film">▶ 演示</a>}</div>
+      <div>{p.download?<><a class="btn" data-lang="zh" href={p.download}>选择版本下载 ↓</a><a class="btn" data-lang="en" lang="en" href={'/en/'+p.slug+'/#download'}>Download ↓</a></>
+        :<a class="btn" href="#skills"><Both zh="浏览技能 ↓" en="Browse skills ↓"/></a>}
+      <a class="git" href="#try"><Both zh="在线试用 ↓" en="Try it here ↓"/></a>
+      {p.slug==='palmhelm'&&<a class="git" href="https://apps.apple.com/us/app/palmhelm/id6833474015"><Both zh="iPhone · 美区 ↗" en="iPhone · US App Store ↗"/></a>}
+      {['palmhelm','nakama','routecheck'].includes(p.slug)&&<a class="git" href="#film"><Both zh="▶ 演示" en="▶ Demo"/></a>}</div>
     </div>
-    <Image src={p.image} alt={p.alt} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="eager" fetchpriority="high"/>
+    <Image src={p.image} alt={p.alt} data-both={alts(p.alt,alt)} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="eager" fetchpriority="high"/>
   </section>
   <Trial p={p}/><Showcase product={p}/>
-  <section data-lang={english?'zh':undefined}><h2>{p.heading}</h2><div class="steps">{p.steps.map(([label,text],i)=>
-    <div><small>0{i+1}</small><h3>{label}</h3><p>{text}</p></div>)}</div></section>
+  <section><h2><Both zh={p.heading} en={t.heading}/></h2><div class="steps">{p.steps.map(([label,text],i)=>
+    <div><small>0{i+1}</small><h3><Both zh={label} en={t.steps[i][0]}/></h3><p><Both zh={text} en={t.steps[i][1]}/></p></div>)}</div></section>
   {p.preview && <section class="detail">
-    <div><h2>{p.preview.heading}</h2><p>{p.preview.text}</p></div>
-    <Image src={p.preview.image} alt={p.preview.alt} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="lazy"/>
+    <div><h2><Both zh={p.preview.heading} en={t.preview[0]}/></h2><p><Both zh={p.preview.text} en={t.preview[1]}/></p></div>
+    <Image src={p.preview.image} alt={p.preview.alt} data-both={alts(p.preview.alt,t.preview[2])} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="lazy"/>
   </section>}
-  {p.download&&<section><h2>版本动态</h2><p id="notes">{p.updates.find(item=>item.version===p.version)?.notes}</p><a class="row" href={'/changelog/#'+p.slug}>查看更新记录 →</a></section>}
-  {english&&<section data-lang="en" lang="en" hidden><h2>Get started</h2><p>{p.slug==='nakama'?'For Herdr, extract the package for your Mac and run herdr plugin link "/path/to/extracted/plugin" --enabled. Set up your role shortcuts and check the team with nakama status.':p.slug==='palmhelm'?'Enable direct HTTPS on the Mac, scan the pairing code on your iPhone and compare both fingerprints. Start read-only. For approvals, enable the engine hooks and grant control to the paired device.':'Use a project-local installation when possible. Check dependencies and the original licence before use.'}</p></section>}
-  <section id="guide"><h2>文档与阅读</h2>
-    {p.slug!=='skills'&&<details class="quick"><summary>{p.quickStart}</summary>
-      {p.stepsFromReadme.map(text=><p>{text}</p>)}
+  {p.download&&<section><h2><Both zh="版本动态" en="What's new"/></h2><small data-lang="en" lang="en">Release notes appear in the language they were written in.</small><p id="notes" lang={chinese(latest??'')}>{latest}</p><a class="row" href={'/changelog/#'+p.slug}><Both zh="查看更新记录 →" en="Changelog (in Chinese) →"/></a></section>}
+  <section id="guide"><h2><Both zh="文档与阅读" en="Guides and reading"/></h2>
+    {p.slug!=='skills'&&<details class="quick"><summary><Both zh={p.quickStart} en="Quick start"/></summary>
+      <div data-lang="zh">{p.stepsFromReadme.map(text=><p>{text}</p>)}</div>
+      <div data-lang="en" lang="en">{t.start.map(text=><p>{text.split(/(\p{Script=Han}+)/u).map((part,i)=>i%2?<span lang="zh-CN">{part}</span>:part)}</p>)}</div>
     </details>}
+    <div data-lang="zh">
     <a class="row" href={'/docs/#'+p.slug}><b>安装与常见问题</b><span>查看 →</span></a>
     <details class="quick"><summary>更多使用指南</summary>
       {p.guides.map(g=><a class="row" href={g.href}><b>{g.label}</b><span>文档 →</span></a>)}
@@ -54,5 +56,14 @@ const post=posts.find(item=>item.slug===p.article);
     <a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' 使用反馈')}>邮件反馈 · 请隐去账号和敏感信息 ↗</a>
     <a class="row" href={p.repo}>GitHub · 源码 ↗</a>
     {post && <a class="row" href={'/blog/'+post.slug+'/'}><b>{post.title}</b><span>博客 →</span></a>}
+    </div>
+    <div data-lang="en" lang="en">
+    <a class="row" href={'/en/'+p.slug+'/'}><b>{p.download?'Requirements, installation and checksums':'Requirements and all commands'}</b><span>View →</span></a>
+    {t.guides.map(([label,href,inChinese])=><a class="row" href={href} hreflang={inChinese?'zh-CN':undefined}><b>{label}</b><span>{inChinese?'In Chinese →':href.startsWith('/')?'View →':'GitHub ↗'}</span></a>)}
+    <a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' feedback')}>Send feedback by email. Leave out accounts and private details ↗</a>
+    <a class="row" href={p.repo}>GitHub · Source code ↗</a>
+    {post && (translations.has(post.slug)?<a class="row" href={'/en/blog/'+post.slug+'/'}><b>{translations.get(post.slug).title}</b><span>Blog →</span></a>
+      :<a class="row" href={'/blog/'+post.slug+'/'} hreflang="zh-CN"><b lang="zh-CN">{post.title}</b><span>In Chinese →</span></a>)}
+    </div>
   </section>
 </Base>

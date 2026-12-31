@@ -98,11 +98,12 @@
 (() => {
   const prose=document.querySelector('article.prose');
   if(!prose)return;
+  const en=document.documentElement.lang==='en';
   function copier(element,text){
     element.addEventListener('click',async()=>{
       const old=element.textContent;
-      try{await navigator.clipboard.writeText(text());element.textContent='已复制'}
-      catch{element.textContent='复制失败，请手动复制'}
+      try{await navigator.clipboard.writeText(text());element.textContent=en?'Copied':'已复制'}
+      catch{element.textContent=en?'Could not copy, please copy it by hand':'复制失败，请手动复制'}
       setTimeout(()=>element.textContent=old,1800);
     });
   }
@@ -110,12 +111,12 @@
   for(const heading of prose.querySelectorAll('h2[id],h3[id]')){
     const button=document.createElement('button');
     button.className='copy-section';button.textContent='#';
-    button.setAttribute('aria-label','复制章节链接 '+heading.textContent);
+    button.setAttribute('aria-label',(en?'Copy link to section: ':'复制章节链接 ')+heading.textContent);
     copier(button,()=>location.origin+location.pathname+'#'+encodeURIComponent(heading.id));
     heading.append(button);
   }
   for(const pre of prose.querySelectorAll('pre')){
-    const button=document.createElement('button');button.textContent='复制代码';button.className='copy-code';
+    const button=document.createElement('button');button.textContent=en?'Copy code':'复制代码';button.className='copy-code';
     copier(button,()=>pre.textContent);pre.before(button);
   }
   const toc=prose.querySelector('.contents');
@@ -132,11 +133,11 @@
   }
   for(const image of prose.querySelectorAll('img')){
     if(image.closest('a,button'))continue;
-    const opener=document.createElement('button');opener.className='enlarge';opener.setAttribute('aria-label','放大图片 '+image.alt);
+    const opener=document.createElement('button');opener.className='enlarge';opener.setAttribute('aria-label',(en?'Enlarge image: ':'放大图片 ')+image.alt);
     image.before(opener);opener.append(image);
     opener.onclick=()=>{
       const dialog=document.createElement('dialog'), close=document.createElement('button');
-      dialog.className='photo';close.textContent='关闭';dialog.append(close,image.cloneNode());document.body.append(dialog);
+      dialog.className='photo';close.textContent=en?'Close':'关闭';dialog.append(close,image.cloneNode());document.body.append(dialog);
       dialog.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal();
     };
   }

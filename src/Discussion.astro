@@ -1,28 +1,29 @@
 ---
-const {slug}=Astro.props;
+const {slug,en=false}=Astro.props;
 ---
 <div class="conversation" data-article={slug}>
   <a class="discuss" href="#discussion">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg>
-    <span>查看评论</span>
+    <span>{en?'Comments':'查看评论'}</span>
   </a>
   <div id="discussion">
-    <a class="standalone" href={'https://comments.forsakesoul.cc/thread/'+slug}>单独打开评论区 ↗</a>
+    <a class="standalone" href={'https://comments.forsakesoul.cc/thread/'+slug}>{en?'Open comments on their own (in Chinese) ↗':'单独打开评论区 ↗'}</a>
     <dialog aria-labelledby="discussion-title">
       <div class="panel-head">
-        <strong id="discussion-title">文章评论</strong>
-        <a href={'https://comments.forsakesoul.cc/thread/'+slug} target="_blank" rel="noopener noreferrer">单独打开 ↗</a>
-        <button type="button" aria-label="关闭评论" autofocus>
+        <strong id="discussion-title">{en?'Comments':'文章评论'}</strong>
+        <a href={'https://comments.forsakesoul.cc/thread/'+slug} target="_blank" rel="noopener noreferrer">{en?'Open separately ↗':'单独打开 ↗'}</a>
+        <button type="button" aria-label={en?'Close comments':'关闭评论'} autofocus>
           <svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>
         </button>
       </div>
-      <iframe src={'https://comments.forsakesoul.cc/thread/'+slug} title="阅读和发表评论" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-forms allow-same-origin allow-top-navigation-by-user-activation"></iframe>
+      {en&&<p class="shared">Both versions of this article share these comments. The form is in Chinese.</p>}
+      <iframe src={'https://comments.forsakesoul.cc/thread/'+slug} title={en?'Read and write comments':'阅读和发表评论'} loading="lazy" referrerpolicy="no-referrer" sandbox="allow-forms allow-same-origin allow-top-navigation-by-user-activation"></iframe>
     </dialog>
   </div>
 </div>
 <style>
-  .conversation{margin:0 auto 24px;max-width:860px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  a.discuss{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:24px;border:1px solid var(--rule);color:var(--ink);background:var(--sheet);text-decoration:none}
+  .conversation{margin:0 auto 18px;max-width:760px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  a.discuss{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:44px;padding:0 18px;border-radius:24px;border:1px solid var(--rule);color:var(--ink);background:var(--sheet);text-decoration:none}
   a.discuss:hover,.panel-head button:hover{border-color:var(--compass);color:var(--compass)}
   .standalone,.panel-head a{font-size:14px;color:var(--muted)}
   .enhanced #discussion{position:fixed;top:0;left:0}
@@ -32,9 +33,10 @@ const {slug}=Astro.props;
   dialog[open]{display:flex;flex-direction:column}
   dialog::backdrop{background:#111d3038}
   .panel-head{display:flex;align-items:center;gap:15px;flex:none;padding:16px 0 14px}
-  .panel-head strong{font-size:20px;margin:0 auto 0 4px;color:inherit}
-  .panel-head a{color:inherit;font-size:13px;opacity:.82}
+  .panel-head strong{font-size:18px;margin:0 auto 0 4px;color:inherit}
+  .panel-head a{color:inherit;font-size:13.5px;opacity:.82}
   .panel-head button{width:40px;height:40px;display:grid;place-items:center;color:inherit;border:1px solid #8886;border-radius:50%;background:none;cursor:pointer}
+  .shared{flex:none;font-size:13.5px;color:inherit;opacity:.82;margin:0 0 10px 4px}
   iframe{display:block;width:100%;min-height:0;flex:1;border:0}
   @media(min-width:1180px){
     .enhanced a.discuss{position:fixed;right:max(22px,calc(50vw - 590px));bottom:32px;z-index:4;background:var(--sheet);box-shadow:0 5px 22px #11233214}
@@ -43,7 +45,6 @@ const {slug}=Astro.props;
   @media(max-width:640px){
     dialog{inset:auto 0 0;width:100%;height:84vh;height:84dvh;padding-inline:12px;border-radius:20px 20px 0 0}
     .panel-head{gap:10px;padding:10px 0}
-    .panel-head strong{font-size:18px}
   }
   @media(prefers-reduced-motion:no-preference){
     dialog[open]{animation:enter .18s ease-out}

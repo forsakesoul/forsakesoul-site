@@ -1,10 +1,13 @@
+---
+const {en=false}=Astro.props;
+---
 <div class="reading-tools">
   <slot />
-  <div class="reading-size" role="radiogroup" aria-label="正文字号">
-    <span aria-hidden="true">字号</span>
-    {['小', '中', '大'].map((label, i) => (
+  <div class="reading-size" role="radiogroup" aria-label={en?'Text size':'正文字号'}>
+    <span aria-hidden="true">{en?'Text':'字号'}</span>
+    {(en ? ['S', 'M', 'L'] : ['小', '中', '大']).map((label, i) => (
       <label>
-        <input type="radio" name="reading-size" value={['small', 'medium', 'large'][i]} checked={i === 1} />
+        <input type="radio" name="reading-size" value={['small', 'medium', 'large'][i]} checked={i === 1} aria-label={en ? ['Small', 'Medium', 'Large'][i] : undefined} />
         <span>{label}</span>
       </label>
     ))}

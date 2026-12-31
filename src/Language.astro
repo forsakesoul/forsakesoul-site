@@ -1,0 +1,6 @@
+---
+// view: on a page with both languages, the one this button belongs to.
+const {en=false,other,view}=Astro.props;
+---
+{other?<a class="language" data-lang={view} href={other} data-language={en?'zh':'en'} lang={en?'zh-CN':'en'} hreflang={en?'zh-CN':'en'} aria-label={en?'中文，切换到中文':'EN, switch to English'}>{en?'中文':'EN'}</a>
+:<span class="language" title="本文暂无英文版">仅中文</span>}

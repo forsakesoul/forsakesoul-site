@@ -1,18 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
 import {products} from '../../products.js';
-import {copy} from '../../english.js';
+import {cards,copy} from '../../english.js';
 import {Image} from 'astro:assets';
 export function getStaticPaths(){return products.map(p=>({params:{slug:p.slug},props:{p}}))}
 const {p}=Astro.props;
 const [summary,install]=copy[p.slug];
 const labels={arm:'Mac · Apple silicon',mac:'Mac · Apple silicon',intel:'Mac · Intel',windows:'Windows x64'};
 ---
-<Base en counterpart={p.domain} title={p.name} description={summary}>
-<article class="prose handbook"><a href="/en/">← All tools</a> · <a href={p.domain}>中文</a>
-<h1>{p.name}</h1><p>{summary}</p><Image src={p.image} width={850} format="webp" alt={p.name}/>
-<h2>Get started</h2><p>{install}</p>
-{p.files&&<><h2>Download {p.version}</h2>{p.files.map(file=><div><a class="row" href={file.path} download={file.name}>{labels[file.platform]} ↓ <small>{(file.size/1048576).toFixed(1)} MiB</small></a><details><summary>SHA-256</summary><code>{file.sha256}</code></details></div>)}</>}
+<Base en counterpart={p.domain} other={'/projects/'+p.slug+'/'} sections={[['start','guide'],...(p.files?[['download','guide']]:[]),...(p.skills?[['skills','skills']]:[])]} title={p.name} description={summary}>
+<article class="prose handbook"><a href="/en/">← All tools</a>
+<h1>{p.name}</h1><p>{summary}</p><Image src={p.image} width={850} format="webp" alt={cards[p.slug][2]}/>
+<p><a href={p.domain+'#en'}>Try it, see it in pictures and read more →</a></p>
+<h2 id="start">Get started</h2><p>{install}</p>
+{p.files&&<><h2 id="download">Download {p.version}</h2>{p.files.map(file=><div><a class="row" href={file.path} download={file.name}>{labels[file.platform]} ↓ <small>{(file.size/1048576).toFixed(1)} MiB</small></a><details><summary>SHA-256</summary><code>{file.sha256}</code></details></div>)}</>}
 {p.slug==='palmhelm'&&<a href="https://apps.apple.com/us/app/palmhelm/id6833474015">iPhone · US App Store ↗</a>}
-{p.skills&&p.skills.map(s=><section><h2>{s.name}</h2><p>{s.en.description}</p><pre>npx skills add forsakesoul/awesome-skills --skill {s.name}</pre></section>)}
+{p.skills&&p.skills.map((s,i)=><section id={i?undefined:'skills'}><h2>{s.name}</h2><p>{s.en.description}</p><pre>npx skills add forsakesoul/awesome-skills --skill {s.name}</pre></section>)}
 <p><a href={'mailto:lfc060725@gmail.com?subject='+p.name}>Send feedback</a> · <a href={p.repo}>Source code ↗</a></p></article></Base>

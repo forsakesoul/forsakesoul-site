@@ -12,7 +12,11 @@ import floating from './media/float.png';
 import holdings from './media/holdings.png';
 import kline from './media/kline.png';
 import alert from './media/alert.png';
+import Both from './ProductLanguage.astro';
+import {english} from './product-en.js';
 const {product:p}=Astro.props;
+const translations=english[p.slug].gallery;
+const both=(name,...texts)=>JSON.stringify({[name]:texts});
 const gallery={
   palmhelm:[
     [read,'路上读进度','在 Herdr 中打开会话，或在 Rex 中运行 Claude Code、Codex。用 iPhone 查看正文，长按复制关键片段。'],
@@ -32,37 +36,29 @@ const gallery={
     [alert,'到价提醒','选择价格或涨跌幅，填入阈值和方向。伪装模式下通知会隐藏行情细节。']
   ]
 }[p.slug];
-const translations=p.slug==='nakama'?[
-  ['Set up a team','Use Herdr 0.9.3+ or Rex. Orca preview supports Codex and Claude Code without restart recovery.'],
-  ['Hand off the brief','Write task.md, configure the engines, then run nakama up --roles oaw --handoff ./task.md. A Worker builds the feed and an Advisor checks the links.'],
-  ['Resume work','Check the sessions first. Use nakama rebind --all on Rex. The Owner checks article counts, dates and links.']
-]:[
-  ['Read on the go','Read a session in Herdr or use Claude Code or Codex in Rex. Long press to copy a passage.'],
-  ['Queue a reply','Send after the current turn or insert a message now. Check delivery in the Mac app.'],
-  ['Review requests','Open a notification and check the scope. Apple delivers push notifications. Optional Feishu messages pass through Feishu.']
-];
 const films={
   palmhelm:[['palmhelm-a','从终端到手机 · 70 秒','From terminal to phone · 70s'],['palmhelm-102','iPhone 1.0.2 功能回顾 · 30 秒','iPhone 1.0.2 highlights · 30s']],
   nakama:[['nakama-usage','从建组到恢复 · 动画示意 · 121 秒','Team setup and recovery · Illustrated guide · 121s']],
-  routecheck:[['RouteCheck','首尔，就是出口吗？ · 模拟演示 · 52 秒']]
+  routecheck:[['RouteCheck','首尔，就是出口吗？ · 模拟演示 · 52 秒','Is Seoul the exit? · Simulated · 52s · In Chinese']]
 }[p.slug];
 ---
 {p.slug==='routecheck' && <section id="demo">
-  <h2>换一条线路，出口会变吗？</h2>
-  <p>模拟数据 · 不发送网络请求。选一条路径，比较出口和总耗时。</p>
-  <fieldset class="routes"><legend>Claude Code · 总耗时上限 1,500 ms</legend>
+  <h2><Both zh="换一条线路，出口会变吗？" en="Does a different route change the exit?"/></h2>
+  <p><Both zh="模拟数据 · 不发送网络请求。选一条路径，比较出口和总耗时。" en="Sample data, no network requests. Pick a route and compare the exit and the total time."/></p>
+  <fieldset class="routes"><legend>Claude Code · <Both zh="总耗时上限 1,500 ms" en="limit 1,500 ms in total"/></legend>
   {[
-    ['当前路径','首尔','美国','尚未检查。地图根据节点名称推测位置，实际出口需要单独授权 Check。'],
-    ['新加坡 A','新加坡','美国','未通过 · 1,800 ms。连接只用了 260 ms，但总耗时超出上限 300 ms。'],
-    ['新加坡 B','新加坡','美国','通过 · 920 ms。出口和耗时符合预期。实际操作时还需核对摘要，复查后保存到个人副本。']
-  ].map(([label,hop,end,result],i)=><>
-    <input type="radio" id={'route'+i} name="route" checked={i===0}/><label for={'route'+i}>{label}</label>
-    <div><svg viewBox="0 0 640 430" aria-label={'杭州经'+hop+'到'+end} role="img">
+    ['当前路径','首尔','美国','尚未检查。地图根据节点名称推测位置，实际出口需要单独授权 Check。','Current route','Seoul','Not checked yet. The map guesses locations from node names. The actual exit needs a separately authorized Check.'],
+    ['新加坡 A','新加坡','美国','未通过 · 1,800 ms。连接只用了 260 ms，但总耗时超出上限 300 ms。','Singapore A','Singapore','Failed · 1,800 ms. Connecting took only 260 ms, but the total is 300 ms over the limit.'],
+    ['新加坡 B','新加坡','美国','通过 · 920 ms。出口和耗时符合预期。实际操作时还需核对摘要，复查后保存到个人副本。','Singapore B','Singapore','Passed · 920 ms. Exit and timing are as expected. In real use, review the summary and recheck before you save it to your own copy.']
+  ].map(([label,hop,end,result,enLabel,enHop,enResult],i)=><>
+    <input type="radio" id={'route'+i} name="route" checked={i===0}/><label for={'route'+i}><Both zh={label} en={enLabel}/></label>
+    <div><svg viewBox="0 0 640 430" aria-label={'杭州经'+hop+'到'+end} data-both={both('aria-label','杭州经'+hop+'到'+end,'From Hangzhou through '+enHop+' to the US')} role="img">
       <image href={globe} width="640" height="640"/>
       <path d={i?'M119 212 Q60 225 108 329 Q320 73 524 158':'M119 212 Q114 176 150 186 Q320 47 524 158'} stroke="currentColor" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
-      {[[119,212,'杭州'],[i?108:150,i?329:186,hop],[524,158,'美国']].map(([x,y,text])=><><circle cx={x} cy={y} r="8" fill="currentColor"/><text x={text===hop&&!i?214:x} y={Number(y)+(text===hop&&!i?-18:39)} text-anchor="middle" fill="currentColor" font-size="25">{text}</text></>)}
-    </svg><strong>{result}</strong></div>
+      {[[119,212,'杭州','Hangzhou'],[i?108:150,i?329:186,hop,enHop],[524,158,'美国','US']].map(([x,y,text,enText])=><><circle cx={x} cy={y} r="8" fill="currentColor"/>{[['zh',text],['en',enText]].map(([lang,name])=><text data-lang={lang} x={text===hop&&!i?214:x} y={Number(y)+(text===hop&&!i?-18:39)} text-anchor="middle" fill="currentColor" font-size="25">{name}</text>)}</>)}
+    </svg><strong><Both zh={result} en={enResult}/></strong></div>
   </>)}</fieldset>
+  {<section data-lang="zh">
   <h3>Claude Code 在哪一步停下了？</h3>
   <p>手动配置可选 Hook 后，打开「预检与连接」。最近 50 次记录可展开看原因，本机检查、等待锁、出口探测和分流复核分别计时。最近 24 个小时段显示趋势，需要时在「归档统计」查看最近 24 或 48 小时的耗时和拦截原因。预检通过只表示允许继续提交。</p>
   <p>当前模板允许网络身份相同的提交共享出口探测。两路探测和最后复核都通过，结果才会在 30 秒内复用，临近到期会重新探测。npm 代理检查与其他本机检查并行。</p>
@@ -71,32 +67,42 @@ const films={
   <p>Hook 模板来自作者的个人使用场景，默认针对纯 TUN、VLESS 和固定美国出口，不代表 Claude 官方要求。更新应用不会覆盖个人 Hook，手动更新模板时保留节点、出口地址和时区。<a href="https://github.com/forsakesoul/RouteCheck#claude-code-提交前自动检查">阅读完整说明 →</a></p>
   <p>上方产品图使用 v0.0.1 示例配置。</p>
 </section>}
+  <section data-lang="en" lang="en">
+  <h3>Where did Claude Code stop?</h3>
+  <p>Set up the optional hook by hand, then open <span lang="zh-CN">预检与连接</span> in the app. The last 50 records expand to show the reason, with separate timings for the local checks, waiting for the lock, the exit probes and the routing recheck. The chart covers the last 24 hours. For totals and block reasons over 24 or 48 hours, open <span lang="zh-CN">归档统计</span>. A pass only means that the hook let the submission through.</p>
+  <p>With the current template, submissions with the same network identity can share an exit probe. A result is reused for up to 30 seconds, and only if both probes and the final recheck pass. Close to expiry it is probed again. The npm proxy check runs alongside the other local checks.</p>
+  <h3>Set conditions for your own network</h3>
+  <p>Exit detection uses the service provided by <a href="https://ip-check.leeguoo.com/">IP Check</a> together with your local network configuration. Check plans in the app and the optional hook are independent. Changing a plan does not change the script, so enter the node, exit IP and expected time zone in the hook yourself.</p>
+  <p>The hook template comes from the author's own setup. It is designed for pure TUN, VLESS and a fixed US exit, and is not an official Claude requirement. Updating the app does not replace your hook. Keep your node, exit address and time zone when you update the template by hand. <a href="https://github.com/forsakesoul/RouteCheck/blob/main/README.en.md#automatic-check-before-claude-code-submissions">Read the full description →</a></p>
+  <p>The product picture above shows a sample configuration from v0.0.1 in the Chinese interface.</p>
+  </section>
+</section>}
 {p.skills && <section id="skills">
-  <h2 data-lang="zh">随船工具箱</h2><h2 data-lang="en" hidden>Field toolkit</h2>
+  <h2><Both zh="随船工具箱" en="Field toolkit"/></h2>
   <p data-lang="zh">复制单项安装命令后在终端运行。需要 Git、Node.js 和可访问 GitHub 的网络。运行前请检查脚本、依赖和权限。</p>
-  <p data-lang="en" hidden>Review the scripts and permissions before running a command. Installation requires Git, Node.js and access to GitHub.</p>
-  <label class="lookup"><input type="search" aria-label="搜索技能 / Search skills" id="skill-query"/><output id="count" for="skill-query">{p.skills.length}</output></label>
+  <p data-lang="en" lang="en">Review the scripts and permissions before running a command. Installation requires Git, Node.js and access to GitHub.</p>
+  <label class="lookup"><input type="search" aria-label="搜索技能" placeholder="输入名称、任务或分类，例如「媒体」" data-both={JSON.stringify({'aria-label':['搜索技能','Search skills'],placeholder:['输入名称、任务或分类，例如「媒体」','Search by name, task or category']})} id="skill-query"/><output id="count" for="skill-query">{p.skills.length}</output></label>
   <div id="directory">{p.skills.map(skill=><article data-skill={skill.name}>
     <h3>{skill.name}</h3>
-    {['zh','en'].map(lang=><div data-lang={lang} hidden={lang==='en'}><small>{skill[lang].category}</small><p>{skill[lang].description}</p></div>)}
+    {['zh','en'].map(lang=><div data-lang={lang} lang={lang==='en'?'en':undefined}><small>{skill[lang].category}</small><p>{skill[lang].description}</p></div>)}
     <code>npx skills add forsakesoul/awesome-skills --skill {skill.name}</code>
-    <button type="button"><span data-lang="zh">复制安装命令</span><span data-lang="en" hidden>Copy command</span></button>
+    <button type="button"><Both zh="复制安装命令" en="Copy command"/></button>
   </article>)}</div>
-  <p>MIT · 社区收录的技能保留原许可与署名。</p>
+  <p>MIT · <Both zh="社区收录的技能保留原许可与署名。" en="Community skills keep their original license and attribution."/></p>
 </section>}
-{gallery && <section id="features"><h2 data-lang={p.slug==='probelet'?undefined:'zh'}>{p.slug==='nakama'?'一次 RSS 功能交付 · 示例':p.slug==='probelet'?'从桌面到详情':'离开桌面之后'}</h2>
-  {p.slug!=='probelet'&&<h2 data-lang="en" hidden>{p.slug==='nakama'?'An RSS delivery walkthrough':'Away from your desk'}</h2>}
+{gallery && <section id="features"><h2>{p.slug==='nakama'?<Both zh="一次 RSS 功能交付 · 示例" en="An RSS delivery, step by step · Example"/>:p.slug==='probelet'?<Both zh="从桌面到详情" en="From the desktop to the details"/>:<Both zh="离开桌面之后" en="Away from your desk"/>}</h2>
+  <p data-lang="en" lang="en">{p.slug==='nakama'?'The first picture has Chinese captions.':'The screenshots show the Chinese interface.'}</p>
   <div class="gallery">{gallery.map(([image,title,body],i)=><article>
-    <a href={image.src} aria-label={'放大查看'+title}><Image src={image} width={620} format="webp" loading="lazy" alt={title}/></a>
-    <div data-lang={p.slug==='probelet'?undefined:'zh'}><h3>{title}</h3><p>{body}</p></div>
-    {p.slug!=='probelet'&&<div hidden data-lang="en"><h3>{translations[i][0]}</h3><p>{translations[i][1]}</p></div>}
+    <a href={image.src} aria-label={'放大查看'+title} data-both={both('aria-label','放大查看'+title,'Enlarge: '+translations[i][0])}><Image src={image} width={620} format="webp" loading="lazy" alt={title} data-both={both('alt',title,translations[i][0])}/></a>
+    <div data-lang="zh"><h3>{title}</h3><p>{body}</p></div>
+    <div data-lang="en" lang="en"><h3>{translations[i][0]}</h3><p>{translations[i][1]}</p></div>
   </article>)}</div>
 </section>}
-{films && <section id="film"><h2>产品演示</h2>
-  {films.map(([name,zh,en])=><div>{(en?['zh','en']:['zh']).map(lang=><div data-lang={en?lang:undefined} hidden={lang==='en'}>
-    <h3>{lang==='zh'?zh:en}</h3>
-    <video controls playsinline poster={name==='RouteCheck'?p.image.src:'/films/'+name+'-'+lang+(name==='nakama-usage'?'.png':'.jpg')} preload="none" aria-label={lang==='zh'?zh:en} src={'/films/'+name+(en?'-'+lang:'')+'.mp4'}></video>
+{films && <section id="film"><h2><Both zh="产品演示" en="See it in action"/></h2>
+  {films.map(([name,zh,en])=><div>{(name==='RouteCheck'?['zh']:['zh','en']).map(lang=><div data-lang={name==='RouteCheck'?undefined:lang}>
+    <h3>{name==='RouteCheck'?<Both zh={zh} en={en}/>:lang==='zh'?zh:en}</h3>
+    <video controls playsinline poster={name==='RouteCheck'?p.image.src:'/films/'+name+'-'+lang+(name==='nakama-usage'?'.png':'.jpg')} preload="none" aria-label={lang==='zh'?zh:en} data-both={name==='RouteCheck'?both('aria-label',zh,en):undefined} src={'/films/'+name+(name==='RouteCheck'?'':'-'+lang)+'.mp4'}></video>
   </div>)}</div>)}
-  {p.slug==='routecheck' && <small>地图数据来自 Natural Earth。感谢 Mihomo、Go、mygo 与 go-yaml。短片由 motion-use 制作。</small>}
-  {p.slug==='nakama' && <small>motion-use · Azure AI 语音 · MIT · 与《海贼王》、尾田荣一郎、集英社及东映动画无关。</small>}
+  {p.slug==='routecheck' && <small><Both zh="地图数据来自 Natural Earth。感谢 Mihomo、Go、mygo 与 go-yaml。短片由 motion-use 制作。" en="Map data from Natural Earth. Thanks to Mihomo, Go, mygo and go-yaml. The film was made with motion-use."/></small>}
+  {p.slug==='nakama' && <small><Both zh="motion-use · Azure AI 语音 · MIT · 与《海贼王》、尾田荣一郎、集英社及东映动画无关。" en="motion-use · Azure AI voice · MIT · Not affiliated with One Piece, Eiichiro Oda, Shueisha or Toei Animation."/></small>}
 </section>}

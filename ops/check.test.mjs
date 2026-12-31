@@ -40,7 +40,7 @@ test("Public pages and local references", () => {
     assert(html.includes('rel="canonical" href="' + canonical + '"'), file);
     for (const [, url] of html.matchAll(/(?:href|src|poster)="(\/[^"]*)"/g)) {
       assert(
-        existsSync(join("dist", url.split("#")[0], url.split("#")[0].endsWith("/") ? "index.html" : "")),
+        existsSync(join("dist", url.split(/[?#]/)[0], url.split(/[?#]/)[0].endsWith("/") ? "index.html" : "")),
         file + " " + url,
       );
     }
@@ -129,7 +129,8 @@ test("Product sites package only referenced CSS and send navigation to the main 
       // Rewriting links must leave the inline scripts, and so their hashes, alone.
       assert(html.includes("<script>" + readFileSync("src/explore.js", "utf8") + "</script>"), slug);
     }
-    assert.equal(readFileSync(join(path, "search.json"), "utf8"), read("search.json"));
+    for (const name of ["search.json", "search.en.json"])
+      assert.equal(readFileSync(join(path, name), "utf8"), read(name));
     const both = page + missing;
     for (const asset of both.match(/\/_astro\/[\w.-]+/g)) {
       assert(existsSync(join("dist", asset)), asset);
@@ -149,24 +150,26 @@ test("Published HTML uses the static resource policy before loading assets", () 
   const extra=createHash('sha256').update(explore).digest('base64');
   const hash=createHash('sha256').update(common).digest('base64');
   const account=readFileSync('src/account.js','utf8');
+  const language=readFileSync('src/language.js','utf8');
   const status='https://comments.forsakesoul.cc/me/status';
   let checked=0;
   const policy =
     "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
     let html = read(file);
-    const article=file.match(/^blog\/([a-z0-9-]+)\/index\.html$/);
+    const article=file.match(/^(?:en\/)?blog\/([a-z0-9-]+)\/index\.html$/);
+    const bilingual=/^(?:en\/|blog\/|projects\/[a-z]+\/|index\.html$)/.test(file);
     if(article){
-      const frame='<iframe src="https://comments.forsakesoul.cc/thread/'+article[1]+'" title="阅读和发表评论" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-forms allow-same-origin allow-top-navigation-by-user-activation"';
+      const frame='<iframe src="https://comments.forsakesoul.cc/thread/'+article[1]+'" title="'+(file.startsWith('en/')?'Read and write comments':'阅读和发表评论')+'" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-forms allow-same-origin allow-top-navigation-by-user-activation"';
       assert(html.includes(frame),file);
       html=html.replace(frame,'');
     }
     const downloads=file==='downloads/index.html';
-    const cards=file==='index.html'||file==='projects/index.html';
+    const cards=['index.html','en/index.html','projects/index.html'].includes(file);
     const product=/^projects\/[a-z]+\/index.html$/.test(file);
     const js=readFileSync(product?'src/showcase.js':cards?'src/cards.js':downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
-    const scripted=product||cards||downloads||file.startsWith('blog/')||file==='docs/index.html';
+    const scripted=product||cards||downloads||article||file==='blog/index.html'||file==='docs/index.html';
     if(article||file==='docs/index.html'){
       assert.equal((html.match(/<input type="radio" name="reading-size"/g)||[]).length,3,file);
       assert.match(html,/value="medium" checked/);
@@ -186,6 +189,12 @@ test("Published HTML uses the static resource policy before loading assets", () 
       assert.equal(html.split('<script>'+account+'</script>').length,2,file);
       html=html.replace('<script>'+account+'</script>','');
       expected=expected.replace(' https://static'," 'sha256-"+createHash('sha256').update(account).digest('base64')+"' https://static")+' '+status;
+    }
+    // The pages with an English side: the home page, the blog and the products.
+    assert.equal(html.split('<script>'+language+'</script>').length,bilingual?2:1,file);
+    if(bilingual){
+      html=html.replace('<script>'+language+'</script>','');
+      expected=expected.replace(' https://static'," 'sha256-"+createHash('sha256').update(language).digest('base64')+"' https://static");
     }
     if(product)expected+=" https://forsakesoul.cc/product-data.json; media-src 'self'";
     if(article)expected+='; frame-src https://comments.forsakesoul.cc';
@@ -467,12 +476,14 @@ class Node {
   addEventListener(key,fn){this.events[key]=fn}
 }
 function run(document,extra){
-  const events={};
+  const events={},heard={};
   document.querySelectorAll??=()=>[];
-  document.addEventListener=(key,fn)=>events[key]=fn;
+  document.documentElement??={lang:'zh-CN'};
+  document.addEventListener=(key,fn)=>(heard[key]??=[]).push(fn);
+  document.tell=key=>heard[key]?.forEach(fn=>fn());
   runInNewContext(readFileSync('src/explore.js','utf8'),{document,URL,AbortSignal,navigator:{userAgent:''},
     addEventListener:(key,fn)=>events[key]=fn,...extra});
-  events.DOMContentLoaded();
+  document.tell('DOMContentLoaded');
   return events;
 }
 
@@ -731,4 +742,353 @@ https://github.com/user-attachments/assets/abc-1
     assert.doesNotMatch(strip(html),/&lt;\/?(?:a|p|h[1-6]|div|img|sub|sup|ins|kbd|table|tr|td)(?=[\s/]|&gt;)|>\s*https:\/\/github\.com\/user-attachments/,path);
     assert.doesNotMatch(html,/<a [^>]*>\s*<\/a>|<img[^>]+src="(?!\/_astro\/)/,path);
   }
+});
+
+test('Both versions of a page name each other, and the rest say they are only in Chinese',()=>{
+  const attribute=(html,name)=>html.match(new RegExp('<html[^>]* '+name+'="([^"]*)"'))?.[1].replaceAll('&quot;','"');
+  const ids=html=>[...html.matchAll(/<h[23] id="([^"]+)"/g)].map(x=>x[1]);
+  const plain=html=>html.replace(/<script[^]*?<\/script>/g,'');
+  const english=pages.filter(f=>f.startsWith('en/blog/')||f==='en/index.html');
+  assert(english.includes('en/blog/index.html')&&english.includes('en/index.html'));
+  // Every translation in the repository is published under the slug of its Chinese post.
+  const written=readdirSync('src/posts-en').map(f=>'en/blog/'+readFileSync('src/posts-en/'+f,'utf8').match(/^slug: (.+)$/m)[1]+'/index.html');
+  assert.deepEqual(english.filter(f=>!/^en\/(?:blog\/)?index\.html$/.test(f)).sort(),written.sort());
+  for(const file of english){
+    const en=read(file),path='/'+file.replace('index.html',''),zhPath=path.slice(3),zh=read(zhPath+'index.html');
+    assert.equal(attribute(en,'data-other'),zhPath);assert.equal(attribute(zh,'data-other'),path);
+    for(const html of [en,zh])for(const [lang,to] of [['zh-CN',zhPath],['en',path]]){
+      assert.equal(html.split('rel="alternate" hreflang="'+lang+'"').length,2);
+      assert(html.includes('hreflang="'+lang+'" href="'+site+to+'"'),file);
+    }
+    assert(en.includes('<html lang="en"')&&zh.includes('<html lang="zh-CN"'));
+    assert(zh.includes('<a class="language" href="'+path+'" data-language="en" lang="en" hreflang="en" aria-label="EN, switch to English">EN</a>'));
+    assert(en.includes('<a class="language" href="'+zhPath+'" data-language="zh" lang="zh-CN" hreflang="zh-CN" aria-label="中文，切换到中文">中文</a>'));
+    assert(!zh.includes('id="untranslated"'));
+    if(['/en/','/en/blog/'].includes(path))continue;
+    const slug=path.split('/')[3];
+    assert(en.includes('data-article="'+slug+'"')&&en.includes('https://comments.forsakesoul.cc/thread/'+slug+'"'));
+    // Same sections, pictures, code and links, in the same order.
+    const pairs=JSON.parse(attribute(zh,'data-sections'));
+    assert.deepEqual(pairs.map(x=>x[0]),ids(zh));assert.deepEqual(pairs.map(x=>x[1]),ids(en));
+    assert.deepEqual(JSON.parse(attribute(en,'data-sections')),pairs.map(x=>[x[1],x[0]]));
+    const body=html=>html.match(/<\/details>([^]*?)<div class="share">/)[1];
+    for(const pattern of [/<img[^>]* src="([^"]+)"/g,/<pre[^]*?<\/pre>/g,/<code>[^]*?<\/code>/g,/<(?:p|li|blockquote|h[23])[ >]/g])
+      assert.deepEqual([...body(en).matchAll(pattern)].map(x=>x[1]??x[0]),[...body(zh).matchAll(pattern)].map(x=>x[1]??x[0]));
+    // A link leads to the English side of the same page where there is one.
+    const links=html=>[...body(html).matchAll(/<a href="([^"]+)"/g)].map(x=>x[1]);
+    assert.deepEqual(links(en),links(zh).map(to=>to.replace(/^\/projects\/[a-z]+\/$/,'$&#en').replace('.zh-CN.md','.md')));
+    assert.doesNotMatch(body(en),/\p{Script=Han}/u);
+    assert(!en.includes('The Chinese original has changed'),'Update the translation of '+slug);
+    assert(!read('rss.xml').includes(path)&&!read('search.json').includes(path));
+  }
+  const untranslated=pages.filter(f=>/^blog\/./.test(f)&&!english.includes('en/'+f));
+  for(const file of untranslated){
+    const html=read(file);
+    assert(html.includes('<span class="language" title="本文暂无英文版">仅中文</span>')&&/<p class="notice" id="untranslated" lang="en" hidden>/.test(html),file);
+    assert(!attribute(html,'data-other')&&!html.includes('hreflang="en"'),file);
+    assert(read('en/blog/index.html').includes('href="/'+file.replace('index.html','')+'" hreflang="zh-CN"'),file);
+  }
+  for(const file of pages.filter(f=>!/^(?:en\/|blog\/|projects\/[a-z]+\/|index\.html$)/.test(f)))assert(!plain(read(file)).includes('data-language'),file);
+});
+
+test('A changed Chinese post keeps the sections that still match and marks the translation as outdated',async()=>{
+  const {fingerprint,pair}=await import('../src/english.js');
+  const h=(depth,text,slug=text)=>({depth,text,slug}),zh=[h(1,'题'),h(2,'一'),h(3,'二'),h(2,'三'),h(4,'深')],en=[h(2,'One'),h(3,'Two'),h(2,'Three')],titles=['一','二','三'];
+  assert.deepEqual(pair(zh,en,titles),[['一','One'],['二','Two'],['三','Three']]);
+  // Moved, renamed, removed, repeated or at another level.
+  assert.deepEqual(pair([zh[3],h(2,'新'),zh[1]],en,titles),[['一','One'],['三','Three']]);
+  assert.deepEqual(pair([zh[1],h(2,'一','一-1'),zh[3]],en,titles),[['三','Three']]);
+  assert.deepEqual(pair([h(3,'一')],en,titles),[]);
+  for(const bad of [undefined,null,'一二三',['一'],[...titles,'四']])assert.deepEqual(pair(zh,en,bad),[]);
+  const meta={title:'t',tag:'g',description:'d'},body='---\ntitle: t\n---\nText\n\n---\n\nMore\n',was=fingerprint(meta,body);
+  assert.match(was,/^[a-f0-9]{64}$/);
+  assert.equal(fingerprint({...meta,featured:true,cover:'/x.webp'},body.replace('title: t','title: t\nfeatured: true').replaceAll('\n','\r\n')),was);
+  for(const [m,b] of [[{...meta,title:'u'},body],[{...meta,description:'e'},body],[{...meta,tag:'h'},body],[meta,body.replace('More','Less')],[meta,body.replace('Text','')]])assert.notEqual(fingerprint(m,b),was);
+});
+
+test('Language follows an active choice, keeps the place and never traps the reader',()=>{
+  const source=readFileSync('src/language.js','utf8'),zhPath='/blog/routecheck/',enPath='/en/blog/routecheck/',pairs=[['先看','first'],['再看','then'],['最后','last']];
+  // One browser: cookies and storage outlive a page.
+  function browser({host='forsakesoul.cc',cookies=true,storage=true,cookie='',saved=null}={}){
+    const jar={cookie,saved,writes:[]};
+    return Object.assign(jar,{open(address,{tops={},translated=true,notice}={}){
+      const url=new URL(address,'https://'+host),en=url.pathname.startsWith('/en/'),events={},replaced=[],link={dataset:{language:en?'zh':'en'},events:{},addEventListener(key,fn){this.events[key]=fn}};
+      const dataset=translated?{other:en?zhPath:enPath,sections:JSON.stringify(en?pairs.map(p=>[...p].reverse()):pairs)}:{};
+      const document={documentElement:{lang:en?'en':'zh-CN',dataset},activeElement:null,
+        get cookie(){if(!cookies)throw Error('blocked');return jar.cookie},set cookie(value){if(!cookies)throw Error('blocked');jar.writes.push(value);jar.cookie=value.split(';')[0]},
+        querySelector:q=>q==='#untranslated'?notice??null:null,querySelectorAll:q=>q==='a[data-language]'&&translated?[link]:[],
+        getElementById:id=>id in tops?{getBoundingClientRect:()=>({top:tops[id]})}:null,addEventListener:(key,fn)=>events[key]=fn};
+      const location={hostname:url.hostname,search:url.search,hash:url.hash,replace:to=>replaced.push(to)};
+      runInNewContext(source,{document,location,innerHeight:1000,addEventListener:(key,fn)=>events[key]=fn,
+        localStorage:{getItem(){if(!storage)throw Error('blocked');return jar.saved},setItem(key,value){if(!storage)throw Error('blocked');jar.saved=value}}});
+      events.DOMContentLoaded?.();
+      return {replaced,link,events,document,click:(extra={},type='click')=>{const event={type,button:0,preventDefault(){this.stopped=true},...extra};link.events[type](event);return event}};
+    }});
+  }
+  const hash=id=>'#'+encodeURIComponent(id);
+  let b=browser(),page=b.open(zhPath);
+  assert.deepEqual(page.replaced,[]);assert.deepEqual([b.saved,b.writes.length],[null,0]);
+  // The section being read, with the query; back again to where it was.
+  page=b.open(zhPath+'?from=a&x=1',{tops:{先看:-900,再看:200,最后:700}});assert(page.click().stopped);
+  assert.deepEqual(page.replaced,[enPath+'?from=a&x=1#then']);assert.equal(b.saved,'en');
+  assert.deepEqual(b.writes,['forsakesoul-lang=en; Domain=forsakesoul.cc; Path=/; Max-Age=31536000; Secure; SameSite=Lax']);
+  page=b.open(enPath+'#then',{tops:{first:-900,then:80,last:600}});assert.deepEqual(page.replaced,[]);page.click();assert.deepEqual(page.replaced,[zhPath+hash('再看')]);assert.equal(b.saved,'zh');
+  assert.deepEqual(b.open(enPath).replaced,[]);assert.equal(b.saved,'zh');assert.deepEqual(b.open(zhPath).replaced,[]);
+  // Above the first section, a short last section, and a link that was scrolled away from.
+  for(const [at,tops,want] of [['',{先看:500},''],['#最后',{先看:-300,再看:100,最后:800},'#last'],['#最后',{先看:100,再看:600,最后:1400},'#first'],['#main',{先看:500},''],['#discussion',{先看:-10},'#discussion'],['#search',{},'#search'],['#%E0%A4%A',{},''],['#constructor',{},'']]){
+    page=browser().open(zhPath+at,{tops});page.click();assert.deepEqual(page.replaced,[enPath+want],at);
+  }
+  // With English chosen, a Chinese address leads on once, before anything else happens. The cookie wins over this site's own copy.
+  for(const jar of [{cookie:'a=1; forsakesoul-lang=en'},{saved:'en'},{cookie:'forsakesoul-lang=en',saved:'zh'},{cookie:'forsakesoul-lang=fr',saved:'en'},{host:'127.0.0.1',saved:'en'},{cookies:false,saved:'en'},{storage:false,cookie:'forsakesoul-lang=en'}]){
+    b=browser(jar);page=b.open(zhPath+'?q=1'+hash('再看'));assert.deepEqual(page.replaced,[enPath+'?q=1#then'],JSON.stringify(jar));assert.equal(page.events.DOMContentLoaded,undefined);
+    assert.deepEqual(b.open(zhPath+'#discussion').replaced,[enPath+'#discussion']);assert.deepEqual(b.open(zhPath+'#gone').replaced,[enPath]);
+    assert.deepEqual(b.open(enPath).replaced,[]);assert.equal(b.writes.length,0);
+  }
+  for(const jar of [{cookie:'forsakesoul-lang=zh',saved:'en'},{cookie:'forsakesoul-lang=EN'},{saved:'<b>'},{cookie:'xforsakesoul-lang=en'}])assert.deepEqual(browser(jar).open(zhPath).replaced,[],JSON.stringify(jar));
+  // Nothing can be stored: the switch still works both ways.
+  b=browser({cookies:false,storage:false});page=b.open(zhPath);page.click();assert.deepEqual(page.replaced,[enPath]);page=b.open(enPath);page.click();assert.deepEqual(page.replaced,[zhPath]);assert.deepEqual(b.open(zhPath).replaced,[]);
+  b=browser({host:'127.0.0.1'});b.open(zhPath).click();assert.deepEqual([b.saved,b.writes.length],['en',0]);
+  // A new tab goes to the right place too, and this page stays.
+  for(const [extra,type] of [[{metaKey:true}],[{ctrlKey:true}],[{shiftKey:true}],[{button:1},'auxclick']]){
+    b=browser();page=b.open(zhPath+'?a=1',{tops:{先看:0}});assert(!page.click(extra,type).stopped);assert.deepEqual(page.replaced,[]);assert.equal(page.link.href,enPath+'?a=1#first');assert.equal(b.saved,'en');
+  }
+  b=browser();page=b.open(zhPath);page.click({button:2},'auxclick');assert.deepEqual([page.link.href,b.saved],[undefined,null]);
+  // A menu can open or copy the link without a click. Calling it up chooses nothing, yet the Chinese page must stay Chinese.
+  for(const type of ['pointerdown','contextmenu'])for(const [at,tops,want] of [['',{},'?lang=zh'],['?a=%20b&&c#then',{then:80},'?a=%20b&&c&lang=zh'+hash('再看')],['?lang=zh&lang=zhx#discussion',{},'?lang=zhx&lang=zh#discussion']]){
+    b=browser({saved:'en',cookie:'forsakesoul-lang=en'});page=b.open(enPath+at,{tops});assert.equal(page.link.href,undefined);assert(!page.click({button:2},type).stopped);
+    assert.equal(page.link.href,zhPath+want);assert.deepEqual([b.saved,b.writes.length,page.replaced.length],['en',0,0]);
+    // Opened, reloaded, and left again with the button. Only then is the address clean.
+    const tab=b.open(page.link.href,{tops:at.includes('then')?{再看:80}:{}});assert.deepEqual(tab.replaced,[]);assert.deepEqual(b.open(page.link.href).replaced,[]);
+    tab.click({},'contextmenu');assert.equal(tab.link.href,enPath+at.replace('lang=zh&',''));tab.click();assert.deepEqual(tab.replaced,[tab.link.href]);
+    // The same link still works as a choice afterwards.
+    page.click();assert.deepEqual(page.replaced,[zhPath+want.replace(/[?&]lang=zh(?=#|$)/,'')]);assert.equal(b.saved,'zh');
+  }
+  for(const near of ['?lang=en','?lang=zh-CN','?xlang=zh','?q=lang=zh'])assert.deepEqual(browser({saved:'en'}).open(zhPath+near).replaced,[enPath+near]);
+  // Someone who was in the comment form may have a draft there.
+  page.events.blur();page.document.activeElement={tagName:'BODY'};page.events.blur();assert(page.click().stopped);
+  page=b.open(enPath);page.document.activeElement={tagName:'IFRAME'};page.events.blur();page.document.activeElement=null;page.events.blur();
+  assert(!page.click().stopped);assert.deepEqual(page.replaced,[]);assert.equal(page.link.target,'_blank');assert.equal(page.link.href,zhPath);
+  // Without a translation nobody is sent anywhere. Other tabs are not followed either.
+  for(const [saved,hidden] of [['en',false],['zh',true],[null,true]]){const notice={hidden:true};page=browser({saved}).open('/blog/skills/',{translated:false,notice});assert.deepEqual(page.replaced,[]);assert.equal(notice.hidden,hidden)}
+  assert.deepEqual(Object.keys(page.events).sort(),['DOMContentLoaded','blur']);
+  assert.doesNotMatch(source,/fetch|console/);
+});
+
+test('The English home covers every tool, keeps the place and says what is only in Chinese',()=>{
+  const en=read('en/index.html'),zh=read('index.html'),slugs=['palmhelm','nakama','routecheck','probelet','skills'];
+  const body=en.match(/<main[^]*<\/main>/)[0];
+  for(const html of [en,zh]){
+    const pairs=JSON.parse(html.match(/ data-sections="([^"]+)"/)[1].replaceAll('&quot;','"'));
+    assert.deepEqual(pairs.map(x=>x[0]),['products','workflow','latest']);
+    for(const [from,to] of pairs){assert.equal(from,to);assert.equal(html.split(' id="'+from+'"').length,2)}
+  }
+  // Every filter value is used by a card and by the shared style sheet.
+  const values=html=>[...html.matchAll(/name="category" value="([^"]+)"/g)].map(x=>x[1]);
+  assert.deepEqual(values(en),values(zh));
+  assert.deepEqual([...new Set([...body.matchAll(/data-category="([^"]+)"/g)].map(x=>x[1]))].sort(),values(en).slice(1).sort());
+  assert.deepEqual([...body.matchAll(/class="card-main"[^>]* href="\/en\/([a-z]+)\/"/g)].map(x=>x[1]),slugs);
+  // Versions come from the synced release data, like those on the Chinese home.
+  const updates=html=>[...html.match(/id="workflow"[^]*?<\/section>/)[0].matchAll(/<a class="row" href="[^"]*"><b>([^<]+)<\/b><span>([^<]+) →/g)].map(x=>x[1]+x[2]);
+  assert(updates(en).length>0);assert.deepEqual(updates(en),updates(zh));
+  // Text in Chinese and links to pages in Chinese are marked.
+  const open=body.replace(/<b lang="zh-CN">[^<]*<\/b>/g,'').replace(/<[^>]+>/g,' ');
+  assert.doesNotMatch(open,/\p{Script=Han}/u);
+  for(const [tag,href] of body.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g))assert(href.startsWith('/en/')||tag.includes('hreflang="zh-CN"'),tag);
+  for(const file of pages.filter(f=>f.startsWith('en/'))){
+    const html=read(file);
+    assert(html.includes('<a class="brand" href="/en/">')&&html.includes('type="application/rss+xml" title="Forsakesoul in English" href="/en/rss.xml"')&&html.includes('<a href="/en/rss.xml">RSS</a>'),file);
+    assert(html.includes('<dialog id="finder" aria-label="Search this site">')&&html.includes('>Search</button>'),file);
+    // A plain link to a Chinese page with a translation would lead straight back.
+    assert(!/<a [^>]*href="\/"/.test(html.replace(/<a class="language"[^>]*>/,'')),file);
+  }
+  assert(zh.includes('<a class="brand" href="/">')&&zh.includes('title="Forsakesoul" href="/rss.xml"')&&!zh.includes('/en/rss.xml'));
+});
+
+test('The English index and feed hold exactly the English pages',()=>{
+  const rows=JSON.parse(read('search.en.json')),articles=pages.filter(f=>/^en\/blog\/./.test(f)&&f!=='en/blog/index.html').map(f=>'/'+f.replace('index.html',''));
+  assert.deepEqual(rows.map(r=>r[1]).sort(),['/en/blog/',...['palmhelm','nakama','routecheck','probelet','skills'].map(s=>'/en/'+s+'/'),...articles].sort());
+  for(const row of rows){assert.equal(row.length,5);assert(['Page','Tool','Article'].includes(row[3]));assert.doesNotMatch(row.join(' '),/\p{Script=Han}/u,row[1])}
+  for(const [word,url] of [['video-compress','/en/skills/'],['ffprobe','/en/blog/skills/'],['fingerprints','/en/blog/palmhelm/']])if(rows.some(r=>r[1]===url))assert(rows.find(r=>r[1]===url)[2].includes(word),word);
+  assert(!JSON.parse(read('search.json')).some(r=>r[1].startsWith('/en/')));
+  const feed=JSON.parse(execFileSync('python3',['-c',`import xml.etree.ElementTree as ET,json
+c=ET.parse('dist/en/rss.xml').getroot().find('channel')
+print(json.dumps([c.findtext('link'),c.findtext('language'),[[i.findtext(k) for k in ('title','link','guid','description','pubDate')] for i in c.findall('item')]]))`],{encoding:'utf8'}));
+  assert.deepEqual(feed.slice(0,2),[site+'/en/','en']);
+  assert.deepEqual(feed[2].map(i=>i[1]).sort(),articles.map(a=>site+a).sort());
+  for(const [title,link,guid,description,date] of feed[2]){
+    const page=read(link.slice(site.length)+'index.html');assert.equal(guid,link);assert(title&&description);
+    assert.equal(new Date(date).toISOString().slice(0,10),page.match(/<time datetime="([^"]+)"/)[1]);
+  }
+});
+
+test('Search on an English page speaks English and offers the Chinese pages when it finds nothing',async()=>{
+  for(const origin of [undefined,site]){
+    const input=new Node('input'),results=new Node(),close=new Node('button'),opener=new Node('button'),requests=[];
+    const dialog=Object.assign(new Node('dialog'),{open:false,showModal(){this.open=true},close(){this.open=false},querySelector:q=>({input,div:results,button:close})[q]});
+    if(origin)dialog.dataset.origin=origin;
+    const document={documentElement:{lang:'en'},createElement:tag=>new Node(tag),querySelector:q=>({'#finder':dialog,'#search-open':opener})[q]??null};
+    let up=false;const rows=[['Palmhelm','/en/palmhelm/','Review requests from your iPhone','Tool','Palmhelm'],...Array.from({length:51},(_,i)=>['Note '+i,'/en/blog/n'+i+'/','same','Article',''])];
+    run(document,{location:{hash:''},fetch:async url=>{requests.push(url);if(!up)throw Error('offline');return {ok:true,json:async()=>rows}}});
+    const settle=()=>new Promise(setImmediate),status=()=>results.previous.textContent,search=text=>{input.value=text;input.oninput({});return results.children};
+    opener.onclick();await settle();
+    assert.match(status(),/^Search is unavailable/);assert.equal(results.children[0].textContent,'Try again');
+    up=true;results.children[0].onclick();await settle();
+    assert.deepEqual(requests,['/search.en.json','/search.en.json']);assert.match(status(),/^Type a word/);
+    assert.equal(search('iphone')[0].href,(origin??'')+'/en/palmhelm/');assert.equal(status(),'1 result');assert.equal(results.children.length,1);
+    assert.equal(search('same').length,50);assert.match(status(),/^51 results, showing the first 50\./);
+    const [link,...more]=search('审批');assert.match(status(),/^Nothing found in English/);assert.equal(more.length,0);assert.equal(link.href,(origin??'')+'/?lang=zh#search');
+  }
+});
+
+const slugs=['palmhelm','nakama','routecheck','probelet','skills'];
+// What one language shows of a page with both: text with its links and controls, and the language each piece is marked with.
+function view(html,lang){
+  const seen=[],stack=[],decode=s=>s.replaceAll('&quot;','"').replaceAll('&#34;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
+  const own={hidden:false,lang:lang==='en'?'en':'zh-CN'};
+  for(const [,close,tag,rest,single,text] of html.replace(/<!--[^]*?-->|<script[^]*?<\/script>|<head>[^]*?<\/head>|<!doctype html>/g,'').matchAll(/<(\/?)([a-z][a-z0-9]*)((?:\s+[^\s=>]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/g)){
+    const top=stack.at(-1)??own;
+    if(text!==undefined){if(!top.hidden&&text.trim()){seen.push({text:decode(text.trim()),lang:top.lang});for(const item of stack)item.filled=true}continue}
+    if(close){
+      assert.equal(top.tag,tag);stack.pop();
+      if(!top.hidden&&/^(?:h[1-6]|p|a|button|summary|legend|label|small|strong)$/.test(tag))assert(top.filled,'Nothing to read in '+lang+': <'+tag+rest+JSON.stringify(top.attributes));
+      continue;
+    }
+    const attributes=Object.fromEntries([...rest.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(m=>[m[1],decode(m[2]??'')]));
+    for(const [name,texts] of Object.entries(JSON.parse(attributes['data-both']??'{}'))){
+      assert.equal(texts.length,2);
+      if(name!=='text')assert.equal(attributes[name],texts[0],'The page is delivered in Chinese');
+      attributes[name]=texts[lang==='en'?1:0];
+    }
+    const item={tag,hidden:top.hidden||'data-lang' in attributes&&attributes['data-lang']!==lang,lang:tag==='html'?own.lang:attributes.lang??top.lang,filled:!!attributes['aria-label'],attributes};
+    // What the page starts with; the script changes it before anything is drawn.
+    if(tag==='html')assert.equal(attributes.lang,'zh-CN');
+    if(!item.hidden){
+      seen.push(item);
+      if(tag==='img'&&attributes.alt)for(const parent of stack)parent.filled=true;
+      for(const name of ['alt','aria-label','placeholder','title'])if(attributes[name])seen.push({text:attributes[name],lang:item.lang});
+      if(attributes.text)seen.push({text:attributes.text,lang:item.lang});
+    }
+    if(!single&&!/^(?:img|input|meta|link|br|hr)$/.test(tag))stack.push(tag==='option'&&attributes.text?{...item,hidden:true}:item);
+  }
+  assert.equal(stack.length,0);
+  return {seen,text:seen.filter(x=>x.text),tags:name=>seen.filter(x=>x.tag===name).map(x=>x.attributes)};
+}
+test('Every product page is complete in both languages and leads on in the same one',async()=>{
+  const {english}=await import('../src/product-en.js');
+  assert.deepEqual(Object.keys(english),slugs);
+  for(const slug of slugs){
+    const html=read('projects/'+slug+'/index.html'),zh=view(html,'zh'),en=view(html,'en');
+    // Chinese inside the English view is a name, a caption or a release note, and marked as such.
+    for(const {text,lang} of en.text)if(lang==='en'&&!/^(?:辽ICP备.+|中文|Privacy \(中文\)|中文，切换到中文)$/.test(text))assert.doesNotMatch(text,/\p{Script=Han}/u,slug);
+    // Links are flex boxes: a translated part next to plain text would break into columns.
+    assert.doesNotMatch(html,/<a [^>]*>(?:[^<]*[^<\s][^<]*<span data-lang|(?:<span data-lang="zh" lang="zh-CN">[^<]*<\/span><span data-lang="en" lang="en">[^<]*<\/span>)[^<]*[^<\s])/,slug);
+    // Nothing is lost on the way: the same sections, pictures, controls and steps.
+    for(const tag of ['section','img','input','fieldset','h1','h2','video','code','pre','option','svg']){
+      const count=(v,tag)=>v.tags(tag).filter(a=>!('data-lang' in a)).length;
+      assert.equal(count(en,tag),count(zh,tag),slug+' '+tag);
+    }
+    assert.equal(en.tags('h3').length>=zh.tags('h3').length,true,slug);
+    const ids=v=>v.seen.filter(x=>x.attributes?.id).map(x=>x.attributes.id);
+    assert.deepEqual(ids(en),ids(zh));assert.equal(new Set(ids(en)).size,ids(en).length);
+    for(const id of ['try','guide',...(slug==='skills'?['skills']:[]),...(['palmhelm','nakama','routecheck'].includes(slug)?['film']:[])])assert(ids(en).includes(id),slug+' '+id);
+    // One switch in each view, which is a plain link without scripts.
+    for(const [v,to,label] of [[zh,'/en/'+slug+'/','EN'],[en,'/projects/'+slug+'/','中文']]){
+      const switches=v.tags('a').filter(a=>a['data-language']);
+      assert.deepEqual(switches.map(a=>a.href),[to]);assert(v.text.some(x=>x.text===label));
+      assert.equal(v.tags('nav').length,1);assert.equal(v.tags('a').filter(a=>a.class==='brand').length,1);
+    }
+    const links=v=>v.tags('a').filter(a=>a.href&&!a['data-language']).map(a=>a.href);
+    assert(!links(zh).some(to=>to.startsWith('/en/')),slug);
+    for(const a of en.tags('a').filter(a=>a.href.startsWith('/')&&!a['data-language']&&!/^\/_astro\//.test(a.href)))
+      assert(a.href.startsWith('/en/')||a.hreflang==='zh-CN'||/^\/(?:privacy\/$|changelog\/#|docs\/palmhelm\/(?:handoff|privacy)\/$)/.test(a.href),slug+' '+a.href);
+    for(const href of links(en).filter(to=>/^\/.*#/.test(to))){
+      const [path,id]=href.split('#');assert(read(path.slice(1)+'index.html').includes(' id="'+decodeURIComponent(id)+'"'),href);
+    }
+    assert(!html.includes('class="account"')&&!html.includes('comments.forsakesoul.cc'),slug);
+    // The short English page stays the English address and leads to this product, not to the home page.
+    const short=read('en/'+slug+'/index.html');
+    assert(short.includes('<a class="language" href="/projects/'+slug+'/" data-language="zh"'),slug);
+    assert(short.includes('data-other="/projects/'+slug+'/"')&&!short.includes('/?lang=zh"')&&short.includes('href="https://'+slug+'.forsakesoul.cc/#en"'),slug);
+    for(const page of [html,short])for(const [lang,to] of [['zh-CN','https://'+slug+'.forsakesoul.cc/'],['en',site+'/en/'+slug+'/']]){
+      assert.equal(page.split('rel="alternate" hreflang="'+lang+'"').length,2,slug);assert(page.includes('hreflang="'+lang+'" href="'+to+'"'),slug);
+    }
+    for(const [from,to] of JSON.parse(short.match(/ data-sections="([^"]+)"/)[1].replaceAll('&quot;','"')))assert(short.includes(' id="'+from+'"')&&ids(zh).includes(to),slug+' '+from);
+  }
+});
+
+test('A product page changes language in place and its address brings the same view back',()=>{
+  const source=readFileSync('src/language.js','utf8');
+  function browser({host='probelet.forsakesoul.cc',cookies=true,storage=true,cookie='',saved=null}={}){
+    const jar={cookie,saved,writes:0};
+    return Object.assign(jar,{open(address){
+      const url=new URL(address,'https://'+host),events={},shown=[],scrolls=[],history={state:{kept:1},replaceState(state,_,to){assert.deepEqual(state,{kept:1});url.href=new URL(to,url).href}};
+      const root={lang:'zh-CN',dataset:{bilingual:''}};
+      const link=language=>({dataset:{language},events:{},addEventListener(key,fn){this.events[key]=fn},focus(){page.focused=language}});
+      const links=[link('en'),link('zh')],field={dataset:{both:JSON.stringify({placeholder:['搜索','Search']})},setAttribute(name,value){this[name]=value}},option={dataset:{both:JSON.stringify({text:['深色','Dark']})}};
+      // The text above grows by 40 in English.
+      const block={getClientRects:()=>[1],getBoundingClientRect:()=>({top:root.lang==='en'?140:100})};
+      const document={documentElement:root,get cookie(){if(!cookies)throw Error('blocked');return jar.cookie},set cookie(value){if(!cookies)throw Error('blocked');jar.writes++;jar.cookie=value.split(';')[0]},
+        querySelectorAll:q=>q==='a[data-language]'?links:q==='[data-both]'?[field,option]:[block],querySelector:()=>null,
+        addEventListener:(key,fn)=>events[key]=fn,dispatchEvent:event=>shown.push([event.type,root.lang])};
+      runInNewContext(source,{document,history,innerHeight:1000,scrollY:500,scrollBy:to=>scrolls.push(to.top),Event:class{constructor(type){this.type=type}},addEventListener:(key,fn)=>events[key]=fn,
+        location:{get hostname(){return url.hostname},get search(){return url.search},get hash(){return url.hash},get pathname(){return url.pathname},replace(){assert.fail('left the page')}},
+        localStorage:{getItem(){if(!storage)throw Error('blocked');return jar.saved},setItem(key,value){if(!storage)throw Error('blocked');jar.saved=value}}});
+      const early=root.lang;events.DOMContentLoaded();
+      const page={early,root,links,field,option,shown,scrolls,get at(){return url.pathname+url.search+url.hash},
+        press(language,extra={},type='click'){const event={type,button:0,preventDefault(){this.stopped=true},...extra};links.find(x=>x.dataset.language===language).events[type](event);return event},
+        go(hash){url.hash=hash;events.hashchange()}};
+      return page;
+    }});
+  }
+  // An address that names a language wins over the saved one and saves nothing.
+  for(const [at,saved,want] of [['/',null,'zh-CN'],['/','en','en'],['/','fr','zh-CN'],['/#en',null,'en'],['/#en','zh','en'],['/#zh','en','zh-CN'],['/#film-en',null,'en'],['/#try-zh','en','zh-CN'],['/?lang=en',null,'en'],['/?lang=zh','en','zh-CN'],['/?lang=en#zh',null,'zh-CN'],['/?lang=fr','en','en'],['/#film','en','en'],['/#%E0%A4%A','en','en'],['/#screen','zh','zh-CN']]){
+    const b=browser({saved}),page=b.open(at);
+    assert.equal(page.early,want,at);assert.equal(page.root.lang,want);assert.deepEqual([b.saved,b.writes,page.at],[saved,0,at]);
+    assert.deepEqual([page.field.placeholder,page.option.textContent],want==='en'?['Search','Dark']:['搜索','深色']);
+  }
+  // The button keeps the site, the path, the query and the section, drops the old marks, and leaves the reader in the same place.
+  for(const [at,after] of [['/',''],['/?from=a%20b&&c#try','?from=a%20b&&c#try'],['/#zh',''],['/#film-zh','#film'],['/?lang=zh&x=1#film','?x=1#film'],['/?xlang=zh&lang=zhx','?xlang=zh&lang=zhx']]){
+    const b=browser(),page=b.open(at);assert(page.press('en').stopped);
+    assert.deepEqual([page.at,page.root.lang,b.saved,b.writes,page.focused],['/'+after,'en','en',1,'zh'],at);
+    assert.deepEqual([page.shown,page.scrolls,page.field.placeholder],[[['languageshown','en']],[40],'Search']);
+    assert.equal(b.open(page.at).root.lang,'en');page.press('zh');assert.deepEqual([page.at,page.root.lang,b.saved,page.scrolls[1]],['/'+after,'zh-CN','zh',-40]);
+    // The other product sites follow the choice.
+    assert.equal(b.open('https://nakama.forsakesoul.cc/').root.lang,'zh-CN');
+  }
+  // Where nothing can be saved, the address carries the choice, also through section links and reloads.
+  let b=browser({cookies:false,storage:false}),page=b.open('/?a=1#try');page.press('en');assert.equal(page.at,'/?a=1&lang=en#try');assert.equal(b.open(page.at).root.lang,'en');
+  page.go('#guide');assert.equal(page.at,'/?a=1&lang=en#guide');page.press('zh');assert.deepEqual([page.at,page.root.lang],['/?a=1#guide','zh-CN']);
+  // A section link replaces #en in the address, yet a reload must not fall back to Chinese.
+  for(const [saved,from,at] of [[null,'/#en','/?lang=en#try'],['en','/#zh','/?lang=zh#try'],['en','/#en','/#try'],['zh','/?lang=en','/?lang=en#try']]){
+    b=browser({saved});page=b.open(from);const {lang}=page.root;page.go('#try');assert.deepEqual([page.at,page.root.lang,b.saved],[at,lang,saved]);assert.equal(b.open(page.at).root.lang,lang);
+  }
+  page=browser().open('/?lang=en#try');page.go('#zh');assert.deepEqual([page.root.lang,page.shown.length],['zh-CN',1]);page.go('#en');assert.equal(page.root.lang,'en');
+  // New tabs and menus get an address that says the language. A menu alone chooses nothing.
+  for(const [type,extra,saved] of [['click',{metaKey:true},'en'],['click',{shiftKey:true},'en'],['auxclick',{button:1},'en'],['contextmenu',{},null],['pointerdown',{},null],['auxclick',{button:2},null]]){
+    b=browser();page=b.open('/?a=1#film-zh');assert(!page.press('en',extra,type).stopped);
+    assert.deepEqual([page.root.lang,page.at,b.saved],['zh-CN','/?a=1#film-zh',saved]);
+    assert.equal(page.links[0].href,type==='auxclick'&&extra.button===2?undefined:'/?a=1&lang=en#film');
+  }
+});
+
+test('Search and the trial follow the language of a product page',async()=>{
+  const input=new Node('input'),results=new Node(),close=new Node('button'),opener=new Node('button'),brief=new Node('input'),requests=[],copies=new Node('pre');
+  const dialog=Object.assign(new Node('dialog'),{open:false,showModal(){this.open=true},close(){this.open=false},querySelector:q=>({input,div:results,button:close})[q]});
+  const cards={zh:['一','二','三'],en:['One','Two','Three']};for(const lang in cards)cards[lang]=cards[lang].map(text=>Object.assign(new Node('p'),{textContent:text}));
+  const document={documentElement:{lang:'zh-CN'},createElement:tag=>new Node(tag),querySelector:q=>({'#finder':dialog,'#search-open':opener,'.trial input[type=text]':brief})[q]??null,
+    querySelectorAll:q=>q.startsWith('.trial-result')?cards[q.match(/data-lang=(\w+)/)[1]]:q.includes('.trial pre')?[copies]:[]};
+  const pending=[];
+  run(document,{location:{hash:''},fetch:url=>{requests.push(url);return new Promise(done=>pending.push(rows=>done({ok:true,json:async()=>rows})))}});
+  const turn=lang=>{document.documentElement.lang=lang;document.tell('languageshown')},settle=()=>new Promise(setImmediate);
+  brief.value='RSS';brief.oninput();
+  assert.match(cards.zh[1].textContent,/^RSS · 实现/);assert.match(cards.en[1].textContent,/^RSS · Build/);
+  assert.equal(copies.previous.textContent,'复制代码');
+  opener.onclick();dialog.close();turn('en');
+  assert.equal(copies.previous.textContent,'Copy code');assert.match(cards.en[2].textContent,/^RSS · Review/);
+  opener.onclick();assert.deepEqual(requests,['/search.json','/search.en.json']);
+  // The Chinese answer arrives late and is not shown to an English reader.
+  pending[1]([['Palmhelm','/en/palmhelm/','iPhone','Tool','Palmhelm']]);await settle();pending[0]([['中文','/lab/','iPhone']]);await settle();
+  input.value='iphone';input.oninput({});assert.deepEqual(results.children.map(x=>x.href),['/en/palmhelm/']);assert.equal(results.previous.textContent,'1 result');
+  dialog.close();turn('zh-CN');opener.onclick();assert.equal(requests[2],'/search.json');
+  brief.value='';brief.oninput();assert.deepEqual([cards.zh[0].textContent,cards.en[0].textContent],['一','One']);
 });

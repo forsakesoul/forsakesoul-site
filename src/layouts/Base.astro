@@ -6,23 +6,30 @@ import explore from '../explore.js?raw';
 const preferences=prefs;
 const exploreHash=createHash('sha256').update(explore).digest('base64');
 const commonHash=createHash('sha256').update(preferences).digest('base64');
+import languageScript from '../language.js?raw';
+import Language from '../Language.astro';
+import Both from '../ProductLanguage.astro';
 import showcase from '../showcase.js?raw';
 import cards from '../cards.js?raw';
 import reader from '../reader.js?raw';
 import downloads from '../downloads.js?raw';
 import accountScript from '../account.js?raw';
 const contactEmail = 'lfc060725@gmail.com';
-const {en=false,counterpart}=Astro.props;
+// other is the address of this page in the other language, or null where there is none yet. Pages that leave it out have no switch.
+// Product pages carry both languages instead, because each is the only page of its own site.
+const {en=false,counterpart,other,sections}=Astro.props;
 const path=Astro.url.pathname;
-const script=Astro.props.product ? showcase : path.startsWith('/blog/') || path==='/docs/' ? reader
+const script=Astro.props.product ? showcase : path.startsWith('/blog/') || /^\/en\/blog\/./.test(path) || path==='/docs/' ? reader
   : path==='/downloads/' ? downloads
-  : path==='/' || path==='/projects/' ? cards : '';
+  : path==='/' || path==='/en/' || path==='/projects/' ? cards : '';
 const integrity=createHash('sha256').update(script).digest('base64');
 // Product sites reuse the product pages and the 404 page, so neither may carry the login check.
 const account=!Astro.props.product&&!en&&!Astro.props.missing;
 const accountHash=createHash('sha256').update(accountScript).digest('base64');
-const discussion=/^\/blog\/[a-z0-9-]+\/$/.test(Astro.url.pathname);
-const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' 'sha256-${exploreHash}' ${script?"'sha256-"+integrity+"' ":""}${account?"'sha256-"+accountHash+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${account?' https://comments.forsakesoul.cc/me/status':''}${Astro.props.product?" https://forsakesoul.cc/product-data.json; media-src 'self'":""}${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;
+const languageHash=createHash('sha256').update(languageScript).digest('base64');
+const bilingual=other!==undefined||!!Astro.props.product;
+const discussion=/^(?:\/en)?\/blog\/[a-z0-9-]+\/$/.test(Astro.url.pathname);
+const policy=`default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'sha256-${commonHash}' 'sha256-${exploreHash}' ${script?"'sha256-"+integrity+"' ":""}${account?"'sha256-"+accountHash+"' ":""}${bilingual?"'sha256-"+languageHash+"' ":""}https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'${account?' https://comments.forsakesoul.cc/me/status':''}${Astro.props.product?" https://forsakesoul.cc/product-data.json; media-src 'self'":""}${discussion?'; frame-src https://comments.forsakesoul.cc':''}`;
 const {product, title, canonical, date, missing=false, image="/share.png", description='Forsakesoul 的独立开发作品、使用指南和技术文章。'}=Astro.props;
 const url = canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const cover = new URL(image, Astro.site).href;
@@ -41,21 +48,29 @@ const schema = {
   } : {"@type":"CollectionPage",sameAs:product.repo} : {}),
   ...(date ? {datePublished:date,headline:title,mainEntityOfPage:url} : {})
 };
-const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/docs/','文档'],['/blog/','博客'],['/about/','关于']];
+const englishLinks=[['/en/','Home'],['/en/blog/','Blog']];
+const links=en?englishLinks:[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/docs/','文档'],['/blog/','博客'],['/about/','关于']];
+const both=texts=>product?JSON.stringify(texts):undefined;
+const here=links.map(([href])=>href).filter(href=>href!=='/'&&path.startsWith(href)).sort((a,b)=>b.length-a.length)[0];
 ---
 <!doctype html>
-<html lang={en?'en':'zh-CN'}><head>
+<html lang={en?'en':'zh-CN'} data-bilingual={product?'':undefined} data-other={other||undefined} data-sections={other&&sections?.length?JSON.stringify(sections):undefined}><head>
 <meta charset="utf-8"/>
 {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy}/>}
 <meta name="referrer" content="no-referrer"/>
 <meta name="viewport" content="width=device-width"/>
 <script is:inline set:html={preferences}></script>
+{bilingual&&<script is:inline set:html={languageScript}></script>}
 <title>{title} · Forsakesoul</title><meta name="description" content={description}/>
 {missing ? <meta name="robots" content="noindex"/> : <>
 <link rel="canonical" href={url}/>
-{(product||counterpart||path==='/'||path==='/en/')&&<>
-<link rel="alternate" hreflang="zh-CN" href={product?.domain||counterpart||Astro.site?.href}/>
-<link rel="alternate" hreflang="en" href={new URL(product?'/en/'+product.slug+'/':en?path:'/en/',Astro.site).href}/>
+{other&&!counterpart&&<>
+<link rel="alternate" hreflang="zh-CN" href={new URL(en?other:path,Astro.site).href}/>
+<link rel="alternate" hreflang="en" href={new URL(en?path:other,Astro.site).href}/>
+</>}
+{(product||counterpart)&&<>
+<link rel="alternate" hreflang="zh-CN" href={product?.domain||counterpart}/>
+<link rel="alternate" hreflang="en" href={new URL(product?'/en/'+product.slug+'/':path,Astro.site).href}/>
 </>}
 <meta property="og:title" content={title}/>
 <meta property="og:site_name" content="Forsakesoul"/>
@@ -69,23 +84,25 @@ const nav=[['/','首页'],['/projects/','产品'],['/downloads/','下载'],['/do
 <meta name="twitter:card" content="summary_large_image"/>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<","\\u003c")}></script>
 </>}
-<link rel="icon" href="/mark.svg"/><link rel="alternate" type="application/rss+xml" title="Forsakesoul" href="/rss.xml"/>
+<link rel="icon" href="/mark.svg"/><link rel="alternate" type="application/rss+xml" title={en?'Forsakesoul in English':'Forsakesoul'} href={en?'/en/rss.xml':'/rss.xml'}/>
 </head><body>
-<a class="skip" href="#main">{en?'Skip to content':'跳到正文'}</a>
-<header class={account?'has-account':undefined}><a class="brand" href="/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
-<nav>{(en?[['/en/','Tools'],['/','中文']]:nav).map(([href,label])=><a href={href} aria-current={Astro.url.pathname===href?'page':href!=='/'&&Astro.url.pathname.startsWith(href)?'location':undefined}>{label}</a>)}</nav>
-{account?<div class="actions"><button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">搜索</button><a class="account" href="https://comments.forsakesoul.cc/me" referrerpolicy="no-referrer">账号</a></div>:<button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">{en?'Search (中文)':'搜索'}</button>}</header>
-<dialog id="finder" lang={en?'zh-CN':undefined} aria-label="全站搜索"><section class="bar"><input type="search" placeholder="搜索产品、文章、文档和更新" aria-label="全站搜索"/><button>关闭</button></section><section><div aria-live="polite"></div></section></dialog>
+<a class="skip" href="#main">{product?<Both zh="跳到正文" en="Skip to content"/>:en?'Skip to content':'跳到正文'}</a>
+<header class={account||bilingual?'has-actions':undefined}><a class="brand" data-lang={product&&'zh'} href={en?'/en/':'/'}><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
+{product&&<a class="brand" data-lang="en" href="/en/"><img src="/mark.svg" alt="" width="32" height="32"/>Forsakesoul</a>
+<nav data-lang="en" lang="en">{englishLinks.map(([href,label])=><a href={href}>{label}</a>)}</nav>}
+<nav data-lang={product&&'zh'}>{links.map(([href,label])=><a href={href} aria-current={path===href?'page':href===here?'location':undefined}>{label}</a>)}</nav>
+{account||bilingual?<div class="actions"><button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">{product?<Both zh="搜索" en="Search"/>:en?'Search':'搜索'}</button>{product?<><Language view="zh" other={'/en/'+product.slug+'/'}/><Language view="en" en other={'/projects/'+product.slug+'/'}/></>:bilingual&&<Language en={en} other={other}/>}{account&&<a class="account" href="https://comments.forsakesoul.cc/me" referrerpolicy="no-referrer">账号</a>}</div>:<button class="find-link" id="search-open" hidden aria-keyshortcuts="Control+k Meta+k">{en?'Search':'搜索'}</button>}</header>
+<dialog id="finder" aria-label={en?'Search this site':'全站搜索'} data-both={both({'aria-label':['全站搜索','Search this site']})}><section class="bar"><input type="search" placeholder={en?'Search tools and articles':'搜索产品、文章、文档和更新'} aria-label={en?'Search this site':'全站搜索'} data-both={both({placeholder:['搜索产品、文章、文档和更新','Search tools and articles'],'aria-label':['全站搜索','Search this site']})}/><button>{product?<Both zh="关闭" en="Close"/>:en?'Close':'关闭'}</button></section><section><div aria-live="polite"></div></section></dialog>
 <main id="main"><slot/></main>
 <footer>
   <span>© 2026 Forsakesoul</span>
   <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">辽ICP备2026026516号-1</a>
-  <!--email_off--><a href={`mailto:${contactEmail}`}>{en?'Contact':'联系邮箱'} · {contactEmail}</a><!--/email_off-->
+  <!--email_off--><a href={`mailto:${contactEmail}`}>{product?<Both zh={'联系邮箱 · '+contactEmail} en={'Contact · '+contactEmail}/>:<>{en?'Contact':'联系邮箱'} · {contactEmail}</>}</a><!--/email_off-->
   {!product&&!en&&<><a href="/en/">English</a><a href="/lab/">实验室</a><a href="/open/">公开记录</a><a href="/now/">近况</a><a href="/uses/">工具</a><a href="/changelog/">更新</a></>}
-  <a href="/rss.xml">RSS</a>
-  <a href="/privacy/">{en?'Privacy (中文)':'隐私说明'}</a>
+  <a data-lang={product&&'zh'} href={en?'/en/rss.xml':'/rss.xml'}>RSS</a>{product&&<a data-lang="en" href="/en/rss.xml">RSS</a>}
+  <a href="/privacy/">{product?<Both zh="隐私说明" en="Privacy (中文)"/>:en?'Privacy (中文)':'隐私说明'}</a>
   <a href="https://github.com/forsakesoul">GitHub ↗</a>
-  <label hidden>{en?'Theme':'外观'} <select id="theme"><option value="auto">{en?'System':'跟随系统'}</option><option value="light">{en?'Light':'浅色'}</option><option value="dark">{en?'Dark':'深色'}</option></select></label>
+  <label hidden>{product?<Both zh="外观" en="Theme"/>:en?'Theme':'外观'} <select id="theme">{[['auto','跟随系统','System'],['light','浅色','Light'],['dark','深色','Dark']].map(([value,...label])=><option value={value} data-both={both({text:label})}>{label[en?1:0]}</option>)}</select></label>
 </footer>
 <script is:inline set:html={explore}></script>
 {script&&<script is:inline set:html={script}></script>}
