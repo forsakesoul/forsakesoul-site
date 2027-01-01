@@ -62,6 +62,9 @@ export const products = [
     ],
     links: [
       ["使用指南", "docs/guide.zh-CN.md"],
+      ["在 Herdr 里使用", "docs/guide.zh-CN.md#在-herdr-中运行"],
+      ["在 Rex 里使用", "docs/guide.zh-CN.md#在-rex-中运行"],
+      ["在 Orca 里使用（预览）", "docs/guide.zh-CN.md#在-orca-中运行预览"],
       ["命令与配置参考", "docs/reference.zh-CN.md"],
     ],
     article: "nakama",

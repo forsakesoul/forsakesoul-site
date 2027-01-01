@@ -42,7 +42,7 @@ export const english={
    'Compare the feed with the article list, parse the XML, check every link and confirm that no draft appears.'
   ]],
   gallery:[
-   ['Create the team','Herdr 0.9.3+ and Rex support the full workflow. The Orca preview supports Codex and Claude Code, but cannot restore a team after a restart yet.'],
+   ['Create the team','Herdr 0.9.3+: install the plugin and press prefix+u. Rex: unpack the release, load nakama.lua and bind shift+cmd+u as the README shows. Orca preview: run nakama up; Codex and Claude Code only, without restart recovery.'],
    ['Hand off to the Owner','Write the RSS request in task.md, configure an engine for each role, then run nakama up --roles oaw --handoff ./task.md. A Worker builds the feed and an Advisor checks the links independently.'],
    ['Pick up after a restart','Run the read-only preflight, check the project and the sessions, then rebind. On Rex, nakama rebind --all restores teams one by one. The Owner checks the article count, dates and links at the end.']
   ],
@@ -53,7 +53,7 @@ export const english={
    'Pane labels show member numbers such as O1, W1 and A1. Use them to say who should be replaced. To see the state of the team, run herdr plugin action invoke status --plugin forsakesoul.nakama.',
    'Run nakama in a terminal to open the team panel, or use "Nakama: teams" in the Rex command palette. It groups all teams on this machine by state. Press Return to jump to a terminal in Rex or Herdr, and n to rename the tab of the selected team\'s Owner.'
   ],
-  guides:[['Guide','https://github.com/forsakesoul/nakama/blob/main/docs/guide.md'],['Commands and configuration','https://github.com/forsakesoul/nakama/blob/main/docs/reference.md']]
+  guides:[['Guide','https://github.com/forsakesoul/nakama/blob/main/docs/guide.md'],['Running on Herdr','https://github.com/forsakesoul/nakama/blob/main/docs/guide.md#running-on-herdr'],['Running on Rex','https://github.com/forsakesoul/nakama/blob/main/docs/guide.md#running-on-rex'],['Running on Orca (preview)','https://github.com/forsakesoul/nakama/blob/main/docs/guide.md#running-on-orca-preview'],['Commands and configuration','https://github.com/forsakesoul/nakama/blob/main/docs/reference.md']]
  },
  routecheck:{
   heading:'Same Mac, two apps: which way does each one go?',
