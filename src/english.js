@@ -9,7 +9,7 @@ export const copy={
 // For the cards on the home page: label, platform, picture.
 export const cards={
  palmhelm:['Remote approvals','macOS 15+ · Apple silicon · iPhone','One approval request in a Mac terminal and on an iPhone, interface in Chinese'],
- nakama:['Agent teams','Herdr · Rex · Orca preview','The Nakama ship under sail'],
+ nakama:['Agent teams','Herdr · Rex · Orca preview','Nakama roles: O1 plans at a whiteboard, W1 and W2 code separately, A1 checks with a magnifying glass'],
  routecheck:['Network diagnostics','macOS','RouteCheck with its list of apps, route map and check results, interface in Chinese'],
  probelet:['Market watch','macOS · Windows','Probelet with a watchlist, an intraday chart and holdings, interface in Chinese'],
  skills:['Toolkit','Codex · Claude Code','A toolbox, a film reel and a magnifying glass on a sea chart']

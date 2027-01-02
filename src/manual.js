@@ -1,8 +1,9 @@
 import MarkdownIt from 'markdown-it';
 const assets = import.meta.glob('./media/*.{jpg,png}',{eager:true,import:'default'});
-const aliases = {'overview.png':'probelet.png','disguise.png':'probelet-disguise.png','route-preview.png':'routecheck.png','toolkit.jpg':'skills.jpg'};
+const aliases = {'overview.png':'probelet.png','disguise.png':'probelet-disguise.png','route-preview.png':'routecheck.png','toolkit.jpg':'skills-noflag.jpg','skills.jpg':'skills-noflag.jpg','nakama.jpg':'feature-roles.jpg'};
 function picture(token){
   const name=token.attrGet('src').split('/').pop();
+  // Aliases also keep pictures with a flag, which the screenshot script may bring back, off every page.
   return assets['./media/'+(aliases[name]||name)];
 }
 // Readable text of a token list. Raw tags are literal text under html:false, so drop them here.

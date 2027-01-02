@@ -2,6 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import {products} from '../../products.js';
 import {renderManual} from '../../manual.js';
+import ReadingSize from '../../ReadingSize.astro';
+import Toc from '../../Toc.astro';
+import {art} from '../../art.js';
 export function getStaticPaths(){
  return products.flatMap(p=>p.documents.map((page,i)=>({params:{path:page.url.slice(6,-1)},props:{p,page,i}})));
 }
@@ -9,13 +12,19 @@ const {p,page,i}=Astro.props;
 const {sections,html}=renderManual(p,page);
 ---
 <Base title={p.name+' · '+page.label} description={p.summary+' '+page.label}>
-<article class="prose handbook">
-<a href={'/docs/#'+p.slug}>← 文档中心</a> · <a href={p.domain}>{p.name}</a> · {p.version||p.updated}
+<div class="desk">
+<nav class="gut tabs" aria-label="文档目录"><div><h2>工具</h2>{products.map(x=><a href={x.documents[0].url} aria-current={x.slug===p.slug?'page':undefined}>{x.name}</a>)}</div></nav>
+<article class="art sheet handbook" data-read><i class="tape l"></i><i class="tape r g"></i><Fragment set:html={art(false).PEN}/>
+<details class="docsel"><summary>换一个工具</summary><p class="lks">{products.map(x=><a href={x.documents[0].url}>{x.name}</a>)}</p></details>
+<p class="m"><a href={'/docs/#'+p.slug}>← 文档中心</a> · <a href={p.domain}>{p.name}</a> · {p.version||p.updated}</p>
 <h1>{p.name} · {page.label}</h1>
-<div class="links">{p.documents.map(d=><a href={d.url} aria-current={d.url===page.url?'page':undefined}>{d.label}</a>)}</div>
-{sections.length>0&&<details class="contents"><summary>本页目录 · {sections.length}</summary><ol>{sections.map(s=><li><a href={'#'+s.id}>{s.title}</a></li>)}</ol></details>}
-<div set:html={html}/>
+<ReadingSize/>
+<div class="links lks">{p.documents.map(d=><a href={d.url} aria-current={d.url===page.url?'page':undefined}>{d.label}</a>)}</div>
+{sections.length>0&&<details class="contents toc in"><summary>本页目录 · {sections.length}</summary><ol>{sections.map(s=><li><a href={'#'+s.id}>{s.title}</a></li>)}</ol></details>}
+<div class="body" set:html={html}/>
 <hr/>
-<div class="links">{[p.documents[i-1],p.documents[i+1]].map((d,n)=>d&&<a href={d.url}>{n?'下一篇':'上一篇'} · {d.label}</a>)}</div>
-<a href={p.repo+'/blob/main/'+page.file}>查看源文件 ↗</a> · <a href="#main">回到顶部 ↑</a>
-</article></Base>
+<div class="links lks">{[p.documents[i-1],p.documents[i+1]].map((d,n)=>d&&<a href={d.url}>{n?'下一篇':'上一篇'} · {d.label}</a>)}</div>
+<p class="lks"><a href={p.repo+'/blob/main/'+page.file}>查看源文件 ↗</a><a href="#main">回到顶部 ↑</a></p>
+</article>
+{sections.length>0?<Toc title="本页内容" items={sections.map(s=>[s.id,s.title])}/>:<div></div>}
+</div></Base>

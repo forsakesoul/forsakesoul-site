@@ -1,39 +1,6 @@
 ---
-import {Image} from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Pegboard from '../../Pegboard.astro';
-import {posts,translations} from '../../data.js';
-import {products} from '../../products.js';
-import {releases} from '../../releases.js';
-import {cards,copy,homeSections} from '../../english.js';
-// style.css filters by these values, which both home pages share.
-const topics=[['全部','All'],['开发工具','Developer tools'],['网络','Networking'],['看盘','Markets']];
-const topic={routecheck:'网络',probelet:'看盘'};
-const articles=[...posts.filter(p=>translations.has(p.slug)).map(p=>({...translations.get(p.slug),href:'/en/blog/'+p.slug+'/'})),
-  ...posts.filter(p=>!translations.has(p.slug)).map(p=>({...p,href:'/blog/'+p.slug+'/',chinese:true}))];
+import Home from '../../Home.astro';
+import {homeSections} from '../../english.js';
 ---
-<Base en title="Independent software and developer notes" description="Tools for coding agents, network diagnostics and the markets, and notes on building them." other="/" sections={homeSections}>
-<Pegboard/>
-<section class="hero"><div><small>Independent developer ✦ Field notes</small>
-<h1>Hi, I'm <em>Forsakesoul</em></h1>
-<p>I build developer tools and a desktop app for watching the markets.<br/> I write about working with AI, networking and independent development.</p>
-<a class="btn" href="#products">Browse the tools ↓</a><a class="git" href="/en/blog/">Read the blog</a></div>
-<img src="/stack.svg" alt="" width="490" height="310"/></section>
-<section class="shelf" id="products"><div class="bar"><h2>Tools</h2>
-<div class="filters" role="radiogroup" aria-label="Filter tools">{topics.map(([value,name],i)=><label><input type="radio" name="category" value={value} checked={i===0}/>{name}</label>)}</div></div>
-<div class="cards">{products.map(p=>{const [label,platform,alt]=cards[p.slug];return <article data-category={topic[p.slug]??'开发工具'}>
-<a class="card-main" draggable="false" href={'/en/'+p.slug+'/'} aria-label={p.name}>
-<div class="label-strip"><span>{label}</span></div>
-<div class:list={['art',{poster:['palmhelm','nakama','skills'].includes(p.slug)}]}><Image src={p.image} alt={alt} widths={[420,720,1080]} sizes="(max-width:760px) 91vw, (max-width:1060px) 44vw, 260px" quality={78} loading="lazy" decoding="async" format="webp"/></div>
-<h3>{p.name}<span aria-hidden="true">→</span></h3>
-<p>{copy[p.slug][0]}</p><small>{platform}</small></a></article>})}</div>
-<small class="excerpt">Screenshots of Palmhelm, RouteCheck and Probelet show the Chinese interface.</small></section>
-<section class="logbook" id="workflow">
-<div><small>Workflow · From request to delivery</small><h2>Away from the desk, the work goes on</h2>
-<p>I hand out tasks with <a href="/en/nakama/">Nakama</a> and follow their progress on my phone with <a href="/en/palmhelm/">Palmhelm</a>. When an app can't connect, I first compare its network exit in <a href="/en/routecheck/">RouteCheck</a>. Steps that keep coming back become <a href="/en/skills/">skills</a>.</p>
-<div class="links"><span>In Chinese:</span><a href="/now/" hreflang="zh-CN">Now →</a><a href="/notes/" hreflang="zh-CN">Dev notes →</a><a href="/lab/" hreflang="zh-CN">Lab →</a></div></div>
-<div><small>Ship's log · <a href="/changelog/" hreflang="zh-CN">Changelog (in Chinese) →</a></small><h2>Latest updates</h2>
-{releases.filter(r=>r.version===r.p.version).slice(0,4).map(r=><a class="row" href={'/en/'+r.p.slug+'/'}><b>{r.p.name}</b><span>{r.version} →</span></a>)}</div></section>
-<section class="latest" id="latest"><div class="bar"><h2>Latest articles</h2><a href="/en/blog/">All articles →</a></div>
-{articles.map(p=><a class="row" href={p.href} hreflang={p.chinese?'zh-CN':undefined}><time datetime={p.date}>{p.date}</time><b lang={p.chinese?'zh-CN':undefined}>{p.title}</b><span>{p.chinese?'In Chinese':p.tag} →</span></a>)}</section>
-</Base>
+<Base en title="Independent software and developer notes" description="Tools for coding agents, network diagnostics and the markets, and notes on building them." other="/" sections={homeSections}><Home en/></Base>

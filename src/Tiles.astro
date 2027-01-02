@@ -1,0 +1,21 @@
+---
+// The tool list in both languages. The radios filter without scripts.
+import {Image} from 'astro:assets';
+import {art} from './art.js';
+import {products} from './products.js';
+import {cards,copy} from './english.js';
+const {en=false}=Astro.props;
+const a=art(en), T=a.T;
+const topic={routecheck:'网络',probelet:'看盘'};
+const topics=[['全部','All'],['开发工具','Developer tools'],['网络','Networking'],['看盘','Markets']];
+const fix=[['tape l','tape r'],['pin'],['tape c y'],['tape l g','tape r g'],['pin bl']];
+---
+<div class="w shelf">
+<div class="ph sheet"><i class="tape l"></i><h1>{T('五个工具，各解决一个问题','Five tools, one problem each')}</h1><p>{T('先看问题像不像你遇到的，再看界面。','Start with the question. If it sounds like yours, look at the tool.')}</p></div>
+<div class="chips filters" role="radiogroup" aria-label={T('筛选产品','Filter tools')}>{topics.map(([value,label],i)=><label><input type="radio" name="category" value={value} checked={i===0}/><span>{en?label:value}</span></label>)}</div>
+<div class="tiles">{products.map((p,i)=><article class={'tile t-'+p.slug} data-category={topic[p.slug]??'开发工具'}>
+<a class="card-main" draggable="false" href={en?'/en/'+p.slug+'/':p.domain} aria-label={p.name}><span class="sheet print">{fix[i].map(c=><i class={c}></i>)}<Image src={p.image} alt={en?cards[p.slug][2]:p.alt} widths={[420,720,1080]} sizes="(max-width:800px) 91vw, 44vw" quality={78} loading={i<2?'eager':'lazy'} decoding="async" format="webp"/><span class="cap">{p.name}</span></span></a>
+<div class="sheet txt-s"><h2><a href={en?'/en/'+p.slug+'/':p.domain}>{a.Q[p.slug][en?1:0]}</a></h2><p>{en?copy[p.slug][0]:p.summary}</p><p class="m">{en?cards[p.slug][1]:p.platform}{p.version&&'　'+p.version}　{p.files&&<><a href={(en?'/en':'')+'/downloads/#'+p.slug} aria-label={T('下载 ','Download ')+p.name}>{T('下载','Download')}</a>　</>}<a href={p.repo} aria-label={p.name+' GitHub'}>★ {p.stars}</a></p></div></article>)}</div>
+{!en&&<p class="m lab"><span class="sheet"><a href="/changelog/">产品更新 →</a></span></p>}
+{en&&<p class="m lab"><span class="sheet">Screenshots of Palmhelm, RouteCheck and Probelet show the Chinese interface.</span></p>}
+</div>

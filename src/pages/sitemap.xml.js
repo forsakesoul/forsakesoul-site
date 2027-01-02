@@ -9,6 +9,7 @@ export function GET({ site }) {
     "/downloads/",
     "/blog/",
     "/about/", "/now/", "/uses/", "/changelog/",
+    "/en/projects/", "/en/downloads/", "/en/docs/", "/en/about/",
     "/en/", ...products.map(p=>"/en/"+p.slug+"/"), "/privacy/", "/notes/", "/lab/", "/open/",
     ...products.flatMap(p=>p.documents.map(d=>d.url)),
     ...posts.map((p) => "/blog/" + p.slug + "/"),

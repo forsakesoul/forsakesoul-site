@@ -42,7 +42,7 @@ const films={
   routecheck:[['RouteCheck','首尔，就是出口吗？ · 模拟演示 · 52 秒','Is Seoul the exit? · Simulated · 52s · In Chinese']]
 }[p.slug];
 ---
-{p.slug==='routecheck' && <section id="demo">
+{p.slug==='routecheck' && <section id="demo" class="sec"><div class="sheet map pad"><i class="tape l"></i>
   <h2><Both zh="换一条线路，出口会变吗？" en="Does a different route change the exit?"/></h2>
   <p><Both zh="模拟数据 · 不发送网络请求。选一条路径，比较出口和总耗时。" en="Sample data, no network requests. Pick a route and compare the exit and the total time."/></p>
   <fieldset class="routes"><legend>Claude Code · <Both zh="总耗时上限 1,500 ms" en="limit 1,500 ms in total"/></legend>
@@ -76,33 +76,33 @@ const films={
   <p>The hook template comes from the author's own setup. It is designed for pure TUN, VLESS and a fixed US exit, and is not an official Claude requirement. Updating the app does not replace your hook. Keep your node, exit address and time zone when you update the template by hand. <a href="https://github.com/forsakesoul/RouteCheck/blob/main/README.en.md#automatic-check-before-claude-code-submissions">Read the full description →</a></p>
   <p>The product picture above shows a sample configuration from v0.0.1 in the Chinese interface.</p>
   </section>
-</section>}
-{p.skills && <section id="skills">
+</div></section>}
+{p.skills && <section id="skills" class="sec"><div class="sheet pad"><i class="tape l"></i>
   <h2><Both zh="随船工具箱" en="Field toolkit"/></h2>
   <p data-lang="zh">复制单项安装命令后在终端运行。需要 Git、Node.js 和可访问 GitHub 的网络。运行前请检查脚本、依赖和权限。</p>
   <p data-lang="en" lang="en">Review the scripts and permissions before running a command. Installation requires Git, Node.js and access to GitHub.</p>
-  <label class="lookup"><input type="search" aria-label="搜索技能" placeholder="输入名称、任务或分类，例如「媒体」" data-both={JSON.stringify({'aria-label':['搜索技能','Search skills'],placeholder:['输入名称、任务或分类，例如「媒体」','Search by name, task or category']})} id="skill-query"/><output id="count" for="skill-query">{p.skills.length}</output></label>
-  <div id="directory">{p.skills.map(skill=><article data-skill={skill.name}>
+  <label class="lookup find"><input type="search" aria-label="搜索技能" placeholder="输入名称、任务或分类，例如「媒体」" data-both={JSON.stringify({'aria-label':['搜索技能','Search skills'],placeholder:['输入名称、任务或分类，例如「媒体」','Search by name, task or category']})} id="skill-query"/><output id="count" for="skill-query">{p.skills.length}</output></label>
+  <div id="directory" class="skills">{p.skills.map(skill=><article data-skill={skill.name}>
     <h3>{skill.name}</h3>
     {['zh','en'].map(lang=><div data-lang={lang} lang={lang==='en'?'en':undefined}><small>{skill[lang].category}</small><p>{skill[lang].description}</p></div>)}
     <code>npx skills add forsakesoul/awesome-skills --skill {skill.name}</code>
     <button type="button"><Both zh="复制安装命令" en="Copy command"/></button>
   </article>)}</div>
   <p>MIT · <Both zh="社区收录的技能保留原许可与署名。" en="Community skills keep their original license and attribution."/></p>
+</div></section>}
+{gallery && <section id="features" class="sec"><h2 class="lab"><span class="sheet">{p.slug==='nakama'?<Both zh="一次 RSS 功能交付 · 示例" en="An RSS delivery, step by step · Example"/>:p.slug==='probelet'?<Both zh="从桌面到详情" en="From the desktop to the details"/>:<Both zh="离开桌面之后" en="Away from your desk"/>}</span></h2>
+  <p class="m lab" data-lang="en" lang="en"><span class="sheet">{p.slug==='nakama'?'The first picture has Chinese captions.':'The screenshots show the Chinese interface.'}</span></p>
+  <div class="gal gallery">{gallery.map(([image,title,body],i)=><figure class={'sheet print '+['r-n10','r-p8','r-n5'][i%3]}><i class={['tape c','pin','tape c g'][i%3]}></i>
+    <div class="frame"><a href={image.src} aria-label={'放大查看'+title} data-both={both('aria-label','放大查看'+title,'Enlarge: '+translations[i][0])}><Image src={image} width={620} format="webp" loading="lazy" alt={title} data-both={both('alt',title,translations[i][0])}/></a></div>
+    <figcaption><div data-lang="zh"><h3>{title}</h3><p>{body}</p></div>
+    <div data-lang="en" lang="en"><h3>{translations[i][0]}</h3><p>{translations[i][1]}</p></div></figcaption>
+  </figure>)}</div>
 </section>}
-{gallery && <section id="features"><h2>{p.slug==='nakama'?<Both zh="一次 RSS 功能交付 · 示例" en="An RSS delivery, step by step · Example"/>:p.slug==='probelet'?<Both zh="从桌面到详情" en="From the desktop to the details"/>:<Both zh="离开桌面之后" en="Away from your desk"/>}</h2>
-  <p data-lang="en" lang="en">{p.slug==='nakama'?'The first picture has Chinese captions.':'The screenshots show the Chinese interface.'}</p>
-  <div class="gallery">{gallery.map(([image,title,body],i)=><article>
-    <a href={image.src} aria-label={'放大查看'+title} data-both={both('aria-label','放大查看'+title,'Enlarge: '+translations[i][0])}><Image src={image} width={620} format="webp" loading="lazy" alt={title} data-both={both('alt',title,translations[i][0])}/></a>
-    <div data-lang="zh"><h3>{title}</h3><p>{body}</p></div>
-    <div data-lang="en" lang="en"><h3>{translations[i][0]}</h3><p>{translations[i][1]}</p></div>
-  </article>)}</div>
-</section>}
-{films && <section id="film"><h2><Both zh="产品演示" en="See it in action"/></h2>
-  {films.map(([name,zh,en])=><div>{(name==='RouteCheck'?['zh']:['zh','en']).map(lang=><div data-lang={name==='RouteCheck'?undefined:lang}>
+{films && <section id="film" class="sec"><h2 class="lab"><span class="sheet"><Both zh="产品演示" en="See it in action"/></span></h2><div class="films">
+  {films.map(([name,zh,en])=><div class="sheet print film"><i class="tape c y"></i>{(name==='RouteCheck'?['zh']:['zh','en']).map(lang=><div data-lang={name==='RouteCheck'?undefined:lang}>
     <h3>{name==='RouteCheck'?<Both zh={zh} en={en}/>:lang==='zh'?zh:en}</h3>
     <video controls playsinline poster={name==='RouteCheck'?p.image.src:'/films/'+name+'-'+lang+(name==='nakama-usage'?'.png':'.jpg')} preload="none" aria-label={lang==='zh'?zh:en} data-both={name==='RouteCheck'?both('aria-label',zh,en):undefined} src={'/films/'+name+(name==='RouteCheck'?'':'-'+lang)+'.mp4'}></video>
   </div>)}</div>)}
   {p.slug==='routecheck' && <small><Both zh="地图数据来自 Natural Earth。感谢 Mihomo、Go、mygo 与 go-yaml。短片由 motion-use 制作。" en="Map data from Natural Earth. Thanks to Mihomo, Go, mygo and go-yaml. The film was made with motion-use."/></small>}
   {p.slug==='nakama' && <small><Both zh="motion-use · Azure AI 语音 · MIT · 与《海贼王》、尾田荣一郎、集英社及东映动画无关。" en="motion-use · Azure AI voice · MIT · Not affiliated with One Piece, Eiichiro Oda, Shueisha or Toei Animation."/></small>}
-</section>}
+</div></section>}

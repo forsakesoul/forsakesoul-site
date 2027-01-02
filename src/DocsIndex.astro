@@ -1,0 +1,38 @@
+---
+import {art} from './art.js';
+import ReadingSize from './ReadingSize.astro';
+import {products} from './products.js';
+import {copy} from './english.js';
+import {english} from './product-en.js';
+const {en=false}=Astro.props;
+const a=art(en), T=a.T;
+const help = {
+  palmhelm: ['Mac 端需要苹果芯片和 macOS 15 或更高版本。打开 DMG，把应用拖进“应用程序”。在 Mac 上打开配对窗口，再用 iPhone 扫码，两端核对短指纹。','找不到 Mac 时，检查两端是否连上同一 Wi-Fi 或 Tailscale，确认本地网络访问权限。能看到消息但无法审批时，先看设备是否处于只读模式，再检查审批钩子。'],
+  nakama: ['Herdr 0.9.3+ 可使用插件。Rex 和 Orca 用户请在使用指南中选择对应运行环境，Orca 预览版不支持重启恢复。使用 Herdr 时，按芯片选择压缩包并解压，在终端输入 herdr plugin link 和一个空格，拖入解压后的插件目录，再输入空格和 --enabled，按回车。','提示找不到 herdr 时，在终端用 command -v herdr 检查命令是否可用。插件没有出现时，检查拖入的是解压后的目录，并确认已启用插件。'],
+  routecheck: ['需要 macOS 13 或更高版本。在“关于本机”中看芯片型号，打开对应 DMG，把应用拖进“应用程序”。','应用和终端出口不一致时，先分别记录两者访问的域名、代理设置和时间。使用 Clash Verge Rev 时，检查应用是否在“应用程序”中且没有改名。'],
+  probelet: ['应用显示为 Probelet，程序文件仍沿用 Pulse 名称。Mac 需要 macOS 13 或更高版本，打开 DMG 并将 Pulse.app 拖进“应用程序”。Windows 10 或 11 请选 x64 版，完整解压后运行 Pulse.exe。','没看到窗口时，查看 Mac 菜单栏或 Windows 托盘的隐藏图标。看到服务监控界面时，检查是否切换了外观，再返回行情视图。'],
+  skills: ['先打开中文技能目录，按客户端选择单独安装方式。安装前检查技能说明、脚本、依赖和权限。','客户端找不到技能时，核对安装目录层级和 SKILL.md 文件名，按客户端说明重新加载。缺少依赖时只补当前技能用到的工具。'],
+};
+---
+<div class="w nar">
+<div class="ph sheet"><i class="tape l"></i><h1>{T('文档','Docs')}</h1><p>{T('先选工具。每个工具的安装、第一次使用和常见问题都在同一页。','Pick a tool. Each folder has setup, first steps and guides.')}</p></div>
+<ul class="folders">{products.map(p=><li><section class="manual" id={p.slug}>
+<h2><a href={en?'/en/'+p.slug+'/':p.documents[0].url}>{p.name}</a></h2>
+<div class="fold"><Fragment set:html={a.mk(p.slug)}/><div class="in-fold">
+{en?<>
+<p>{copy[p.slug][1]}</p>
+{english[p.slug].start.length>0&&<details class="quick"><summary>Quick start</summary>{english[p.slug].start.map(text=><p>{text.split(/(\p{Script=Han}+)/u).map((part,i)=>i%2?<span lang="zh-CN">{part}</span>:part)}</p>)}</details>}
+<p class="lks">{english[p.slug].guides.map(([label,href,chinese])=><a href={href} hreflang={chinese?'zh-CN':undefined}>{label}{chinese&&' (in Chinese)'}</a>)}{p.files&&<a href={'/en/downloads/#'+p.slug}>Download {p.version}</a>}</p>
+</>:<>
+<p>{p.guides.map(g=>g.label).join('、')}</p>
+<p class="lks"><a href={p.documents[0].url}>阅读完整指南 →</a>{p.version&&<a class="release" href={p.download ?? p.repo+'/releases/tag/'+p.version}>{p.version}{p.download ? ' 下载' : ' ↗'}</a>}{p.slug==='skills'&&<a href={p.domain+'#skills'}>搜索技能并复制安装命令</a>}</p>
+<details class="quick"><summary>快速上手、常见问题与目录</summary><h3>快速上手</h3>{p.stepsFromReadme.map(text=><p>{text}</p>)}<a href={p.documents[0].url+'#'+p.quickStart}>查看完整示例 →</a><h3>安装与常见问题</h3>{help[p.slug].map(step=><p>{step}</p>)}{p.download && <a href="/docs/#verify">如何检查安装包完整性？</a>}<h3>README 目录</h3><p class="lks">{p.topics.map(topic=><a href={p.documents[0].url+'#'+topic.toLowerCase().replaceAll(' ','-').replace(/[？、（）]/g,'')}>{topic}</a>)}</p>
+<p class="lks">{p.guides.map(g=><a href={g.href}>{g.label}</a>)}<a href={p.domain}>{p.name} 产品页</a>{p.article && <a href={'/blog/'+p.article+'/'}>阅读实践笔记</a>}</p></details>
+</>}
+</div></div></section></li>)}</ul>
+<section class="sheet pad art" id="verify"><i class="tape c"></i>
+{!en&&<ReadingSize/>}
+{en?<><h2>How to check an installer</h2><p>Find the version and chip on the <a href="/en/downloads/">downloads page</a> and open its SHA-256 checksum. In Terminal or PowerShell, type the command below, add a space, drag the downloaded file into the window and press Return.</p><p>On a Mac use <code>shasum -a 256</code>. In Windows PowerShell use <code>Get-FileHash -Algorithm SHA256 -LiteralPath</code>.</p><p>Compare the 64 characters in the output, ignoring letter case. If they differ, do not open the file. Reload the downloads page, check the version and download the same version again from the GitHub mirror. If it still differs, email the address in the footer with your system version, chip, file name and the error, and leave out accounts, tokens and pairing codes.</p></>
+:<><h2>如何检查安装包完整性？</h2><p>在<a href="/downloads/">下载中心</a>找到对应版本和芯片，展开 SHA-256 校验值。打开终端或 PowerShell，输入下方对应命令，留一个空格，将刚下载的原文件拖入窗口，按回车。</p><p>Mac 终端用 <code>shasum -a 256</code>，Windows PowerShell 用 <code>Get-FileHash -Algorithm SHA256 -LiteralPath</code>。</p><p>对比输出中的 64 位校验值，忽略字母大小写。如果不一致，先不要打开文件。刷新下载页核对版本，改用同一版本的 GitHub 备用链接重新下载。仍有异常时，请通过页脚邮箱提供系统版本、芯片型号、文件名和错误提示，隐去账号、令牌和配对码。</p></>}
+</section>
+</div>

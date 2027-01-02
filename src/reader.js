@@ -43,18 +43,49 @@
     field.closest('section').hidden = false;
     search();
   }
-  const bar = document.querySelector('#reading');
-  if (bar) {
-    const article = document.querySelector('.prose');
+  // The pencil runs down the sheet as it is read, and the note beside it marks the current section.
+  const sheet = document.querySelector('[data-read]');
+  if (sheet) {
+    const root = document.documentElement;
+    const bar = document.querySelector('#reading');
+    const button = document.querySelector('.tocb');
+    const links = [...document.querySelectorAll('.card.toc a')];
+    const heads = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
     const update = () => {
-      const box = article.getBoundingClientRect();
-      bar.value = Math.min(1,Math.max(0,(innerHeight-box.top)/box.height));
+      const box = sheet.getBoundingClientRect();
+      const tie = sheet.querySelector('.tie');
+      const run = (tie ? tie.getBoundingClientRect().top : box.bottom) - box.top - innerHeight * .75;
+      const done = run > 0 ? Math.min(1, Math.max(0, (90 - box.top) / run)) : 1;
+      const percent = Math.round(done * 100) + '%';
+      root.style.setProperty('--p', done.toFixed(4));
+      if (bar) bar.value = done;
+      for (const label of document.querySelectorAll('.pen b, .tocb b')) label.textContent = percent;
+      if (button) button.hidden = box.top > innerHeight * -.15 || box.bottom < innerHeight * .6;
+      let active = 0;
+      heads.forEach((head, i) => { if (head && head.getBoundingClientRect().top < innerHeight * .35) active = i; });
+      if (done === 1 && !tie && scrollY > 50) active = heads.length - 1;
+      links.forEach((a, i) => { if (i === active) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
     };
-    bar.hidden = false;
-    new ResizeObserver(update).observe(article);
-    addEventListener('scroll',update,{passive:true});
-    addEventListener('resize',update);
+    addEventListener('scroll', update, {passive:true});
+    addEventListener('resize', update);
+    new ResizeObserver(update).observe(sheet);
     update();
+    if (button && links.length) button.addEventListener('click', () => {
+      const dialog = document.createElement('dialog'), head = document.createElement('div'), title = document.createElement('h2');
+      const close = document.createElement('button'), list = document.createElement('nav'), inner = document.createElement('div');
+      const name = button.previousElementSibling.getAttribute('aria-label');
+      inner.className = 'in'; head.className = 'hd'; list.className = 'toc';
+      title.textContent = name; list.setAttribute('aria-label', name);
+      close.type = 'button'; close.className = 'txt'; close.textContent = document.documentElement.lang === 'en' ? 'Close' : '关闭';
+      list.append(...links.map(a => a.cloneNode(true)));
+      head.append(title, close); inner.append(head, list); dialog.append(inner); document.body.append(dialog);
+      let followed = false;
+      close.onclick = () => dialog.close();
+      list.onclick = event => { if (event.target.closest('a')) { followed = true; dialog.close(); } };
+      dialog.onclose = () => { dialog.remove(); if (!followed) button.focus({preventScroll:true}); };
+      dialog.showModal();
+      list.querySelector('[aria-current]')?.focus();
+    });
   }
 })();
 
@@ -114,22 +145,6 @@
     button.setAttribute('aria-label',(en?'Copy link to section: ':'复制章节链接 ')+heading.textContent);
     copier(button,()=>location.origin+location.pathname+'#'+encodeURIComponent(heading.id));
     heading.append(button);
-  }
-  for(const pre of prose.querySelectorAll('pre')){
-    const button=document.createElement('button');button.textContent=en?'Copy code':'复制代码';button.className='copy-code';
-    copier(button,()=>pre.textContent);pre.before(button);
-  }
-  const toc=prose.querySelector('.contents');
-  if(toc){
-    const links=[...toc.querySelectorAll('a')];
-    const heads=links.map(a=>document.getElementById(decodeURIComponent(a.hash.slice(1))));
-    const highlight=()=>{
-      let active=0;
-      heads.forEach((h,i)=>{if(h&&h.getBoundingClientRect().top<innerHeight*.3)active=i});
-      links.forEach((a,i)=>{if(active===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
-    };
-    if(links.length>=5&&matchMedia('(min-width:1400px)').matches)toc.open=true;
-    addEventListener('scroll',highlight,{passive:true});highlight();
   }
   for(const image of prose.querySelectorAll('img')){
     if(image.closest('a,button'))continue;

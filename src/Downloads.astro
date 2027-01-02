@@ -1,0 +1,42 @@
+---
+import {art} from './art.js';
+import {products} from './products.js';
+import {copy} from './english.js';
+const {en=false}=Astro.props;
+const a=art(en), T=a.T;
+const mac=T('Mac · 苹果芯片','Mac · Apple silicon');
+const labels={mac,arm:mac,intel:'Mac · Intel',windows:'Windows · x64'};
+const requirements={palmhelm:'macOS 15 及以上 · 苹果芯片',routecheck:'macOS 13 及以上',probelet:'macOS 13 及以上或 Windows 10 / 11 x64',nakama:'macOS · Herdr 0.9.3+、Rex 或 Orca 预览版'};
+const notes={
+ palmhelm:'打开 DMG，将应用拖进“应用程序”。iPhone 版目前仅在美区 App Store 提供。',
+ routecheck:'按 Mac 芯片选择 DMG，打开后将应用拖进“应用程序”。',
+ nakama:'使用 Rex 或 Orca 请先查看运行环境指南。Herdr 用户解压后，在终端输入 herdr plugin link，留一个空格，拖入解压后的目录，再加上空格和 --enabled 后回车。',
+ probelet:'应用显示为 Probelet，程序文件仍沿用 Pulse 名称。Mac 请将 Pulse.app 拖进“应用程序”。Windows 请先解压，再运行 Pulse.exe。'};
+const sentence=slug=>copy[slug][1].split(/(?<=\.)\s+/);
+const tilt=['r-n25','r-p20','r-n15','r-p25'];
+---
+<div class="w nar">
+<div class="ph sheet"><i class="tape l"></i><i class="tape r g"></i><h1>{T('下载','Downloads')}</h1><p>{T('这里提供最新正式版，无需登录。Mac 用户可在苹果菜单的“关于本机”中查看芯片型号。','The latest releases, no sign-in needed. On a Mac, choose About This Mac in the Apple menu to see which chip you have.')}</p>
+<fieldset class="pick" hidden><legend>{T('我的电脑','My computer')}</legend><div class="opts">{['arm','intel','windows'].map(value=><label><input type="radio" name="pc" value={value}/><span>{labels[value]}</span></label>)}</div></fieldset></div>
+{products.filter(p=>p.files).map((p,i)=><section class="dl sheet manual download" id={p.slug}>
+<div class={'tag kraft '+tilt[i%4]}><Fragment set:html={a.mk(p.slug)}/><b>{p.version}</b><small><time datetime={p.published}>{p.published}</time></small></div>
+<div><h2><a href={en?'/en/'+p.slug+'/':p.domain}>{p.name}</a></h2>
+<p>{en?sentence(p.slug)[0]:requirements[p.slug]}</p><p class="m">{en?sentence(p.slug).slice(1).join(' '):notes[p.slug]}</p></div>
+<div>{p.slug==='nakama'&&<p class="lks links"><a href="/docs/nakama/guide/#在-rex-中运行" hreflang={en?'zh-CN':undefined}>{T('Rex 指南','Rex guide (in Chinese)')}</a><a href="/docs/nakama/guide/#在-orca-中运行预览" hreflang={en?'zh-CN':undefined}>{T('Orca 指南','Orca guide (in Chinese)')}</a></p>}
+<p class="no" hidden></p>
+<div class="installers">
+{p.files.map(f=><div class="file" data-platform={f.platform==='mac'?'arm':f.platform}>
+<a class="row" href={f.path} download={f.name}><b>{labels[f.platform]} <small></small></b><span class="m">{(f.size/1048576).toFixed(1)} MiB</span><strong class="btn s o">{T('下载','Download')}</strong></a>
+<details><summary>{T('SHA-256 校验值','SHA-256 checksum')}</summary><code>{f.sha256}</code><button type="button" class="copy-hash" hidden aria-live="polite">{T('复制校验值','Copy checksum')}</button></details>
+<a class="source backup-link" href={p.repo+'/releases/download/'+p.version+'/'+f.name}>{T('GitHub 备用下载 ↗','Mirror on GitHub ↗')}</a>
+</div>)}
+</div>
+<div role="status"></div>
+<p class="lks"><button type="button" class="txt" hidden data-share={p.download}>{T('分享或复制电脑下载页','Share or copy the download page')}</button>
+<a href={en?'/en/'+p.slug+'/#start':'/docs/#'+p.slug}>{T('安装与常见问题','Installation help')}</a>
+<a href={'/changelog/#'+p.slug} hreflang={en?'zh-CN':undefined}>{T('更新说明','Release notes (in Chinese)')}</a>
+<a href={p.repo+'/releases'}>{T('历史版本 ↗','All releases ↗')}</a>
+<a href="/docs/#verify" hreflang={en?'zh-CN':undefined}>{T('验证文件完整性','Verify a file (in Chinese)')}</a>
+{p.slug==='palmhelm'&&<a href="https://apps.apple.com/us/app/palmhelm/id6833474015">{T('前往美区 App Store ↗','iPhone app, US App Store ↗')}</a>}</p></div>
+</section>)}
+</div>

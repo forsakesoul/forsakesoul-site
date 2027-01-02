@@ -1,0 +1,40 @@
+---
+// Both home pages: one sheet per question, each with its tool.
+import {art} from './art.js';
+import {posts,translations} from './data.js';
+import {products} from './products.js';
+import {releases} from './releases.js';
+import {copy} from './english.js';
+const {en=false}=Astro.props;
+const a=art(en), T=a.T;
+const post=slug=>en?translations.get(slug):posts.find(p=>p.slug===slug);
+const note={palmhelm:'',nakama:'grid',routecheck:'map',probelet:'slip',skills:'kraft'};
+const tilt={palmhelm:'r-n7',nakama:'r-p8',routecheck:'r-p5',probelet:'r-p13',skills:'r-n9'};
+const fix={palmhelm:['l','r g'],nakama:[],routecheck:['l y','r y'],probelet:[],skills:['c']};
+const pin={nakama:'',probelet:'bl'};
+const columns=[['palmhelm','routecheck'],['nakama','probelet','skills']].map(c=>c.map(slug=>products.find(p=>p.slug===slug)));
+const page=p=>en?'/en/'+p.slug+'/':p.domain;
+const article=p=>p.article&&post(p.article)?(en?'/en/blog/':'/blog/')+p.article+'/':null;
+const articles=en?[...posts.filter(p=>translations.has(p.slug)).map(p=>({...translations.get(p.slug),href:'/en/blog/'+p.slug+'/'})),
+  ...posts.filter(p=>!translations.has(p.slug)).map(p=>({...p,href:'/blog/'+p.slug+'/',chinese:true}))]
+  :posts.map(p=>({...p,href:'/blog/'+p.slug+'/'}));
+const updates=releases.filter(r=>r.version===r.p.version).sort((x,y)=>y.p.published.localeCompare(x.p.published));
+---
+<div class="w hero">
+<section class="sheet lead"><i class="tape l"></i><i class="tape r g"></i>
+<p class="hi">{T('你好，我是 Forsakesoul','Hi, I’m Forsakesoul')}</p>
+{en?<h1>Small problems that break my focus become <u>tools</u>, then get written down</h1>:<h1>把开发里<wbr/>让人分心的<wbr/>小问题<wbr/>做成<u>工具</u>，<wbr/>再写清楚</h1>}
+<p>{T('下面五张便签，各写着一个我自己碰到的问题。每个都有能用的工具，其中四个还写成了文章。','Each of the five notes below is a question I ran into myself. Every one has a working tool, and four have an article too.')}</p>
+<p class="ctas"><a class="btn" href={en?'/en/projects/':'/projects/'}>{T('看五个工具','See the five tools')}</a><a class="btn o" href={en?'/en/blog/':'/blog/'}>{T('读文章','Read the blog')}</a></p></section>
+<figure class="sheet grid sketch r-p15"><i class="pin bl"></i><Fragment set:html={a.DESK()}/><figcaption>{T('我的桌面，五个工具都在上面','My desk, with all five tools on it')}</figcaption></figure></div>
+<div class="w board" id="products">{columns.map(column=><div class="col">{column.map(p=>
+<article class:list={['sheet','n','n-'+p.slug,note[p.slug],tilt[p.slug]]}>{fix[p.slug].map(c=><i class={'tape '+c}></i>)}{p.slug in pin&&<i class={'pin '+pin[p.slug]}></i>}
+<div class="pic" set:html={a.DD[p.slug]()}/><div><h2><a class="card-main" draggable="false" href={page(p)}>{a.Q[p.slug][en?1:0]}</a></h2><p>{en?copy[p.slug][0]:p.summary}</p>
+<p class="lk"><b>{p.name}</b>{p.files?<a href={(en?'/en':'')+'/downloads/#'+p.slug} aria-label={T('下载 ','Download ')+p.name}>{T('下载','Download')}</a>:<a href={en?'/en/skills/':'/docs/#'+p.slug} aria-label={p.name+T(' 安装说明',' setup')}>{T('安装说明','Setup')}</a>}{article(p)&&<a href={article(p)} aria-label={T('读文章：','Article: ')+post(p.article).title}>{T('读文章','Article')}</a>}</p></div></article>)}</div>)}</div>
+<div class="w low">
+<section class="sheet rule book" id="latest"><i class="tape l y"></i><h2>{T('最近文章','Latest articles')}</h2><ul>{articles.map(p=><li><a href={p.href} hreflang={p.chinese?'zh-CN':undefined} lang={p.chinese?'zh-CN':undefined}>{p.title}</a><small>{p.chinese?'In Chinese':p.tag}</small></li>)}</ul></section>
+<div><section class="sheet slip rec r-n10"><i class="pin"></i><h2>{T('最近更新','Latest updates')}</h2><ul>{updates.map(r=><li><a href={en?'/en/'+r.p.slug+'/':'/changelog/#'+r.id}>{r.p.name}</a><i></i><span>{r.version}</span><small>{r.p.published}</small></li>)}</ul></section></div>
+<section class="sheet yellow away r-p8" id="workflow"><i class="tape c g"></i><h2>{T('离开桌面，开发还在继续','Away from the desk, the work goes on')}</h2>
+{en?<p>I hand out tasks with <a href="/en/nakama/">Nakama</a> and follow their progress on my phone with <a href="/en/palmhelm/">Palmhelm</a>. When an app can’t connect, I first compare its network exit in <a href="/en/routecheck/">RouteCheck</a>. Steps that keep coming back become <a href="/en/skills/">skills</a>.</p>
+:<p>我用 <a href="https://nakama.forsakesoul.cc/">Nakama</a> 分配任务，用 <a href="https://palmhelm.forsakesoul.cc/">Palmhelm</a> 在手机上看进度。应用连不上时，我会先用 <a href="https://routecheck.forsakesoul.cc/">RouteCheck</a> 对照出口，再把重复的步骤整理成<a href="https://skills.forsakesoul.cc/">技能</a>。</p>}
+<p><a href={en?'/en/about/':'/about/'}>{T('关于我和近况','About me')}</a></p></section></div>

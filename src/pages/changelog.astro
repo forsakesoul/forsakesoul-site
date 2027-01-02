@@ -12,15 +12,15 @@ md.renderer.rules.link_open=(tokens,i,opts,env,self)=>{
 };
 ---
 <Base title="产品更新" description="按产品和月份查阅近期正式版本，订阅更新。">
-<div class="prose handbook"><a href="/projects/">← 全部产品</a><h1>产品更新</h1>
+<div class="desk solo"><div class="art sheet prose handbook"><i class="tape l"></i><i class="tape r g"></i><a href="/projects/">← 全部产品</a><h1>产品更新</h1>
 <p>每款应用最近五次正式发布。展开查看详情，订阅可持续跟进。</p>
 <div class="links">
-<label>产品 <select id="release-product"><option value="">全部产品</option>{products.filter(p=>p.updates.length).map(p=><option value={p.slug}>{p.name}</option>)}</select></label>
-<label>月份 <select id="release-month"><option value="">全部月份</option>{[...new Set(releases.map(r=>r.day.slice(0,7)))].map(m=><option>{m}</option>)}</select></label>
+<label>产品 <select class="fi" id="release-product"><option value="">全部产品</option>{products.filter(p=>p.updates.length).map(p=><option value={p.slug}>{p.name}</option>)}</select></label>
+<label>月份 <select class="fi" id="release-month"><option value="">全部月份</option>{[...new Set(releases.map(r=>r.day.slice(0,7)))].map(m=><option>{m}</option>)}</select></label>
 <output id="release-count" aria-live="polite"></output></div>
 {releases.map(({p,day,summary,version,body,id})=><div data-release={p.slug} data-month={day.slice(0,7)} id={version===p.version?p.slug:undefined}>
 <details class="change" id={id}><summary><small>{day} · {p.name}</small> <b>{version}</b><span>{summary}</span></summary>
 <div set:html={md.render(body||summary,{repo:p.repo})}/>
 <div class="links"><a href={'#'+id}>本条链接</a><a href={p.download}>下载最新版</a><a href={p.documents[0].url}>使用指南</a><a href={'/changelog/'+p.slug+'.xml'}>订阅 {p.name}</a><a href={p.repo+'/releases/tag/'+encodeURIComponent(version)}>发布原文 ↗</a></div>
 </details></div>)}
-</div></Base>
+</div></div></Base>

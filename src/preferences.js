@@ -6,8 +6,8 @@
   let mode = 'auto';
   function apply() {
     document.documentElement.dataset.theme = mode === 'auto' ? (system.matches ? 'dark' : 'light') : mode;
-    const select = document.querySelector('#theme');
-    if (select) select.value = mode;
+    for (const button of document.querySelectorAll('[data-theme-set]')) button.setAttribute('aria-pressed', String(button.dataset.themeSet === mode));
+    document.querySelector('[data-lamp]')?.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
   }
   function save(value) {
     if (!valid(value)) return;
@@ -36,54 +36,70 @@
   addEventListener('storage', event => { if (event.key === key) restore(); });
   system.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', () => {
-    const header = document.querySelector('body > header');
-    if (header) {
-      let height = header.offsetHeight;
-      let edge = Math.max(0, scrollY);
-      const setHidden = hidden => header.classList.toggle('nav-hidden', hidden);
-      const measure = () => {
-        height = header.offsetHeight;
-        document.documentElement.style.setProperty('--nav-height', height + 'px');
-      };
-      measure();
-      new ResizeObserver(measure).observe(header);
-      header.addEventListener('focusin', () => setHidden(false));
-      addEventListener('scroll', () => {
-        // Clamp elastic scrolling on touch devices and ignore small direction changes.
-        const bottom = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-        const y = Math.min(bottom, Math.max(0, scrollY));
-        if (y <= height || header.querySelector(':focus-visible')) {
-          setHidden(false);
-          edge = y;
-        } else if (header.classList.contains('nav-hidden')) {
-          edge = Math.max(edge, y);
-          if (edge - y >= 8) { setHidden(false); edge = y; }
-        } else {
-          edge = Math.min(edge, y);
-          if (y - edge >= 18) { setHidden(true); edge = y; }
-        }
-      }, {passive:true});
+    const english = () => document.documentElement.lang === 'en';
+    for (const button of document.querySelectorAll('[data-theme-set]')) {
+      button.parentElement.hidden = false;
+      button.onclick = () => save(button.dataset.themeSet);
     }
-    const select = document.querySelector('#theme');
-    select.value = mode;
-    select.parentElement.hidden = false;
-    select.onchange = () => save(select.value);
+    const lamp = document.querySelector('[data-lamp]');
+    if (lamp) {
+      lamp.hidden = false;
+      lamp.onclick = () => save(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    }
+    apply();
+    // The header holds one language switch per view. The footer and the menu press that one.
+    const shown = selector => document.querySelector('header ' + selector + '[data-lang="' + (english() ? 'en' : 'zh') + '"]') || document.querySelector('header ' + selector);
+    for (const button of document.querySelectorAll('[data-lang-proxy]')) {
+      const target = shown('.language');
+      button.hidden = !target?.href;
+      button.onclick = () => shown('.language').click();
+    }
+    const menu = document.querySelector('#menu'), opener = document.querySelector('[data-menu]');
+    if (menu?.showModal && opener) {
+      opener.hidden = false;
+      // Built when opened, from what the header shows now, so each link exists once in the page.
+      opener.onclick = () => {
+        const link = (from, label) => { const a = document.createElement('a'); a.href = from.getAttribute('href'); a.textContent = label; return a; };
+        const nav = document.createElement('nav');
+        const main = shown('nav');
+        nav.setAttribute('aria-label', main.getAttribute('aria-label'));
+        const home = link(shown('.brand'), english() ? 'Home' : '首页');
+        if (location.pathname === home.getAttribute('href')) home.setAttribute('aria-current', 'page');
+        nav.append(home, ...[...main.children].map(a => a.cloneNode(true)));
+        const row = document.createElement('p');
+        const account = document.querySelector('header .account'), language = shown('.language');
+        if (account) row.append(account.cloneNode(true));
+        if (language?.href) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'txt';
+          button.textContent = language.textContent;
+          button.onclick = () => { menu.close(); language.click(); };
+          row.append(button);
+        }
+        row.append(link(document.querySelector('footer .privacy'), english() ? 'Privacy (中文)' : '隐私说明'));
+        menu.querySelector('.menu-body').replaceChildren(nav, row);
+        menu.showModal();
+      };
+      menu.querySelector('[data-close]').onclick = () => menu.close();
+      menu.onclose = () => opener.focus({preventScroll: true});
+    }
     for (const button of document.querySelectorAll('.copy-hash')) {
       button.hidden = false;
       button.onclick = async () => {
         try {
           await navigator.clipboard.writeText(button.previousElementSibling.textContent);
-          button.textContent = '已复制';
+          button.textContent = english() ? 'Copied' : '已复制';
         } catch {
-          button.textContent = '请手动复制上方校验值';
+          button.textContent = english() ? 'Select the checksum above and copy it' : '请手动复制上方校验值';
         }
-        setTimeout(() => { button.textContent = '复制校验值'; }, 3000);
+        setTimeout(() => { button.textContent = english() ? 'Copy checksum' : '复制校验值'; }, 3000);
       };
     }
     for (const link of document.querySelectorAll('.installers a[download]')) {
       link.addEventListener('click', () => {
         const note = link.closest('section').querySelector('[role=status]');
-        note.textContent = '已请求下载，请在浏览器中查看进度。没有反应时可用下方备用链接。';
+        note.textContent = english() ? 'Download requested. Check the progress in your browser, or use the link below if nothing happens.' : '已请求下载，请在浏览器中查看进度。没有反应时可用下方备用链接。';
       });
     }
   });

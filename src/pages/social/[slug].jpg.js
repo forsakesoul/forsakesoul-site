@@ -7,7 +7,7 @@ export function getStaticPaths(){
 }
 export async function GET({params:{slug},props:{date,cover}}){
  const product=products.find(p=>p.article===slug);
- const media={palmhelm:'palmhelm.jpg',skills:'skills.jpg',nakama:'nakama.jpg',routecheck:'routecheck.png'};
+ const media={palmhelm:'palmhelm.jpg',skills:'skills-noflag.jpg',nakama:'feature-roles.jpg',routecheck:'routecheck.png'};
  const source=cover&&/^\/post-images\/[a-z0-9-]+\.webp$/.test(cover)?join('public',cover):media[slug]?join('src/media',media[slug]):'public/stack.svg';
  const image=await sharp(source).resize(540,450,{fit:'contain',background:'#ffffff'}).png().toBuffer();
  const words=(product?.name||slug.replaceAll('-',' ')).slice(0,34);

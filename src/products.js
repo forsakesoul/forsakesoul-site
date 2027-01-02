@@ -3,9 +3,9 @@ import disguise from "./media/probelet-disguise.png";
 import history from './history.json';
 import catalog from "./catalog.json";
 import palm from "./media/palmhelm.jpg";
-import nakama from "./media/nakama.jpg";
+import nakama from "./media/feature-roles.jpg";
 import route from "./media/routecheck.png";
-import skills from "./media/skills.jpg";
+import skills from "./media/skills-noflag.jpg";
 
 export const products = [
   {
@@ -43,7 +43,7 @@ export const products = [
     name: "Nakama",
     platform: "Herdr · Rex · Orca 预览版",
     image: nakama,
-    alt: "Nakama 帆船插画",
+    alt: "Nakama 角色分工示意：O1 在白板前规划，W1 和 W2 各自编码，A1 拿放大镜检查",
     summary: "给多个编码助手分配角色，让实现、审查和结果验收各有负责人。",
     heading: "一个项目，三个清楚的角色",
     steps: [

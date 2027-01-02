@@ -1,0 +1,21 @@
+---
+import {art} from './art.js';
+import {products} from './products.js';
+const {en=false}=Astro.props;
+const a=art(en), T=a.T;
+---
+<div class="w abt">
+<div class="sheet pad art"><i class="tape l"></i><i class="tape r g"></i><h1>{T('关于 Forsakesoul','About Forsakesoul')}</h1>
+{en?<><p>I’m Forsakesoul, an independent developer. I care about the small problems that break your focus while building software. How do you handle terminal approvals away from your Mac? How do several AI agents share a project? Why do two apps on one computer take different network routes?</p>
+<p>Those questions gradually became <a href="/en/projects/">Palmhelm, Nakama and RouteCheck</a>. I also made <a href="/en/probelet/">Probelet</a> to follow quotes and holdings from the menu bar. The automation I use often lives in <a href="/en/skills/">Awesome Skills</a>, and the <a href="/en/blog/">blog</a> covers how the tools work and why.</p>
+<p>My open source projects are on <a href="https://github.com/forsakesoul">GitHub</a>, and you can follow new articles by <a href="/en/rss.xml">feed</a>.</p></>
+:<><p>我是 Forsakesoul，一名独立开发者。我关心开发过程中那些让人分心的小问题。离开 Mac 后怎么处理终端里的审批？几个 AI 助手怎样在一个项目里分工？同一台电脑上的两个应用为什么走了不同的网络线路？</p>
+<p>这些问题逐渐变成了 <a href="/projects/">Palmhelm、Nakama 和 RouteCheck</a>。我还做了 <a href="https://probelet.forsakesoul.cc/">Probelet</a>，用它在菜单栏看行情和持仓。常用的自动化工具整理在 <a href="https://skills.forsakesoul.cc/">Awesome Skills</a>。我把工具的使用方法和背后的工程思考写进了<a href="/blog/">博客</a>。</p>
+<p>可以在 <a href="https://github.com/forsakesoul">GitHub</a> 找到我的开源项目，或通过 <a href="/rss.xml">RSS</a> 订阅文章。</p><p><a href="/now/">近况</a> · <a href="/uses/">我用的工具</a> · <a href="/changelog/">产品更新</a></p></>}
+</div>
+<div class="abr"><figure class="sheet grid sketch r-p16"><i class="pin bl"></i><Fragment set:html={a.DESK()}/></figure>
+<section class="sheet yellow pad r-n10"><i class="tape c"></i><h2>{T('日常用的设备和工具','What I use')}</h2><p>{T('Mac Studio 跑开发任务，iPhone 用来查看进度和处理审批。Claude Code 和 Codex 是我常用的编程助手。','A Mac Studio runs the development work, and an iPhone is for checking progress and approvals. Claude Code and Codex are my usual coding agents.')}</p></section></div>
+<section class="sheet pad line"><i class="tape l y"></i><h2>{T('项目时间线','Project timeline')}</h2><p class="m">{T('按 GitHub 仓库创建日期排列。','Ordered by the date each GitHub repository was created.')}</p>
+<ol>{[...products].sort((x,y)=>x.created.localeCompare(y.created)).map(p=><li><a href={en?'/en/'+p.slug+'/':p.domain}><Fragment set:html={a.mk(p.slug)}/><b>{p.name}</b></a><time datetime={p.created}>{p.created}</time></li>)}</ol>
+<h2>{T('访问统计','Site analytics')}</h2><p>{T('本站和产品站使用 Cloudflare Web Analytics 统计页面访问量与加载性能，不使用分析 Cookie。','This site and the product sites use Cloudflare Web Analytics to measure visits and load performance, without analytics cookies.')}<a href="https://www.cloudflare.com/web-analytics/">{T('了解统计方式','How it works')}</a></p></section>
+</div>

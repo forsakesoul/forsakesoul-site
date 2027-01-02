@@ -1,0 +1,6 @@
+---
+// The note pinned beside a long page. Narrow screens open the same list from the button.
+const {en=false,title,items}=Astro.props;
+---
+<nav class="card toc side" aria-label={title}><div class="sheet"><i class="pin"></i><h2>{title}</h2>{items.map(([id,text])=><a href={'#'+id}>{text}</a>)}</div></nav>
+<button type="button" class="tocb" data-toc hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h10M5 18h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>{en?'Contents':'目录'} <b>0%</b></button>

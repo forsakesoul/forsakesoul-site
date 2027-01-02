@@ -3,8 +3,11 @@ import qr from 'qrcode-generator';
 import ReadingSize from './ReadingSize.astro';
 import Discussion from './Discussion.astro';
 import Base from './layouts/Base.astro';
+import Toc from './Toc.astro';
+import {art} from './art.js';
 import {posts,translations} from './data.js';
 import {products} from './products.js';
+import {copy} from './english.js';
 
 // post is what is shown: the Chinese post, or its English version under the same slug.
 const {post,en=false}=Astro.props;
@@ -21,26 +24,33 @@ const pairs={palmhelm:'routecheck',routecheck:'palmhelm',nakama:'skills',skills:
 const original=posts.find(p=>p.slug===slug);
 const related=posts.filter(p=>p.slug!==slug).sort((a,b)=>Number(b.slug===pairs[slug]||b.tag===original.tag)-Number(a.slug===pairs[slug]||a.tag===original.tag)).slice(0,2)
   .map(p=>en&&translations.has(p.slug)?{...translations.get(p.slug),href:'/en/blog/'+p.slug+'/'}:{...p,href:'/blog/'+p.slug+'/',chinese:en});
-const t=en?{progress:'Reading progress',all:'← All articles',minutes:'min read',updated:'Updated',join:'Join the discussion',copy:'Copy link',contents:'Contents',x:'Share on X ↗',wechat:'WeChat QR code',qr:'QR code for this article',docs:'Documentation (in Chinese) →',more:'Keep reading',top:'Back to top ↑'}
-  :{progress:'阅读进度',all:'← 全部文章',minutes:'分钟阅读',updated:'更新于',join:'参与评论',copy:'复制链接',contents:'文章目录',x:'分享到 X ↗',wechat:'微信扫码',qr:'微信扫描文章二维码',docs:'使用文档 →',more:'继续阅读',top:'回到顶部 ↑'};
+const a=art(en);
+const t=en?{comments:'Comments',progress:'Reading progress',all:'Blog',minutes:'min read',updated:'Updated',join:'Join the discussion',copy:'Copy link',contents:'In this article',x:'Share on X ↗',wechat:'WeChat QR code',qr:'QR code for this article',docs:'Documentation (in Chinese) →',more:'Keep reading',top:'Back to top ↑'}
+  :{comments:'评论',progress:'阅读进度',all:'博客',minutes:'分钟阅读',updated:'更新于',join:'参与评论',copy:'复制链接',contents:'本文目录',x:'分享到 X ↗',wechat:'微信扫码',qr:'微信扫描文章二维码',docs:'使用文档 →',more:'继续阅读',top:'回到顶部 ↑'};
 ---
 <Base en={en} date={date} title={title} description={description} image={share} other={other} sections={sections}>
 <progress hidden id="reading" aria-label={t.progress} max="1" value="0"></progress>
-<article class="prose">
-<ReadingSize en={en}><a class="back" href={en?'/en/blog/':'/blog/'}>{t.all}</a></ReadingSize>
+<div class="desk">
+{a.SIDE[slug]?<Fragment set:html={a.side(slug)}/>:<div class="gut"></div>}
+<article class="art sheet prose" data-read><i class="tape"></i><i class="tape r g"></i><Fragment set:html={a.PEN}/>
+<p class="m"><a class="back" href={en?'/en/blog/':'/blog/'}>{t.all}</a></p>
 {!translation&&<p class="notice" id="untranslated" lang="en" hidden>This article is only available in Chinese. <a href="/en/blog/">See the articles in English</a></p>}
 {en&&translation.outdated&&<p class="notice">The Chinese original has changed since this translation. <a href={other} data-language="zh" hreflang="zh-CN">Read the current Chinese version</a></p>}
-<h1>{title}</h1><small class="meta"><time datetime={date}>{date}</time> · {tag} · {minutes} {t.minutes} {updated&&updated!==date&&<time datetime={updated}> · {t.updated} {updated}</time>} · <a class="join" href="#discussion">{t.join}</a> · <button class="copy-url" data-copy-url>{t.copy}</button></small>
-{headings.length>0&&<details class:list={["contents",{extended:headings.length>=5}]}><summary>{t.contents}</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
-{cover&&<img class="lead" src={cover} alt={title} />}
+<h1>{title}</h1>
+<p class="lede">{description}</p>
+<div class="meta"><p class="m"><b>Forsakesoul</b>　<time datetime={date}>{date}</time>　{tag}　{minutes} {t.minutes}{updated&&updated!==date&&<time datetime={updated}>　{t.updated} {updated}</time>}　<a class="join" href="#discussion">{t.comments}</a></p><ReadingSize en={en}/><Fragment set:html={a.stamp(date)}/></div>
+{headings.length>0&&<details class="contents toc in"><summary>{t.contents}</summary><ol>{headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
+{cover&&<img class="lead-pic" src={cover} alt={title} />}
 <Content/>
 <div class="share">
 <button class="copy-url" data-copy-url>{t.copy}</button>
 <a target="_blank" rel="noopener noreferrer" href={'https://twitter.com/intent/tweet?'+new URLSearchParams({text:title,url:canonical})}>{t.x}</a>
 <details><summary>{t.wechat}</summary><div aria-label={t.qr} set:html={code.createSvgTag(5,20)}/></details>
 </div>
-</article>
+{product&&<aside class="tie"><Fragment set:html={a.mk(product.slug)}/><div><h2>{product.name}</h2><p>{en?copy[product.slug][0]:product.summary}</p><div class="ctas"><a href={en?'/en/'+product.slug+'/':product.domain}>{en?'See the tool':'看看这个工具'}</a><a href={'/docs/#'+product.slug}>{t.docs}</a>{product.files&&<a href={(en?'/en':'')+'/downloads/#'+product.slug}>{en?'Download':'下载'} {product.version}</a>}</div></div></aside>}
 <Discussion slug={slug} en={en}/>
-<aside class="more">{product&&<p><a href={en?'/en/'+product.slug+'/':product.domain}>{product.name} {en?'→':'↗'}</a> · <a href={'/docs/#'+product.slug}>{t.docs}</a></p>}
-<h2>{t.more}</h2>{related.map(p=><a class="row" href={p.href} hreflang={p.chinese?'zh-CN':undefined}><div>{p.chinese&&<small class="excerpt">In Chinese</small>}<b lang={p.chinese?'zh-CN':undefined}>{p.title}</b><small class="excerpt" lang={p.chinese?'zh-CN':undefined}>{p.description}</small></div><span>→</span></a>)}<a class="back" href="#main">{t.top}</a></aside>
+<aside class="more"><h2>{t.more}</h2>{related.map(p=><a class="row" href={p.href} hreflang={p.chinese?'zh-CN':undefined}><div>{p.chinese&&<small class="excerpt">In Chinese</small>}<b lang={p.chinese?'zh-CN':undefined}>{p.title}</b><small class="excerpt" lang={p.chinese?'zh-CN':undefined}>{p.description}</small></div><span>→</span></a>)}<a class="back" href="#main">{t.top}</a></aside>
+</article>
+{headings.length>0?<Toc en={en} title={t.contents} items={headings.map(h=>[h.slug,h.text])}/>:<div></div>}
+</div>
 </Base>

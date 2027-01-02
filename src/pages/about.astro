@@ -1,11 +1,5 @@
 ---
-import {products} from '../products.js';
 import Base from '../layouts/Base.astro';
+import About from '../About.astro';
 ---
-<Base title="关于" description="认识独立开发者 Forsakesoul，了解工具背后的开发故事和联系方式。"><div class="prose"><h1>关于 Forsakesoul</h1>
-<p>我是 Forsakesoul，一名独立开发者。我关心开发过程中那些让人分心的小问题。离开 Mac 后怎么处理终端里的审批？几个 AI 助手怎样在一个项目里分工？同一台电脑上的两个应用为什么走了不同的网络线路？</p>
-<p>这些问题逐渐变成了 <a href="/projects/">Palmhelm、Nakama 和 RouteCheck</a>。我还做了 <a href="https://probelet.forsakesoul.cc/">Probelet</a>，用它在菜单栏看行情和持仓。常用的自动化工具整理在 <a href="https://skills.forsakesoul.cc/">Awesome Skills</a>。我把工具的使用方法和背后的工程思考写进了<a href="/blog/">博客</a>。</p>
-<p>可以在 <a href="https://github.com/forsakesoul">GitHub</a> 找到我的开源项目，或通过 <a href="/rss.xml">RSS</a> 订阅文章。</p><p><a href="/now/">近况</a> · <a href="/uses/">我用的工具</a> · <a href="/changelog/">产品更新</a></p>
-<h2>我的项目时间线</h2><p>按 GitHub 仓库创建日期排列。</p>
-{[...products].sort((a,b)=>b.created.localeCompare(a.created)).map(p=><a class="row" href={p.domain}><small>{p.created}</small> <b>{p.name}</b><span>↗</span></a>)}
-<h2>访问统计</h2><p>本站和产品站使用 Cloudflare Web Analytics 统计页面访问量与加载性能，不使用分析 Cookie。<a href="https://www.cloudflare.com/web-analytics/">了解统计方式</a></p></div></Base>
+<Base title="关于" other="/en/about/" description="认识独立开发者 Forsakesoul，了解工具背后的开发故事和联系方式。"><About/></Base>

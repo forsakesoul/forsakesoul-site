@@ -1,26 +1,19 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import {posts,translations} from '../../../data.js';
+import {art} from '../../../art.js';
+const a=art(true);
 const english=posts.filter(p=>translations.has(p.slug)).map(p=>translations.get(p.slug));
 const chinese=posts.filter(p=>!translations.has(p.slug));
+const notes=[['skills','r-p20'],['routecheck','r-n20'],['palmhelm','r-p15']];
 ---
 <Base en title="Blog" description="Notes on Mac tools, network diagnostics, working with AI agents and building software independently." other="/blog/">
-<section class="journal">
-<div class="card"><h1>Developer notes</h1><p>I'm Forsakesoul. I write about the problems I run into while building Mac and iPhone apps, and how I solve them.</p></div>
-<section class="card">
-{english.map(p=><a class="entry" href={'/en/blog/'+p.slug+'/'}><small><time datetime={p.date}>{p.date}</time> · {p.tag} · {p.minutes} min read</small><h2>{p.title}</h2><p>{p.description}</p></a>)}
-</section>
-{chinese.length>0&&<section class="card"><h2>Only in Chinese so far</h2>
-{chinese.map(p=><a class="entry" href={'/blog/'+p.slug+'/'} hreflang="zh-CN" lang="zh-CN"><small><time datetime={p.date}>{p.date}</time> · {p.tag}</small><h3>{p.title}</h3><p>{p.description}</p></a>)}
-</section>}
-</section>
+<div class="w blog">
+<div class="sheet rule note-b">
+<div class="ph0"><h1>Blog</h1><p>I'm Forsakesoul. I write about the problems I run into while building Mac and iPhone apps, and how I solve them.</p><p class="lks"><a href="/en/rss.xml">RSS ↗</a></p></div>
+<ul class="posts">{english.map(p=><li><a href={'/en/blog/'+p.slug+'/'}><time datetime={p.date}>{p.date.slice(5).replace('-','.')}<small>{p.date.slice(0,4)}</small></time><div><h2>{p.title}</h2><p>{p.description}</p><small>{p.tag}　{p.minutes} min read</small></div></a></li>)}</ul>
+{chinese.length>0&&<><h2>Only in Chinese so far</h2><ul class="posts">{chinese.map(p=><li><a href={'/blog/'+p.slug+'/'} hreflang="zh-CN" lang="zh-CN"><time datetime={p.date}>{p.date.slice(5).replace('-','.')}<small>{p.date.slice(0,4)}</small></time><div><h2>{p.title}</h2><p>{p.description}</p><small>{p.tag}</small></div></a></li>)}</ul></>}
+</div>
+<div class="scrap" aria-hidden="true">{notes.map(([slug,tilt])=><div class={tilt} set:html={a.SIDE[slug]()[0]}/>)}</div>
+</div>
 </Base>
-<style>
-.journal{max-width:960px;margin:auto}
-.card{padding:clamp(16px,2.4vw,24px);border:1px solid var(--rule);background:var(--sheet);border-radius:20px;margin-bottom:14px}
-.card h1{margin:0}
-.card p{color:var(--muted);margin:4px 0;line-height:1.7}
-.card > h2{font-size:16px;color:var(--muted);margin:0 0 8px}
-.entry :is(h2,h3){font-size:16px;line-height:1.5;margin:4px 0}
-.entry:first-child{border-top:0;padding-top:0}.entry:last-child{padding-bottom:0}
-</style>

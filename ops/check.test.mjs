@@ -137,10 +137,24 @@ test("Product sites package only referenced CSS and send navigation to the main 
       assert.equal(existsSync(join(path, asset)), asset.endsWith(".css"), asset);
     }
     for (const [, url] of page.matchAll(/(?:href|src|poster)="(\/[^"]*)"/g)) {
-      assert(url.startsWith("/films/") || url === "/mark.svg" || url.startsWith("/_astro/"), url);
+      assert(url.startsWith("/films/") || url === "/mark.svg" || url === "/fonts/site-hand.woff2" || url.startsWith("/_astro/"), url);
       assert(existsSync(join("dist", url)), url);
-      assert.equal(existsSync(join(path, url)), url.endsWith(".css"), url);
+      assert.equal(existsSync(join(path, url)), url.endsWith(".css") || url.startsWith("/fonts/"), url);
     }
+    // Everything a style sheet names is reachable on the product's own domain: the face from its copy, pictures through a route.
+    assert(existsSync(join(path, "fonts/Yozai-OFL.txt")), slug);
+    const { routes } = JSON.parse(readFileSync("ops/wrangler.json", "utf8"));
+    for (const [sheet] of page.matchAll(/\/_astro\/[\w.-]+\.css/g))
+      for (const [, url] of readFileSync(join(path, sheet), "utf8").matchAll(/url\(["']?([^)"']+)/g)) {
+        if (url.startsWith("#")) continue;
+        const target = new URL(url, "https://" + domain + sheet);
+        assert.equal(target.host, domain, url);
+        if (target.pathname.startsWith("/fonts/")) assert(existsSync(join(path, target.pathname)), url);
+        else {
+          assert(existsSync(join("dist", target.pathname)), url);
+          assert(routes.some(({ pattern }) => (domain + target.pathname).startsWith(pattern.replace(/\*$/, ""))), url);
+        }
+      }
   }
 });
 
@@ -154,22 +168,22 @@ test("Published HTML uses the static resource policy before loading assets", () 
   const status='https://comments.forsakesoul.cc/me/status';
   let checked=0;
   const policy =
-    "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
+    "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; connect-src 'self'";
   for (const file of pages) {
     let html = read(file);
     const article=file.match(/^(?:en\/)?blog\/([a-z0-9-]+)\/index\.html$/);
-    const bilingual=/^(?:en\/|blog\/|projects\/[a-z]+\/|index\.html$)/.test(file);
+    const bilingual=/^(?:en\/|blog\/|projects\/|downloads\/|docs\/index\.html$|about\/|index\.html$)/.test(file);
     if(article){
       const frame='<iframe src="https://comments.forsakesoul.cc/thread/'+article[1]+'" title="'+(file.startsWith('en/')?'Read and write comments':'阅读和发表评论')+'" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-forms allow-same-origin allow-top-navigation-by-user-activation"';
       assert(html.includes(frame),file);
       html=html.replace(frame,'');
     }
-    const downloads=file==='downloads/index.html';
-    const cards=['index.html','en/index.html','projects/index.html'].includes(file);
+    const downloads=['downloads/index.html','en/downloads/index.html'].includes(file);
+    const cards=['index.html','en/index.html','projects/index.html','en/projects/index.html'].includes(file);
     const product=/^projects\/[a-z]+\/index.html$/.test(file);
     const js=readFileSync(product?'src/showcase.js':cards?'src/cards.js':downloads?'src/downloads.js':'src/reader.js','utf8');
     const digest=createHash('sha256').update(js).digest('base64');
-    const scripted=product||cards||downloads||article||file==='blog/index.html'||file==='docs/index.html';
+    const scripted=product||cards||downloads||article||file==='blog/index.html'||file.startsWith('docs/')||file==='en/docs/index.html'||file==='privacy/index.html';
     if(article||file==='docs/index.html'){
       assert.equal((html.match(/<input type="radio" name="reading-size"/g)||[]).length,3,file);
       assert.match(html,/value="medium" checked/);
@@ -190,7 +204,7 @@ test("Published HTML uses the static resource policy before loading assets", () 
       html=html.replace('<script>'+account+'</script>','');
       expected=expected.replace(' https://static'," 'sha256-"+createHash('sha256').update(account).digest('base64')+"' https://static")+' '+status;
     }
-    // The pages with an English side: the home page, the blog and the products.
+    // The pages with an English side: the home page, the blog, the products and the four lists beside them.
     assert.equal(html.split('<script>'+language+'</script>').length,bilingual?2:1,file);
     if(bilingual){
       html=html.replace('<script>'+language+'</script>','');
@@ -280,6 +294,44 @@ test('Only the current verified installers are published on the main site', () =
   assert.equal((html.match(/class="copy-hash"/g)||[]).length,8);
 });
 
+// Just enough of the download center for the platform filter: two products, each with its own computers.
+async function downloadCenter({hash='',platform='Linux',checked}={}) {
+  const heard={},node=()=>({hidden:false,children:[],textContent:'',dataset:{},append(...x){this.move(x,'push')},prepend(...x){this.move(x,'unshift')},move(x,how){for(const item of x){if(item.parent)item.parent.children.splice(item.parent.children.indexOf(item),1);item.parent=this}this.children[how](...x)}});
+  const products=[['palmhelm',['arm']],['probelet',['arm','intel','windows']]].map(([id,platforms])=>{
+    const section=Object.assign(node(),{id,jumps:0,scrollIntoView(){this.jumps++}}),list=node(),none=node(),small={textContent:''};
+    const files=()=>list.children.flatMap(x=>x.dataset.platform?[x]:x.children.filter(y=>y.dataset?.platform));
+    list.append(...platforms.map(value=>Object.assign(node(),{dataset:{platform:value},querySelector:()=>small})));
+    Object.assign(list,{previousElementSibling:none,closest:()=>section,querySelectorAll:files,
+      querySelector:q=>q==='.more'?list.children.find(x=>x.className==='more')??null:files().find(x=>q.includes('"'+x.dataset.platform+'"'))??null});
+    return {section,list};
+  });
+  const radios=['arm','intel','windows'].map(value=>({value,checked:value===checked,nextElementSibling:{textContent:value},addEventListener(_,fn){this.change=fn}}));
+  const pick={hidden:true},location={hash};
+  const document={documentElement:{lang:'zh-CN'},querySelector:()=>pick,createElement:()=>{const more=node(),summary={textContent:''};more.querySelector=()=>summary;return more},
+    querySelectorAll:q=>q==='.download'?products.map(p=>p.section):q==='.installers'?products.map(p=>p.list):radios};
+  await runInNewContext(readFileSync('src/downloads.js','utf8'),{document,location,navigator:{platform,maxTouchPoints:0},addEventListener:(key,fn)=>heard[key]=fn});
+  const hidden=()=>products.filter(p=>p.section.hidden).map(p=>p.section.id);
+  const pickByHand=value=>{for(const radio of radios)radio.checked=radio.value===value;radios.find(r=>r.value===value).change()};
+  return {products,hidden,pickByHand,heard,location};
+}
+
+test('A product without a version for the chosen computer is hidden, and comes back', async () => {
+  let page=await downloadCenter();
+  assert.deepEqual(page.hidden(),[]);
+  for(const [value,gone] of [['windows',['palmhelm']],['arm',[]],['intel',['palmhelm']],['arm',[]]]){page.pickByHand(value);assert.deepEqual(page.hidden(),gone,value)}
+  assert.deepEqual((await downloadCenter({platform:'Win32'})).hidden(),['palmhelm']);
+  // A link to the product keeps it in view while the computer was only guessed, and a pick wins.
+  page=await downloadCenter({platform:'Win32',hash:'#palmhelm'});
+  assert.deepEqual([page.hidden(),page.products[0].section.jumps],[[],1]);
+  page.pickByHand('windows');assert.deepEqual(page.hidden(),['palmhelm']);
+  page=await downloadCenter({platform:'Win32'});page.location.hash='#palmhelm';page.heard.hashchange();
+  assert.deepEqual([page.hidden(),page.products[0].section.jumps],[[],1]);
+  page.location.hash='#probelet';page.heard.hashchange();assert.deepEqual(page.hidden(),['palmhelm']);
+  // A pick the browser restored is not overridden by the guess.
+  page=await downloadCenter({platform:'Win32',checked:'arm',hash:'#palmhelm'});page.heard.pageshow();assert.deepEqual(page.hidden(),[]);
+  page.pickByHand('intel');assert.deepEqual(page.hidden(),['palmhelm']);
+});
+
 test('Reject missing, prerelease or corrupted installers', () => {
   const release = {tag_name:'v1.0',assets:[]};
   assert.throws(()=>installers('palmhelm',release),/missing installer/);
@@ -321,11 +373,14 @@ test('Theme migrates between domains and restores after history navigation', asy
   const source = readFileSync('src/preferences.js', 'utf8');
   let cookie = '';
   function page(hostname, saved, blocked = false) {
-    const events = {}, select = {parentElement:{}};
+    const events = {}, group = {};
+    const buttons = ['auto','light','dark'].map(value => ({dataset:{themeSet:value}, parentElement:group, setAttribute(name,on){this[name]=on}}));
+    const pressed = () => buttons.find(x => x['aria-pressed'] === 'true')?.dataset.themeSet;
+    const press = value => buttons.find(x => x.dataset.themeSet === value).onclick();
     const document = {
       get cookie(){return cookie}, set cookie(value){cookie=value.split(';')[0]},
-      documentElement:{dataset:{}}, querySelector:q=>q==='#theme'?select:null,
-      querySelectorAll:()=>[], addEventListener:(key,fn)=>events[key]=fn
+      documentElement:{dataset:{}}, querySelector:()=>null,
+      querySelectorAll:q=>q==='[data-theme-set]'?buttons:[], addEventListener:(key,fn)=>events[key]=fn
     };
     const localStorage = {
       getItem(){if(blocked)throw Error();return saved},
@@ -334,15 +389,14 @@ test('Theme migrates between domains and restores after history navigation', asy
     runInNewContext(source,{document,localStorage,location:{hostname},
       matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener:document.addEventListener});
     events.DOMContentLoaded();
-    return {events, select, saved:()=>saved, theme:()=>document.documentElement.dataset.theme};
+    return {events, press, pressed, saved:()=>saved, theme:()=>document.documentElement.dataset.theme};
   }
   const main=page('forsakesoul.cc','light');
   const product=page('probelet.forsakesoul.cc','dark');
   assert.equal(product.saved(),'light');
-  product.select.value='auto';
-  product.select.onchange();
+  product.press('auto');
   main.events.pageshow();
-  assert.equal(main.select.value,'auto');
+  assert.equal(main.pressed(),'auto');
   assert.equal(main.theme(),'dark');
   assert.equal(main.saved(),'auto');
   const blocked=page('skills.forsakesoul.cc',null,true);
@@ -436,6 +490,14 @@ test('Pages retains the direct-origin dependencies of regional mirrors', () => {
     for(const asset of read(route+'index.html').match(/\/_astro\/[\w.-]+/g)||[])
       assert(required.has(asset.slice(1)),asset);
   }
+  // Pictures that only the style sheet uses are kept because every page names them.
+  let named=0;
+  for(const sheet of readdirSync('dist/_astro').filter(name=>name.endsWith('.css')))
+    for(const [,url] of readFileSync(join('dist/_astro',sheet),'utf8').matchAll(/url\(["']?(\/_astro\/[^)"']+)/g)){
+      assert(required.has(url.slice(1)),url);
+      named++;
+    }
+  assert(named>5);
   for(const name of required)assert(existsSync(join('dist',name)),name);
 });
 
@@ -471,7 +533,7 @@ class Node {
   append(...items){this.children.push(...items)}
   replaceChildren(...items){this.own='';this.children=items}
   before(item){this.previous=item}
-  setAttribute(){} removeAttribute(){} focus(){this.focused=true}
+  setAttribute(key,value){(this.attrs??={})[key]=value} removeAttribute(){} focus(){this.focused=true}
   closest(tag){return this.tag===tag?this:null}
   addEventListener(key,fn){this.events[key]=fn}
 }
@@ -766,8 +828,8 @@ test('Both versions of a page name each other, and the rest say they are only in
       assert(html.includes('hreflang="'+lang+'" href="'+site+to+'"'),file);
     }
     assert(en.includes('<html lang="en"')&&zh.includes('<html lang="zh-CN"'));
-    assert(zh.includes('<a class="language" href="'+path+'" data-language="en" lang="en" hreflang="en" aria-label="EN, switch to English">EN</a>'));
-    assert(en.includes('<a class="language" href="'+zhPath+'" data-language="zh" lang="zh-CN" hreflang="zh-CN" aria-label="中文，切换到中文">中文</a>'));
+    assert(zh.includes('<a class="language" href="'+path+'" data-language="en" lang="en" hreflang="en" aria-label="EN, switch to English"><span class="on" aria-hidden="true" lang="zh-CN">中文</span> / <span>EN</span></a>'));
+    assert(en.includes('<a class="language" href="'+zhPath+'" data-language="zh" lang="zh-CN" hreflang="zh-CN" aria-label="中文，切换到中文"><span>中文</span> / <span class="on" aria-hidden="true" lang="en">EN</span></a>'));
     assert(!zh.includes('id="untranslated"'));
     if(['/en/','/en/blog/'].includes(path))continue;
     const slug=path.split('/')[3];
@@ -793,7 +855,7 @@ test('Both versions of a page name each other, and the rest say they are only in
     assert(!attribute(html,'data-other')&&!html.includes('hreflang="en"'),file);
     assert(read('en/blog/index.html').includes('href="/'+file.replace('index.html','')+'" hreflang="zh-CN"'),file);
   }
-  for(const file of pages.filter(f=>!/^(?:en\/|blog\/|projects\/[a-z]+\/|index\.html$)/.test(f)))assert(!plain(read(file)).includes('data-language'),file);
+  for(const file of pages.filter(f=>!/^(?:en\/|blog\/|projects\/|downloads\/|docs\/index\.html$|about\/|index\.html$)/.test(f)))assert(!plain(read(file)).includes('data-language'),file);
 });
 
 test('A changed Chinese post keeps the sections that still match and marks the translation as outdated',async()=>{
@@ -887,16 +949,30 @@ test('The English home covers every tool, keeps the place and says what is only 
     assert.deepEqual(pairs.map(x=>x[0]),['products','workflow','latest']);
     for(const [from,to] of pairs){assert.equal(from,to);assert.equal(html.split(' id="'+from+'"').length,2)}
   }
+  // The four lists name each other like the home pages do.
+  for(const name of ['projects','downloads','docs','about']){
+    const pair=[['/'+name+'/','/en/'+name+'/'],['/en/'+name+'/','/'+name+'/']];
+    for(const [path,other] of pair){
+      const html=read(path.slice(1)+'index.html');
+      assert(html.includes(' data-other="'+other+'"')&&html.includes('<link rel="canonical" href="'+site+path+'">'),path);
+    }
+  }
+  // Each home leads to every tool.
+  const led=(html,to)=>[...html.matchAll(/class="card-main"[^>]* href="([^"]+)"/g)].map(x=>x[1].match(to)?.[1]).sort();
+  assert.deepEqual(led(en,/^\/en\/([a-z]+)\/$/),[...slugs].sort());
+  assert.deepEqual(led(zh,/^https:\/\/([a-z]+)\.forsakesoul\.cc\/$/),[...slugs].sort());
   // Every filter value is used by a card and by the shared style sheet.
+  const [tools,enTools]=[read('projects/index.html'),read('en/projects/index.html')];
+  const css=readFileSync('src/style.css','utf8');
   const values=html=>[...html.matchAll(/name="category" value="([^"]+)"/g)].map(x=>x[1]);
-  assert.deepEqual(values(en),values(zh));
-  assert.deepEqual([...new Set([...body.matchAll(/data-category="([^"]+)"/g)].map(x=>x[1]))].sort(),values(en).slice(1).sort());
-  assert.deepEqual([...body.matchAll(/class="card-main"[^>]* href="\/en\/([a-z]+)\/"/g)].map(x=>x[1]),slugs);
+  assert.deepEqual(values(enTools),values(tools));
+  assert.deepEqual([...new Set([...enTools.matchAll(/data-category="([^"]+)"/g)].map(x=>x[1]))].sort(),values(enTools).slice(1).sort());
+  for(const value of values(tools).slice(1))assert(css.includes('input[value="'+value+'"]:checked'),value);
   // Versions come from the synced release data, like those on the Chinese home.
-  const updates=html=>[...html.match(/id="workflow"[^]*?<\/section>/)[0].matchAll(/<a class="row" href="[^"]*"><b>([^<]+)<\/b><span>([^<]+) →/g)].map(x=>x[1]+x[2]);
+  const updates=html=>[...html.matchAll(/<li><a href="[^"]*">([^<]+)<\/a><i><\/i><span>([^<]+)<\/span>/g)].map(x=>x[1]+x[2]);
   assert(updates(en).length>0);assert.deepEqual(updates(en),updates(zh));
   // Text in Chinese and links to pages in Chinese are marked.
-  const open=body.replace(/<b lang="zh-CN">[^<]*<\/b>/g,'').replace(/<[^>]+>/g,' ');
+  const open=body.replace(/<(a|b) [^>]*?\blang="zh-CN"[^>]*>[^<]*<\/\1>/g,'').replace(/<[^>]+>/g,' ');
   assert.doesNotMatch(open,/\p{Script=Han}/u);
   for(const [tag,href] of body.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g))assert(href.startsWith('/en/')||tag.includes('hreflang="zh-CN"'),tag);
   for(const file of pages.filter(f=>f.startsWith('en/'))){
@@ -911,7 +987,7 @@ test('The English home covers every tool, keeps the place and says what is only 
 
 test('The English index and feed hold exactly the English pages',()=>{
   const rows=JSON.parse(read('search.en.json')),articles=pages.filter(f=>/^en\/blog\/./.test(f)&&f!=='en/blog/index.html').map(f=>'/'+f.replace('index.html',''));
-  assert.deepEqual(rows.map(r=>r[1]).sort(),['/en/blog/',...['palmhelm','nakama','routecheck','probelet','skills'].map(s=>'/en/'+s+'/'),...articles].sort());
+  assert.deepEqual(rows.map(r=>r[1]).sort(),['/en/blog/',...['projects','downloads','docs','about'].map(s=>'/en/'+s+'/'),...['palmhelm','nakama','routecheck','probelet','skills'].map(s=>'/en/'+s+'/'),...articles].sort());
   for(const row of rows){assert.equal(row.length,5);assert(['Page','Tool','Article'].includes(row[3]));assert.doesNotMatch(row.join(' '),/\p{Script=Han}/u,row[1])}
   for(const [word,url] of [['video-compress','/en/skills/'],['ffprobe','/en/blog/skills/'],['fingerprints','/en/blog/palmhelm/']])if(rows.some(r=>r[1]===url))assert(rows.find(r=>r[1]===url)[2].includes(word),word);
   assert(!JSON.parse(read('search.json')).some(r=>r[1].startsWith('/en/')));
@@ -980,6 +1056,8 @@ function view(html,lang){
 }
 test('Every product page is complete in both languages and leads on in the same one',async()=>{
   const {english}=await import('../src/product-en.js');
+  // The other language is in the page and has to be hidden by the style sheet.
+  assert(readFileSync('src/style.css','utf8').includes('html[lang=en] [data-lang=zh],html:not([lang=en]) [data-lang=en]{display:none!important}'));
   assert.deepEqual(Object.keys(english),slugs);
   for(const slug of slugs){
     const html=read('projects/'+slug+'/index.html'),zh=view(html,'zh'),en=view(html,'en');
@@ -1087,13 +1165,141 @@ test('Search and the trial follow the language of a product page',async()=>{
   const turn=lang=>{document.documentElement.lang=lang;document.tell('languageshown')},settle=()=>new Promise(setImmediate);
   brief.value='RSS';brief.oninput();
   assert.match(cards.zh[1].textContent,/^RSS · 实现/);assert.match(cards.en[1].textContent,/^RSS · Build/);
-  assert.equal(copies.previous.textContent,'复制代码');
+  const [copy,code,note]=copies.previous.children;
+  assert.deepEqual([code,copy.attrs['aria-label'],note.textContent],[copies,'复制代码','']);
   opener.onclick();dialog.close();turn('en');
-  assert.equal(copies.previous.textContent,'Copy code');assert.match(cards.en[2].textContent,/^RSS · Review/);
+  assert.equal(copy.attrs['aria-label'],'Copy code');assert.match(cards.en[2].textContent,/^RSS · Review/);
   opener.onclick();assert.deepEqual(requests,['/search.json','/search.en.json']);
   // The Chinese answer arrives late and is not shown to an English reader.
   pending[1]([['Palmhelm','/en/palmhelm/','iPhone','Tool','Palmhelm']]);await settle();pending[0]([['中文','/lab/','iPhone']]);await settle();
   input.value='iphone';input.oninput({});assert.deepEqual(results.children.map(x=>x.href),['/en/palmhelm/']);assert.equal(results.previous.textContent,'1 result');
   dialog.close();turn('zh-CN');opener.onclick();assert.equal(requests[2],'/search.json');
   brief.value='';brief.oninput();assert.deepEqual([cards.zh[0].textContent,cards.en[0].textContent],['一','One']);
+});
+
+test('A code block is copied as written, and the icon says how it went',async()=>{
+  const command='npx skills add forsakesoul/awesome-skills --skill video-compress\n  --yes';
+  const pre=Object.assign(new Node('pre'),{textContent:command}),written=[],timers=[];
+  let refuse=false;
+  const document={documentElement:{lang:'zh-CN'},createElement:tag=>new Node(tag),querySelector:()=>null,querySelectorAll:q=>q.includes('.trial pre')?[pre]:[]};
+  run(document,{navigator:{userAgent:'',clipboard:{writeText:async text=>{if(refuse)throw Error();written.push(text)}}},setTimeout:fn=>timers.push(fn),clearTimeout:()=>{}});
+  const box=pre.previous,[button,,note]=box.children,icon=button.innerHTML;
+  assert.deepEqual([button.tag,button.textContent,button.attrs['aria-label'],note.attrs.role,pre.textContent],['button','','复制代码','status',command]);
+  await button.onclick();
+  assert.deepEqual([written,box.dataset.state,note.textContent],[[command],'done','已复制']);assert.notEqual(button.innerHTML,icon);
+  document.documentElement.lang='en';document.tell('languageshown');
+  assert.deepEqual([button.attrs['aria-label'],note.textContent,box.dataset.state],['Copy code','Copied','done']);
+  timers.at(-1)();assert.deepEqual([box.dataset.state,note.textContent,button.innerHTML],['copy','',icon]);
+  refuse=true;await button.onclick();
+  assert.equal(box.dataset.state,'failed');assert.match(note.textContent,/by hand/);assert.notEqual(button.innerHTML,icon);assert.equal(written.length,1);
+  // One script owns the buttons, so a page that loads both does not get two.
+  assert.doesNotMatch(readFileSync('src/reader.js','utf8'),/copy-code/);
+});
+
+test('Every tilt class a page uses exists, since the policy forbids inline angles', () => {
+  const css=readFileSync('src/style.css','utf8');
+  const used=new Set(pages.flatMap(file=>read(file).match(/(?<=class="[^"]*\b)r-[np]\d+\b/g)??[]));
+  assert(used.size>5);
+  for(const name of used)assert(css.includes('.'+name+'{'),name);
+});
+
+// Where titles of posts and what the sync brings in from the product repositories are rendered. Words elsewhere are the site's own.
+// A path is each element as tag.class joined by ">"; "[topic]" marks a category chip that carries a post's tag.
+const writtenSlot=new RegExp('(?:^|>)(?:'+[
+  'ul\\.posts>li>a>div>h2','div\\.desk>article\\.art\\.sheet\\.prose>h1','div\\.chips>button\\[topic\\]', // posts
+  'details\\.change>div','article\\.art\\.sheet\\.handbook>div\\.body', // release notes and guides
+  'div\\.skills>article>h3','article\\.prose\\.handbook>section>h2','div\\.tag\\.kraft>b', // skill names and versions
+].join('|')+')$');
+// The hand-drawn face is a subset. Which text is set in it is read off the style sheet.
+function handRuns(html,css){
+  const rules=[];
+  for(const [,selectors,body] of css.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{};]+)\{([^{}]*)\}/g)){
+    const face=[...body.matchAll(/(?:^|;)\s*font(?:-family)?:[^;]*var\(--(hand|text|mono)\)/g)].at(-1)?.[1];
+    if(!face)continue;
+    // Only descendant selectors set a face here. States and pseudo-elements hold no page text.
+    for(const selector of selectors.split(',').map(x=>x.trim()).filter(x=>x&&!/[:>+~]/.test(x))){
+      const parts=selector.split(/\s+/).map(part=>({tag:/^[a-z][a-z0-9]*/i.exec(part)?.[0],id:/#([\w-]+)/.exec(part)?.[1],classes:[...part.matchAll(/\.([\w-]+)/g)].map(x=>x[1])}));
+      const weight=parts.reduce((n,p)=>n+(p.id?10000:0)+p.classes.length*100+(p.tag?1:0),0);
+      rules.push({parts,weight,hand:face==='hand'});
+    }
+  }
+  rules.sort((a,b)=>a.weight-b.weight);
+  const fits=(p,e)=>(!p.tag||p.tag===e.tag)&&(!p.id||p.id===e.id)&&p.classes.every(c=>e.classes.includes(c));
+  const matches=({parts},path)=>{
+    let at=path.length-1;
+    if(!fits(parts.at(-1),path[at]))return false;
+    for(let k=parts.length-2;k>=0;k--){do at--;while(at>=0&&!fits(parts[k],path[at]));if(at<0)return false}
+    return true;
+  };
+  const decode=s=>s.replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n)).replace(/&(amp|lt|gt|quot|apos|nbsp);/g,(_,n)=>({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '})[n]);
+  const runs=[],stack=[];
+  for(const [,close,tag,attrs,self,text] of html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g,'').matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:\s+[^\s=>\/]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/g)){
+    if(text!==undefined){ if(stack.at(-1)?.hand&&text.trim())runs.push({text:decode(text).trim(),written:stack.at(-1).written}); continue }
+    if(close){ const i=stack.findLastIndex(x=>x.tag===tag); if(i>=0)stack.length=i; continue }
+    if(self||/^(?:img|input|meta|link|br|hr|wbr)$/.test(tag))continue;
+    const element={tag,id:/\sid="([^"]*)"/.exec(attrs)?.[1],classes:(/\sclass="([^"]*)"/.exec(attrs)?.[1]??'').split(' ')};
+    element.name=tag+element.classes.filter(Boolean).map(c=>'.'+c).join('')+(/\sdata-topic="[^"]+"/.test(attrs)?'[topic]':'');
+    stack.push(element);
+    // Inline markup stays part of the written words around it; a control put among them is the site's.
+    element.written=writtenSlot.test(stack.map(x=>x.name).join('>'))||!/^(?:button|input|label|select|summary|nav)$/.test(tag)&&!!stack.at(-2)?.written;
+    element.hand=rules.findLast(rule=>matches(rule,stack))?.hand??stack.at(-2)?.hand??false;
+  }
+  return runs;
+}
+// A missing character in the words of the site itself fails. In written or synced words it falls back to a system face.
+function lacking(runs,subset){
+  const site=new Set(),content=new Set();
+  for(const {text,written} of runs)for(const c of text)if(!/\s/.test(c)&&!subset.has(c))(written?content:site).add(c);
+  return {site:[...site].join(''),content:[...content].join('')};
+}
+
+test('Every character of the site’s own words set in the hand-drawn face is in its subset', t => {
+  const css=readFileSync('src/style.css','utf8');
+  const runs=pages.flatMap(file=>handRuns(read(file),css));
+  const {site,content}=lacking(runs,new Set(readFileSync('public/fonts/site-hand.txt','utf8')));
+  assert.equal(site,'','Add these to public/fonts/site-hand.txt and cut the font again, see public/fonts/README.md: '+site);
+  if(content)t.diagnostic('Titles or synced words show these in a system face: '+content);
+  assert(new Set(runs.map(run=>run.text).join('')).size>200);
+  for(const name of ['site-hand.woff2','Yozai-OFL.txt'])assert(existsSync(join('dist/fonts',name)),name);
+});
+
+test('The glyph check follows the style sheet', () => {
+  const css=readFileSync('src/style.css','utf8');
+  const runs=handRuns('<header><nav><a>固定</a></nav></header><article class="art"><h1>新标题</h1><h2>正文小节<button class="copy-section">复制</button></h2><p>正文</p><div id="talk"><h2>评论</h2></div></article><aside class="more"><h2>继续</h2></aside>',css);
+  assert.deepEqual(runs.map(run=>run.text),['固定','新标题','评论','继续']);
+  assert.deepEqual(lacking(runs,new Set('定新评论继续')),{site:'固标题',content:''});
+});
+
+test('Where a word is rendered decides whether a missing character fails', () => {
+  const css=readFileSync('src/style.css','utf8');
+  const gaps=(html,have)=>lacking(handRuns(html,css),new Set(have));
+  const post=title=>'<div class="desk"><article class="art sheet prose"><h1>'+title+'</h1><aside class="more"><h2>继续</h2></aside></article></div>';
+  // The same words in the navigation and in a title: the navigation still fails.
+  assert.deepEqual(gaps('<header><nav><a>下载</a></nav></header>'+post('下载'),'下继续'),{site:'载',content:'载'});
+  assert.deepEqual(gaps(post('下载'),'下继续'),{site:'',content:'载'});
+  // Inline markup inside a written title or a synced note does not turn it into the site's words.
+  assert.deepEqual(gaps(post('关于 <code>foo</code> 的<em>蠿</em>'),'关于的fo继续'),{site:'',content:'蠿'});
+  assert.deepEqual(gaps('<div class="art"><details class="change"><summary><h1>固</h1></summary><div><h1>新 <a>蠿</a></h1><button><h1>钮</h1></button></div></details></div>',''),{site:'固钮',content:'新蠿'});
+  // Fixed headings that share a page or a shape with written ones still fail.
+  assert.deepEqual(gaps('<div class="desk solo"><article class="art sheet prose"><h1>室</h1></article></div><div class="desk"><article class="art sheet prose"><aside class="more"><h2>续</h2></aside></article></div>',''),{site:'室续',content:''});
+  const chips=gaps('<div class="art"><div class="chips"><button data-topic="">全</button><button data-topic="网">网</button></div></div>','');
+  assert.equal(chips.site,'全');
+});
+
+test('The three text sizes reach the text, and product trials draw one box for each choice', () => {
+  const css=readFileSync('src/style.css','utf8');
+  assert(css.includes('--read:17px'));
+  assert.match(css,/\.art\{font-size:var\(--read\)/);
+  for(const [value,size] of [['small',16],['large',20]])assert(css.includes(':root:has([name=reading-size][value='+value+']:checked){--read:'+size+'px}'),value);
+  for(const file of ['blog/skills/index.html','docs/index.html','docs/nakama/guide/index.html','privacy/index.html'])assert.match(read(file),/class="[^"]*\bart\b[\s\S]*name="reading-size"/,file);
+  assert.doesNotMatch(css,/\.opts span\b/);
+});
+
+test('Text inside guides and release notes keeps its spacing and numbers, and the contents stay as they were', () => {
+  const css=readFileSync('src/style.css','utf8');
+  assert.match(css,/\.art :where\(\.body,\.change>div\) \*\+:where\(p,ul,ol,pre,table,blockquote,details,figure,\.code-box\)\{margin-top:/);
+  assert.match(css,/\.art :where\(\.body,\.change\) ol\{[^}]*list-style:decimal/);
+  assert.match(read('docs/nakama/guide/index.html'),/<\/details>\s*<div class="body">/);
+  // Related posts alone take the rule and space above them, not the installers folded under a product.
+  assert.doesNotMatch(css,/(?:^|\})\s*\.more(?:\{| h2)/m);assert(css.includes('aside.more{'));
 });

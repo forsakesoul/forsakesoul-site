@@ -58,10 +58,41 @@ document.addEventListener('DOMContentLoaded',()=>{
       const start=term?Math.max(0,row.text.indexOf(term)-24):0;
       return (start?'…':'')+row.body.slice(start,start+96)+(row.body.length>start+96?'…':'');
     }
+    // Arrows pick a result without leaving the field, and Enter opens it.
+    const shown=()=>results.querySelectorAll?[...results.querySelectorAll('a.row')]:[];
+    let picked=0;
+    function pick(next){
+      const links=shown();
+      if(!links.length)return;
+      picked=(next+links.length)%links.length;
+      links.forEach((a,i)=>{if(i===picked)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+      links[picked].scrollIntoView({block:'nearest'});
+    }
+    // Ranges mark the hits without putting anything into the text.
+    function mark(terms){
+      if(typeof CSS==='undefined'||!CSS.highlights||!results.querySelectorAll)return;
+      const ranges=[];
+      for(const part of results.querySelectorAll('a.row b,a.row span')){
+        const node=part.firstChild,text=node?.textContent.toLowerCase()??'';
+        for(const term of terms)for(let at=text.indexOf(term);at>=0;at=text.indexOf(term,at+term.length)){
+          const range=new Range();
+          range.setStart(node,at);range.setEnd(node,Math.min(node.length,at+term.length));
+          ranges.push(range);
+        }
+      }
+      CSS.highlights.set('finder',new Highlight(...ranges));
+    }
+    input.onkeydown=e=>{
+      if(e.isComposing)return;
+      const step={ArrowDown:1,ArrowUp:-1}[e.key];
+      if(step){e.preventDefault();pick(picked+step)}
+      else if(e.key==='Enter'&&shown()[picked]){e.preventDefault();shown()[picked].click()}
+    };
     function search(){
       if(!rows)return;
       const terms=lower(input.value).split(/\s+/).filter(Boolean);
       results.replaceChildren();
+      mark([]);
       if(!terms.length){status.textContent=en?'Type a word to find tools and articles.':'输入关键词，查找产品、文档章节、文章和更新。';return}
       const found=match(terms);
       for(const {row,source} of found.slice(0,limit)){
@@ -77,6 +108,8 @@ document.addEventListener('DOMContentLoaded',()=>{
         }
         results.append(link);
       }
+      pick(0);
+      mark(terms);
       if(en){
         status.textContent=!found.length?'Nothing found in English. Try a shorter word.'
           :found.length+(found.length===1?' result':' results')+(found.length>limit?', showing the first '+limit+'. Add a word to narrow it down.':'');
@@ -267,16 +300,36 @@ document.addEventListener('DOMContentLoaded',()=>{
     };
     if(box.id!=='digest')box.oninput();
   }
-  for(const pre of document.querySelectorAll('.handbook pre,.trial pre')){
-    const button=document.createElement('button');
-    const say=(zh,en)=>{button.textContent=document.documentElement.lang==='en'?en:zh};
-    const reset=()=>say('复制代码','Copy code');
-    button.className='copy-code';reset();
-    document.addEventListener('languageshown',reset);
-    button.onclick=async()=>{
-      try{await navigator.clipboard.writeText(pre.textContent);say('已复制','Copied')}
-      catch{say('请手动复制','Copy manually')}
+  // One owner for every code block; the button sits beside the pre, so its text stays the command alone.
+  const svg=shape=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg>';
+  const icons={copy:svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+    done:svg('<path d="M5 13l4 4L19 7"/>'),failed:svg('<path d="M7 7l10 10M17 7L7 17"/>')};
+  const words={done:['已复制','Copied'],failed:['复制失败，请选中代码手动复制','Could not copy. Select the code and copy it by hand.']};
+  for(const pre of document.querySelectorAll('article.prose pre,.handbook pre,.trial pre')){
+    const box=document.createElement('div'),button=document.createElement('button'),note=document.createElement('span');
+    let state='copy',timer;
+    const show=next=>{
+      state=next;
+      const lang=document.documentElement.lang==='en'?1:0;
+      box.dataset.state=next;
+      button.innerHTML=icons[next];
+      button.setAttribute('aria-label',['复制代码','Copy code'][lang]);
+      note.textContent=words[next]?.[lang]??'';
     };
-    pre.before(button);
+    box.className='code-box';button.type='button';button.className='copy-code';
+    note.className='copy-note';note.setAttribute('role','status');
+    show('copy');
+    document.addEventListener('languageshown',()=>show(state));
+    button.onclick=async()=>{
+      clearTimeout(timer);
+      show('copy');
+      let next='done';
+      try{await navigator.clipboard.writeText(pre.textContent)}catch{next='failed'}
+      clearTimeout(timer);
+      show(next);
+      timer=setTimeout(()=>show('copy'),next==='done'?1800:6000);
+    };
+    pre.before(box);
+    box.append(button,pre,note);
   }
 });

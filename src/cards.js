@@ -7,3 +7,13 @@ for (const link of document.querySelectorAll('.card-main')) {
     }
   });
 }
+// The notes drop into place on the first visit only, not on every way back to the home page.
+const board = document.querySelector('.board');
+if (board) {
+  try {
+    if (!sessionStorage.getItem('forsakesoul-home')) {
+      sessionStorage.setItem('forsakesoul-home', '1');
+      board.classList.add('first');
+    }
+  } catch {}
+}

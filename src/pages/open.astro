@@ -5,11 +5,11 @@ import {posts} from '../data.js';
 import {releases} from '../releases.js';
 ---
 <Base title="公开记录" description="从公开仓库和博客查看作品时间线与近期发布。">
-<article class="prose"><small>航海日志 · OPEN</small><h1>从第一行代码到今天</h1>
+<div class="desk solo"><article class="art sheet prose"><i class="tape l"></i><i class="tape r g"></i><small>航海日志 · OPEN</small><h1>从第一行代码到今天</h1>
 <p>{products.length} 个项目 · {posts.length} 篇手记 · {releases.length} 条近期发布记录</p>
 <p>采用公开仓库创建日期，每个项目最多展示五个正式版本。这里不统计访客或安装人数。</p>
 <ol class="voyage">{[...products].sort((a,b)=>b.created.localeCompare(a.created)).map(p=><li>
 <small>{p.created} · 仓库创建</small><h2><a href={p.domain}>{p.name} →</a></h2>
 <p>{p.summary}</p>
 <div class="links">{p.updates.map(r=><a href={'/changelog/#'+p.slug+'-'+encodeURIComponent(r.version)}>{r.version}</a>)}{!p.updates.length&&<a href={p.domain+'#skills'}>{p.skills?.length} 项技能</a>}</div>
-</li>)}</ol><a href="/now/">最近在做什么 →</a></article></Base>
+</li>)}</ol><a href="/now/">最近在做什么 →</a></article></div></Base>

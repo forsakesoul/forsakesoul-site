@@ -8,7 +8,7 @@ const { routes } = JSON.parse(readFileSync("ops/wrangler.json", "utf8"));
 // Search runs on the product site; its results lead back to the main site.
 function standalone(file) {
   const html = readFileSync(file, "utf8").replace(
-    /href="\/(?!_astro\/|mark\.svg)/g,
+    /href="\/(?!_astro\/|fonts\/|mark\.svg)/g,
     'href="https://forsakesoul.cc/',
   );
   const finder = '<dialog id="finder"';
@@ -44,6 +44,10 @@ for (const slug of ["palmhelm", "nakama", "routecheck", "probelet", "skills"]) {
     if (!routed || !existsSync("dist" + asset) || !/\.(webp|png|jpg|mp4|svg)$/.test(asset))
       throw Error("Missing R2 asset or route: " + domain + asset);
   }
+  // The style sheet names the hand-drawn face by path, so every site carries its own copy and licence.
+  mkdirSync(join(dest, "fonts"));
+  for (const name of ["site-hand.woff2", "Yozai-OFL.txt"])
+    copyFileSync("dist/fonts/" + name, join(dest, "fonts", name));
   writeFileSync(join(dest, ".nojekyll"), "");
   writeFileSync(join(dest, "CNAME"), domain + "\n");
   writeFileSync(

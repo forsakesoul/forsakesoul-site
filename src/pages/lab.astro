@@ -2,18 +2,18 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="实验室" description="本地计算视频码率、持仓盈亏与文件 SHA-256。">
-<article class="prose"><small>LAB · 浏览器本地计算</small><h1>实验室</h1>
+<div class="desk solo"><article class="art sheet prose"><i class="tape l"></i><i class="tape r g"></i><small>LAB · 浏览器本地计算</small><h1>实验室</h1>
 <p>文件与输入仅在当前页面处理，刷新后清空。</p>
-<section class="bench" id="bitrate"><h2>视频码率预算</h2>
+<section class="bench sheet rule" id="bitrate"><h2>视频码率预算</h2>
 <label>目标体积（MB）<input type="number" min="0.01" step="any" value="5"/></label>
 <label>时长（秒）<input type="number" min="0.01" step="any" value="70"/></label>
 <label>音频（kbps）<input type="number" min="0" value="96"/></label>
 <output aria-live="polite"></output><small>预留 5% 封装空间，实际大小取决于编码器。</small>
 <a href="/blog/skills/">如何控制演示视频体积 →</a></section>
-<section class="bench" id="holding"><h2>持仓盈亏估算</h2>
+<section class="bench sheet rule" id="holding"><h2>持仓盈亏估算</h2>
 {['成本单价','当前单价','持有数量'].map((k,i)=><label>{k}<input type="number" min="0" step="any" value={[12,13,100][i]}/></label>)}
 <output aria-live="polite"></output><small>不计交易费用，仅供演示。</small><a href="https://probelet.forsakesoul.cc/">了解 Probelet →</a></section>
-<section class="bench" id="digest"><h2>文件 SHA-256</h2>
+<section class="bench sheet rule" id="digest"><h2>文件 SHA-256</h2>
 <label>选择文件（最多 100 MiB）<input type="file"/></label>
 <label>预期值（选填）<input type="text" maxlength="64" autocomplete="off"/></label>
-<output aria-live="polite"></output><a href="/docs/#verify">如何获得校验值 →</a></section></article></Base>
+<output aria-live="polite"></output><a href="/docs/#verify">如何获得校验值 →</a></section></article></div></Base>

@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import Trial from '../../Trial.astro';
 import Showcase from '../../Showcase.astro';
-import '../../showcase.css';
+import {art} from '../../art.js';
 import Base from '../../layouts/Base.astro';
 import { products } from '../../products.js';
 import { posts, translations } from '../../data.js';
@@ -20,29 +20,34 @@ const alts=(zh,en)=>JSON.stringify({alt:[zh,en]});
 const chinese=text=>/\p{Script=Han}/u.test(text)?'zh-CN':'en';
 const latest=p.updates.find(item=>item.version===p.version)?.notes;
 const post=posts.find(item=>item.slug===p.article);
+const views=[['zh',art(false)],['en',art(true)]];
+const q=views[0][1].Q[p.slug];
+const note=p.slug==='probelet'||p.slug==='routecheck'?'grid':'yellow';
+const papers=['','yellow','grid','kraft'], tilts=['r-n8','r-p6','r-n5','r-p9'], fixes=['tape c','pin','tape c g','pin bl'];
 ---
 <Base product={p} image={new URL(share.src,p.domain).href} canonical={p.domain} title={p.name} description={p.summary}>
-  <div class="bar" data-product={p.slug}><a class="back" data-lang="zh" href="/projects/">← 全部产品</a><a class="back" data-lang="en" lang="en" href="/en/#products">← All tools</a></div>
-  <section class="detail">
-    <div><small><Both zh={p.platform} en={platform}/></small><h1>{p.name}</h1><p><Both zh={p.summary} en={copy[p.slug][0]}/></p>
-      <small id="revision">{p.version?p.version+' · '+p.published:p.updated}</small>
-      <div>{p.download?<><a class="btn" data-lang="zh" href={p.download}>选择版本下载 ↓</a><a class="btn" data-lang="en" lang="en" href={'/en/'+p.slug+'/#download'}>Download ↓</a></>
-        :<a class="btn" href="#skills"><Both zh="浏览技能 ↓" en="Browse skills ↓"/></a>}
-      <a class="git" href="#try"><Both zh="在线试用 ↓" en="Try it here ↓"/></a>
-      {p.slug==='palmhelm'&&<a class="git" href="https://apps.apple.com/us/app/palmhelm/id6833474015"><Both zh="iPhone · 美区 ↗" en="iPhone · US App Store ↗"/></a>}
-      {['palmhelm','nakama','routecheck'].includes(p.slug)&&<a class="git" href="#film"><Both zh="▶ 演示" en="▶ Demo"/></a>}</div>
+  <div class="w top">
+    <div class:list={['sheet',{grid:p.slug==='nakama'}]}><i class="tape l"></i>
+      <p class="m" data-product={p.slug}><a class="back" data-lang="zh" href="/projects/">产品</a><a class="back" data-lang="en" lang="en" href="/en/projects/">Tools</a></p>
+      <h1>{p.name}</h1><p class="ask"><Both zh={q[0]} en={q[1]}/></p><p><Both zh={p.summary} en={copy[p.slug][0]}/></p>
+      <div class="ctas">{p.download?<><a class="btn" data-lang="zh" href={p.download}>下载 {p.version}</a><a class="btn" data-lang="en" lang="en" href={'/en/'+p.slug+'/#download'}>Download {p.version}</a></>
+        :<a class="btn" href="#skills"><Both zh="挑一项技能" en="Pick a skill"/></a>}
+        <a class="btn o" data-lang="zh" href={'/docs/#'+p.slug}>安装和使用</a><a class="btn o" data-lang="en" lang="en" href={'/en/'+p.slug+'/#start'}>Set it up</a></div>
+      <p class="m"><Both zh={p.platform} en={platform}/>　<span id="revision">{p.version?p.version+' · '+p.published:p.updated}</span>{p.slug==='palmhelm'&&<>　<a href="https://apps.apple.com/us/app/palmhelm/id6833474015"><Both zh="iPhone · 美区 ↗" en="iPhone · US App Store ↗"/></a></>}</p>
     </div>
-    <Image src={p.image} alt={p.alt} data-both={alts(p.alt,alt)} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="eager" fetchpriority="high"/>
-  </section>
+    <div class="pics"><figure class="sheet print r-p14"><i class="tape c y"></i><Image src={p.image} alt={p.alt} data-both={alts(p.alt,alt)} widths={[600,1080,1440]} sizes="(max-width:800px) 88vw, 52vw" format="webp" loading="eager" fetchpriority="high"/></figure>
+      <div class={'sheet mini r-n30 '+note} aria-hidden="true"><i class="pin"></i>{views.map(([lang,a])=><div data-lang={lang} set:html={a.DD[p.slug]()}/>)}</div></div>
+  </div>
+  <div class="w">
+  <section class="sec"><h2 class="lab"><span class="sheet"><Both zh={p.heading} en={t.heading}/></span></h2><ol class="steps">{p.steps.map(([label,text],i)=>
+    <li class={['sheet',papers[i%4],tilts[i%4]].join(' ')}><i class={fixes[i%4]}></i><span class="no-c" aria-hidden="true">{i+1}</span><h3><Both zh={label} en={t.steps[i][0]}/></h3><p><Both zh={text} en={t.steps[i][1]}/></p></li>)}</ol></section>
   <Trial p={p}/><Showcase product={p}/>
-  <section><h2><Both zh={p.heading} en={t.heading}/></h2><div class="steps">{p.steps.map(([label,text],i)=>
-    <div><small>0{i+1}</small><h3><Both zh={label} en={t.steps[i][0]}/></h3><p><Both zh={text} en={t.steps[i][1]}/></p></div>)}</div></section>
-  {p.preview && <section class="detail">
-    <div><h2><Both zh={p.preview.heading} en={t.preview[0]}/></h2><p><Both zh={p.preview.text} en={t.preview[1]}/></p></div>
-    <Image src={p.preview.image} alt={p.preview.alt} data-both={alts(p.preview.alt,t.preview[2])} widths={[600,1080,1440]} sizes="(max-width:760px) 88vw, 52vw" format="webp" loading="lazy"/>
+  {p.preview && <section class="sec g2">
+    <figure class="sheet print r-n6"><i class="tape c"></i><Image src={p.preview.image} alt={p.preview.alt} data-both={alts(p.preview.alt,t.preview[2])} widths={[600,1080,1440]} sizes="(max-width:800px) 88vw, 52vw" format="webp" loading="lazy"/></figure>
+    <div class="sheet pad yellow why r-p7"><i class="pin"></i><h2><Both zh={p.preview.heading} en={t.preview[0]}/></h2><p><Both zh={p.preview.text} en={t.preview[1]}/></p></div>
   </section>}
-  {p.download&&<section><h2><Both zh="版本动态" en="What's new"/></h2><small data-lang="en" lang="en">Release notes appear in the language they were written in.</small><p id="notes" lang={chinese(latest??'')}>{latest}</p><a class="row" href={'/changelog/#'+p.slug}><Both zh="查看更新记录 →" en="Changelog (in Chinese) →"/></a></section>}
-  <section id="guide"><h2><Both zh="文档与阅读" en="Guides and reading"/></h2>
+  {p.download&&<section class="sec"><div class="sheet rule book"><i class="tape l y"></i><h2><Both zh="版本动态" en="What's new"/></h2><small data-lang="en" lang="en">Release notes appear in the language they were written in.</small><p id="notes" lang={chinese(latest??'')}>{latest}</p><a class="row" href={'/changelog/#'+p.slug}><Both zh="查看更新记录 →" en="Changelog (in Chinese) →"/></a></div></section>}
+  <section id="guide" class="sec g2"><div class="sheet rule book"><i class="tape l"></i><h2><Both zh="文档与阅读" en="Guides and reading"/></h2>
     {p.slug!=='skills'&&<details class="quick"><summary><Both zh={p.quickStart} en="Quick start"/></summary>
       <div data-lang="zh">{p.stepsFromReadme.map(text=><p>{text}</p>)}</div>
       <div data-lang="en" lang="en">{t.start.map(text=><p>{text.split(/(\p{Script=Han}+)/u).map((part,i)=>i%2?<span lang="zh-CN">{part}</span>:part)}</p>)}</div>
@@ -55,15 +60,18 @@ const post=posts.find(item=>item.slug===p.article);
     <a class="row" href={p.documents[0].url}>站内完整指南 →</a>
     <!--email_off--><a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' 使用反馈')}>邮件反馈 · 请隐去账号和敏感信息 ↗</a><!--/email_off-->
     <a class="row" href={p.repo}>GitHub · 源码 ↗</a>
-    {post && <a class="row" href={'/blog/'+post.slug+'/'}><b>{post.title}</b><span>博客 →</span></a>}
     </div>
     <div data-lang="en" lang="en">
     <a class="row" href={'/en/'+p.slug+'/'}><b>{p.download?'Requirements, installation and checksums':'Requirements and all commands'}</b><span>View →</span></a>
     {t.guides.map(([label,href,inChinese])=><a class="row" href={href} hreflang={inChinese?'zh-CN':undefined}><b>{label}</b><span>{inChinese?'In Chinese →':href.startsWith('/')?'View →':'GitHub ↗'}</span></a>)}
     <!--email_off--><a class="row" href={'mailto:lfc060725@gmail.com?subject='+encodeURIComponent(p.name+' feedback')}>Send feedback by email. Leave out accounts and private details ↗</a><!--/email_off-->
     <a class="row" href={p.repo}>GitHub · Source code ↗</a>
-    {post && (translations.has(post.slug)?<a class="row" href={'/en/blog/'+post.slug+'/'}><b>{translations.get(post.slug).title}</b><span>Blog →</span></a>
-      :<a class="row" href={'/blog/'+post.slug+'/'} hreflang="zh-CN"><b lang="zh-CN">{post.title}</b><span>In Chinese →</span></a>)}
     </div>
+  </div>
+  <div class="sheet pad why r-p7"><i class="pin"></i>{post?<><h2><Both zh="为什么会有这个问题" en="Where the question comes from"/></h2>
+    <div data-lang="zh"><p>{post.description}</p><p><a href={'/blog/'+post.slug+'/'}>{post.title}</a></p></div>
+    <div data-lang="en" lang="en">{translations.has(post.slug)?<><p>{translations.get(post.slug).description}</p><p><a href={'/en/blog/'+post.slug+'/'}>{translations.get(post.slug).title}</a></p></>:<p lang="zh-CN"><a href={'/blog/'+post.slug+'/'} hreflang="zh-CN">{post.title}</a></p>}</div></>
+    :<><h2><Both zh="手上的数据留在本机" en="Your data stays on your computer"/></h2><p><Both zh="复盘保存在本机，不会上传。登录和自选同步怎么处理数据，见隐私说明。" en="Reviews stay on your computer and are never uploaded. See the privacy page (in Chinese) for sign-in and watchlist sync."/></p><p><a href="/privacy/"><Both zh="隐私说明" en="Privacy (中文)"/></a></p></>}</div>
   </section>
+  </div>
 </Base>
