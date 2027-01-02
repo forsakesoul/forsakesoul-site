@@ -75,7 +75,8 @@ export function renderManual(p,page) {
       const match=p.documents.find(doc=>doc.file===file);
       if(match)dest=match.url+url.hash;
     }
-    if(p.download && url.href.startsWith(p.repo+'/releases'))dest=p.download;
+    // The download center has only the newest installers. Release lists, notes and every other attachment stay upstream.
+    if(p.download && p.files?.some(f=>url.href===p.repo+'/releases/latest/download/'+f.name))dest=p.download;
     token.attrSet('href',dest);
     return self.renderToken(tokens,i,opts);
   };

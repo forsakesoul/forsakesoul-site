@@ -730,6 +730,11 @@ https://github.com/user-attachments/assets/abc-1
   assert(page.html.includes('&lt;unknown&gt;'));
   assert.doesNotMatch(page.parts.map(x=>x.text).join(' '),/<|user-attachments/);
 
+  // Only an installer the download center serves goes there; anything else about releases keeps its address.
+  const releases=product.repo+'/releases', upstream=['','/latest','/tag/bridge-1','/download/v1/Demo.dmg','/latest/download/SHA256SUMS.txt','/latest/download/Demo.dmg.sig'].map(x=>releases+x);
+  const targets=renderManual({...product,files:[{name:'Demo.dmg'}]},{file:'README.md',md:[...upstream,releases+'/latest/download/Demo.dmg'].map(x=>'[x]('+x+')').join('\n')}).html;
+  assert.deepEqual([...targets.matchAll(/href="([^"]*)"/g)].map(x=>x[1]),[...upstream,'/downloads/#demo']);
+
   // The published guides: every fence unchanged, no wrapper, empty link or remote image left.
   const texts=JSON.parse(readFileSync('src/catalog.json')), slugs={RouteCheck:'routecheck','leek-desktop':'probelet','awesome-skills':'skills'};
   const strip=html=>html.replace(/<pre>[^]*?<\/pre>|<code>[^]*?<\/code>/g,'');

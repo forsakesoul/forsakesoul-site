@@ -100,7 +100,7 @@ const here=links.map(([href])=>href).filter(href=>href!=='/'&&path.startsWith(hr
   <!--email_off--><a href={`mailto:${contactEmail}`}>{product?<Both zh={'联系邮箱 · '+contactEmail} en={'Contact · '+contactEmail}/>:<>{en?'Contact':'联系邮箱'} · {contactEmail}</>}</a><!--/email_off-->
   {!product&&!en&&<><a href="/en/">English</a><a href="/lab/">实验室</a><a href="/open/">公开记录</a><a href="/now/">近况</a><a href="/uses/">工具</a><a href="/changelog/">更新</a></>}
   <a data-lang={product&&'zh'} href={en?'/en/rss.xml':'/rss.xml'}>RSS</a>{product&&<a data-lang="en" href="/en/rss.xml">RSS</a>}
-  <a href="/privacy/">{product?<Both zh="隐私说明" en="Privacy (中文)"/>:en?'Privacy (中文)':'隐私说明'}</a>
+  <div><a href="/privacy/">{product?<Both zh="隐私说明" en="Privacy (中文)"/>:en?'Privacy (中文)':'隐私说明'}</a>{' · '}<small>{product?<Both zh="本站访问统计不使用 Cookie。" en="Site analytics do not use cookies."/>:en?'Site analytics do not use cookies.':'本站访问统计不使用 Cookie。'}</small></div>
   <a href="https://github.com/forsakesoul">GitHub ↗</a>
   <label hidden>{product?<Both zh="外观" en="Theme"/>:en?'Theme':'外观'} <select id="theme">{[['auto','跟随系统','System'],['light','浅色','Light'],['dark','深色','Dark']].map(([value,...label])=><option value={value} data-both={both({text:label})}>{label[en?1:0]}</option>)}</select></label>
 </footer>
