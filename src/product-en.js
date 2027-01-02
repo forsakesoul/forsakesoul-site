@@ -78,7 +78,7 @@ export const english={
  probelet:{
   heading:'From a watchlist to price alerts',
   steps:[
-   ['Build a watchlist','Search by code or name, then open an entry for its intraday, daily and weekly charts. Enter how many you hold and what you paid to see today\'s and total profit or loss.'],
+   ['Build a watchlist','Search by code or name, then open an entry for its intraday, daily and weekly charts. Enter how many you hold and what you paid to see today\'s and total profit or loss. If you use more than one computer, you can sign in and turn on sync, then click the sync button to upload or fetch the watchlist, up to five times a day on each computer. Holdings and reviews are never uploaded, and everything else works without signing in.'],
    ['Keep a few on the desktop','Click the menu bar or tray icon to open the small panel. The pin in its top right corner turns it into a floating window that stays on top, with adjustable opacity.'],
    ['Set price alerts','Set a condition on the price or the daily change and get a system notification when it is met. In disguise, notifications leave out names, codes and numbers.'],
    ['Write a daily review','Click the review button to write down the day\'s thoughts in your own editor, and attach entries from the watchlist if you like. Probelet keeps reviews on your computer and never uploads them. You can find them later by date or stock, and a dot on a daily chart marks a day whose review mentions that stock.']
